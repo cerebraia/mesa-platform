@@ -287,6 +287,15 @@ export interface PublicRestaurantConfig {
   orders_enabled: boolean;
 }
 
+export interface PublicBusinessHour {
+  id: string;
+  restaurant_id: string;
+  day_of_week: number;
+  opens_at: string;
+  closes_at: string;
+  is_active: boolean;
+}
+
 export interface PublicDeliveryZone {
   id: string;
   restaurant_id: string;

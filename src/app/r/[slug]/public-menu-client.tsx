@@ -8,6 +8,7 @@ import type {
   PublicRestaurantConfig,
   PublicDeliveryZone,
   PublicPaymentMethod,
+  PublicBusinessHour,
   CartEntry,
   CartOption,
   PlaceOrderRequest,
@@ -51,6 +52,7 @@ interface Props {
   categories: PublicCategory[];
   deliveryZones: PublicDeliveryZone[];
   paymentMethods: PublicPaymentMethod[];
+  businessHours: PublicBusinessHour[];
   supabaseUrl: string;
   ordersEnabled: boolean;
   socialLinks: SocialLinks;
@@ -187,6 +189,277 @@ function SocialBar({
         </a>
       ))}
     </div>
+  );
+}
+
+function MapPinIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </svg>
+  );
+}
+
+function CreditCardIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+      <line x1="1" y1="10" x2="23" y2="10"/>
+    </svg>
+  );
+}
+
+// ── Footer helpers ────────────────────────────────────────────
+
+const DAYS_ES = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+function formatTime12(t: string): string {
+  const [h, m] = t.split(":").map(Number);
+  const h12  = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  const ampm = h >= 12 ? "p. m." : "a. m.";
+  return m === 0 ? `${h12}:00 ${ampm}` : `${h12}:${String(m).padStart(2,"0")} ${ampm}`;
+}
+
+function groupHours(hours: PublicBusinessHour[]): { label: string; range: string }[] {
+  const active = [...hours].filter(h => h.is_active).sort((a,b) => a.day_of_week - b.day_of_week);
+  if (!active.length) return [];
+  const groups: { days: number[]; opens: string; closes: string }[] = [];
+  for (const h of active) {
+    const last = groups[groups.length - 1];
+    if (last && last.opens === h.opens_at && last.closes === h.closes_at && last.days[last.days.length-1] === h.day_of_week - 1) {
+      last.days.push(h.day_of_week);
+    } else {
+      groups.push({ days: [h.day_of_week], opens: h.opens_at, closes: h.closes_at });
+    }
+  }
+  return groups.map(g => {
+    const n = g.days.length;
+    const label = n === 1
+      ? DAYS_ES[g.days[0]]
+      : n === 2
+      ? `${DAYS_ES[g.days[0]]} y ${DAYS_ES[g.days[1]]}`
+      : `${DAYS_ES[g.days[0]]} a ${DAYS_ES[g.days[n-1]]}`;
+    return { label, range: `${formatTime12(g.opens)} – ${formatTime12(g.closes)}` };
+  });
+}
+
+function formatPhone(raw: string): string {
+  const d = raw.replace(/\D/g, "");
+  if (d.startsWith("58") && d.length >= 11) {
+    return `+58 ${d.slice(2,5)}-${d.slice(5)}`;
+  }
+  return `+${d}`;
+}
+
+// ── CatalogFooter ─────────────────────────────────────────────
+
+function CatalogFooter({
+  restaurant, config, businessHours, paymentMethods, socialLinks,
+  logoUrl, primaryColor,
+}: {
+  restaurant: Restaurant;
+  config: PublicRestaurantConfig | null;
+  businessHours: PublicBusinessHour[];
+  paymentMethods: PublicPaymentMethod[];
+  socialLinks: SocialLinks;
+  logoUrl: string | null;
+  primaryColor: string;
+}) {
+  const hasAddress  = !!config?.address?.trim();
+  const hasPhone    = !!(config?.phone?.trim() || config?.whatsapp?.trim());
+  const hasHours    = businessHours.length > 0;
+  const hasPayments = paymentMethods.length > 0;
+  const hasShipping = !!config?.pickup_notes?.trim();
+  const hasSocials  = !!(socialLinks.instagram || socialLinks.facebook || socialLinks.twitter || socialLinks.whatsapp);
+
+  const phoneDigits  = (config?.phone ?? config?.whatsapp ?? "").replace(/\D/g,"");
+  const phoneDisplay = phoneDigits ? formatPhone(phoneDigits) : null;
+  const phoneTel     = phoneDigits ? `tel:+${phoneDigits}` : null;
+
+  const waDigits = (config?.whatsapp ?? "").replace(/\D/g,"");
+  const waFooterUrl = waDigits.length >= 7
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola, quiero información sobre los productos de ${restaurant.name}.`)}`
+    : null;
+
+  const mapsLink = hasAddress
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(config!.address!)}`
+    : null;
+
+  const hourGroups = groupHours(businessHours);
+  const initials   = restaurant.name.slice(0,2).toUpperCase();
+  const year       = new Date().getFullYear();
+
+  const hasRichContent = hasAddress || hasPhone || hasHours || hasPayments;
+
+  return (
+    <footer className={`rm-footer${hasRichContent ? " rm-footer--rich" : ""}`} style={{ "--rm-footer-accent": primaryColor } as React.CSSProperties}>
+
+      {hasRichContent && (
+        <div className="rm-fr-top">
+          <div className="container rm-fr-grid">
+
+            {/* Col 1 — Marca */}
+            <div className="rm-fr-col rm-fr-col--brand">
+              <div className="rm-fr-logo-wrap" aria-hidden="true">
+                {logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt="" className="rm-fr-logo" />
+                ) : (
+                  <span className="rm-fr-initials">{initials}</span>
+                )}
+              </div>
+              <p className="rm-fr-biz-name">{restaurant.name}</p>
+              {config?.description && (
+                <p className="rm-fr-desc">{config.description}</p>
+              )}
+              {hasSocials && (
+                <div className="rm-fr-socials">
+                  {socialLinks.instagram && (
+                    <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer"
+                      className="rm-fr-social-btn" aria-label="Instagram">
+                      <InstagramIcon />
+                    </a>
+                  )}
+                  {socialLinks.whatsapp && (
+                    <a href={socialLinks.whatsapp} target="_blank" rel="noopener noreferrer"
+                      className="rm-fr-social-btn" aria-label="WhatsApp">
+                      <WaIcon />
+                    </a>
+                  )}
+                  {socialLinks.facebook && (
+                    <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer"
+                      className="rm-fr-social-btn" aria-label="Facebook">
+                      <FacebookIcon />
+                    </a>
+                  )}
+                  {socialLinks.twitter && (
+                    <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer"
+                      className="rm-fr-social-btn" aria-label="X (Twitter)">
+                      <TwitterXIcon />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Col 2 — Ubicación */}
+            {hasAddress && (
+              <div className="rm-fr-col">
+                <h3 className="rm-fr-col-title">
+                  <MapPinIcon />
+                  Dónde estamos
+                </h3>
+                <p className="rm-fr-address">{config!.address}</p>
+                {mapsLink && (
+                  <a href={mapsLink} target="_blank" rel="noopener noreferrer"
+                    className="rm-fr-maps-link">
+                    <MapPinIcon />
+                    Cómo llegar
+                  </a>
+                )}
+              </div>
+            )}
+
+            {/* Col 3 — Contacto y Horario */}
+            {(hasPhone || hasHours) && (
+              <div className="rm-fr-col">
+                {hasPhone && (
+                  <>
+                    <h3 className="rm-fr-col-title">
+                      <PhoneIcon />
+                      Contacto
+                    </h3>
+                    {phoneDisplay && phoneTel && (
+                      <a href={phoneTel} className="rm-fr-phone">
+                        {phoneDisplay}
+                      </a>
+                    )}
+                    {waFooterUrl && (
+                      <a href={waFooterUrl} target="_blank" rel="noopener noreferrer"
+                        className="rm-fr-wa-btn">
+                        <WaIcon />
+                        Escríbenos por WhatsApp
+                      </a>
+                    )}
+                  </>
+                )}
+                {hasHours && (
+                  <div className="rm-fr-hours-wrap">
+                    <h3 className="rm-fr-col-title">
+                      <ClockIcon />
+                      Horario
+                    </h3>
+                    <ul className="rm-fr-hours-list" aria-label="Horario de atención">
+                      {hourGroups.map((g,i) => (
+                        <li key={i} className="rm-fr-hours-row">
+                          <span className="rm-fr-hours-day">{g.label}</span>
+                          <span className="rm-fr-hours-range">{g.range}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Pagos y envíos */}
+      {(hasPayments || hasShipping) && (
+        <div className="rm-fr-mid">
+          <div className="container rm-fr-mid-inner">
+            {hasPayments && (
+              <p className="rm-fr-payments">
+                <CreditCardIcon />
+                <span>{paymentMethods.map(pm => pm.name).join(" · ")}</span>
+              </p>
+            )}
+            {hasShipping && (
+              <p className="rm-fr-shipping">{config!.pickup_notes}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Barra inferior */}
+      <div className="rm-fr-bar">
+        <div className="container rm-fr-bar-inner">
+          <span className="rm-fr-copy">
+            © {year} {restaurant.name}. Todos los derechos reservados.
+          </span>
+          <span className="rm-fr-credit">
+            Creado con{" "}
+            <a href="https://wacatalogo.com/" target="_blank" rel="noopener noreferrer"
+              className="rm-footer-brand">
+              Wacatalog
+            </a>
+          </span>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -1457,7 +1730,7 @@ function CartPanel({
 
 export function PublicMenuClient({
   restaurant, config, isOpen, openStatus, categories,
-  deliveryZones, paymentMethods, supabaseUrl, ordersEnabled, socialLinks,
+  deliveryZones, paymentMethods, businessHours, supabaseUrl, ordersEnabled, socialLinks,
 }: Props) {
   const [activeCategory, setActiveCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -1777,19 +2050,15 @@ export function PublicMenuClient({
         ))}
       </main>
 
-      <footer className="rm-footer">
-        {hasSocial && (
-          <div className="rm-footer-social">
-            <SocialBar links={socialLinks} />
-          </div>
-        )}
-        <span>Creado con <a
-          href="https://wacatalogo.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rm-footer-brand"
-        >Wacatalog</a></span>
-      </footer>
+      <CatalogFooter
+        restaurant={restaurant}
+        config={config}
+        businessHours={businessHours}
+        paymentMethods={paymentMethods}
+        socialLinks={socialLinks}
+        logoUrl={logoUrl}
+        primaryColor={primaryColor}
+      />
 
       {/* FAB carrito — escritorio (opens side panel) */}
       {!catalogOnly && cartCount > 0 && (

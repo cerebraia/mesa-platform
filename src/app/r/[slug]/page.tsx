@@ -11,6 +11,7 @@ import type {
   PublicRestaurantConfig,
   PublicDeliveryZone,
   PublicPaymentMethod,
+  PublicBusinessHour,
   BusinessOpenStatus,
 } from "@/lib/catalog-types";
 import { getRestaurantCanonical, getPlatformBase } from "@/lib/canonical";
@@ -184,6 +185,7 @@ export default async function PublicMenuPage({
     { data: openStatusRaw },
     { data: deliveryZones },
     { data: paymentMethods },
+    { data: businessHours },
   ] = await Promise.all([
     supabase
       .from("restaurant_config")
@@ -212,6 +214,13 @@ export default async function PublicMenuPage({
       .eq("restaurant_id", restaurant.id)
       .order("position")
       .returns<PublicPaymentMethod[]>(),
+    supabase
+      .from("business_hours")
+      .select("id, restaurant_id, day_of_week, opens_at, closes_at, is_active")
+      .eq("restaurant_id", restaurant.id)
+      .eq("is_active", true)
+      .order("day_of_week")
+      .returns<PublicBusinessHour[]>(),
   ]);
 
   const openStatus = (openStatusRaw ?? null) as BusinessOpenStatus | null;
@@ -315,6 +324,7 @@ export default async function PublicMenuPage({
         categories={activeCats}
         deliveryZones={deliveryZones ?? []}
         paymentMethods={paymentMethods ?? []}
+        businessHours={businessHours ?? []}
         supabaseUrl={supabaseUrl2}
         ordersEnabled={ordersEnabled}
         socialLinks={socialLinks}
