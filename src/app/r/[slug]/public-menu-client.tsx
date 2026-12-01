@@ -340,7 +340,9 @@ function CatalogFooter({
                 <div className="rm-fr-socials">
                   {socialLinks.instagram && (
                     <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer"
-                      className="rm-fr-social-btn" aria-label="Instagram">
+                      className="rm-fr-social-btn" aria-label="Instagram"
+                      onClick={() => import("@/lib/analytics-client").then(({ trackInstagramClick }) =>
+                        trackInstagramClick(restaurant.slug)).catch(() => {})}>
                       <InstagramIcon />
                     </a>
                   )}
@@ -376,7 +378,9 @@ function CatalogFooter({
                 <p className="rm-fr-address">{config!.address}</p>
                 {mapsLink && (
                   <a href={mapsLink} target="_blank" rel="noopener noreferrer"
-                    className="rm-fr-maps-link">
+                    className="rm-fr-maps-link"
+                    onClick={() => import("@/lib/analytics-client").then(({ trackMapsClick }) =>
+                      trackMapsClick(restaurant.slug)).catch(() => {})}>
                     <MapPinIcon />
                     Cómo llegar
                   </a>
@@ -394,13 +398,17 @@ function CatalogFooter({
                       Contacto
                     </h3>
                     {phoneDisplay && phoneTel && (
-                      <a href={phoneTel} className="rm-fr-phone">
+                      <a href={phoneTel} className="rm-fr-phone"
+                        onClick={() => import("@/lib/analytics-client").then(({ trackPhoneClick }) =>
+                          trackPhoneClick(restaurant.slug)).catch(() => {})}>
                         {phoneDisplay}
                       </a>
                     )}
                     {waFooterUrl && (
                       <a href={waFooterUrl} target="_blank" rel="noopener noreferrer"
-                        className="rm-fr-wa-btn">
+                        className="rm-fr-wa-btn"
+                        onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
+                          trackWaClick({ restaurantSlug: restaurant.slug, target: "footer" })).catch(() => {})}>
                         <WaIcon />
                         Escríbenos por WhatsApp
                       </a>
@@ -700,7 +708,7 @@ function ProductCard({
 
 function CatalogProductDialog({
   product, imgBase, primaryColor, currency, whatsapp, restaurantName,
-  showPrices, catalogUrl, onClose,
+  restaurantSlug, showPrices, catalogUrl, onClose,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -708,6 +716,7 @@ function CatalogProductDialog({
   currency: string;
   whatsapp: string | null;
   restaurantName: string;
+  restaurantSlug: string;
   showPrices: boolean;
   catalogUrl: string;
   onClose: () => void;
@@ -968,7 +977,9 @@ function CatalogProductDialog({
         {waUrl ? (
           <a href={waUrl} target="_blank" rel="noopener noreferrer"
             className="button full"
-            style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}>
+            style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}
+            onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
+              trackWaClick({ restaurantSlug, productId: product.id, target: "product" })).catch(() => {})}>
             <WaIcon />
             Consultar por WhatsApp
           </a>
@@ -1771,6 +1782,23 @@ export function PublicMenuClient({
   // Cleared by the auto-open effect once the product dialog has closed.
   const shouldAutoOpenRef = useRef(false);
 
+  // ── Analytics: catalog view (once per mount) ───────────────────────────────
+  useEffect(() => {
+    import("@/lib/analytics-client").then(({ trackCatalogView }) => {
+      trackCatalogView(restaurant.slug);
+    }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Analytics: product view (each time a product dialog opens) ─────────────
+  useEffect(() => {
+    if (!dialogProduct) return;
+    import("@/lib/analytics-client").then(({ trackProductView }) => {
+      trackProductView(restaurant.slug, dialogProduct.id);
+    }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogProduct?.id]);
+
   // Live status — refreshed every 60 s without full-page reload.
   const [liveStatus, setLiveStatus] = useState<BusinessOpenStatus | null>(openStatus ?? null);
   useEffect(() => {
@@ -1978,7 +2006,9 @@ export function PublicMenuClient({
           {topbarWaUrl && (
             <div className="rm-topbar-actions">
               <a href={topbarWaUrl} target="_blank" rel="noopener noreferrer" className="rm-topbar-wa"
-                aria-label="Contactar por WhatsApp">
+                aria-label="Contactar por WhatsApp"
+                onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
+                  trackWaClick({ restaurantSlug: restaurant.slug, target: "business" })).catch(() => {})}>
                 <WaIcon />
                 <span>Contactar</span>
               </a>
@@ -2136,6 +2166,7 @@ export function PublicMenuClient({
           currency={cur}
           whatsapp={config?.whatsapp ?? null}
           restaurantName={restaurant.name}
+          restaurantSlug={restaurant.slug}
           showPrices={showPrices}
           catalogUrl={catalogUrl}
           onClose={() => setDialogProduct(null)}

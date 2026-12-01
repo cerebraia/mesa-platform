@@ -6,6 +6,8 @@ import { HeroShowcase } from "@/components/hero-demo";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { PLAN_CATALOG } from "@/lib/plan-catalog";
 import { MESA_WA_CTA_HREF, mesaWaHref } from "@/lib/contact";
+import { AnalyticsBeacon } from "@/components/analytics-beacon";
+import { PlanCtaLink }     from "@/components/plan-cta-link";
 
 // CTA principal → WhatsApp centralizado
 const defaultHref = MESA_WA_CTA_HREF;
@@ -212,6 +214,7 @@ function DiscoveryCards() {
 export default function Home() {
   return (
     <>
+      <AnalyticsBeacon />
       <SiteHeader requestHref={defaultHref} />
 
       <main>
@@ -448,14 +451,12 @@ export default function Home() {
                   <p className="lp-plan-initial-note">
                     La carga inicial depende del material que nos entregues y del límite del plan.
                   </p>
-                  <a
+                  <PlanCtaLink
                     href={mesaWaHref(plan.wa_message)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`lp-plan-cta${featured ? " lp-plan-cta--featured" : ""}`}
-                  >
-                    {isPro ? "Consultar plan Pro" : "Contratar mi catálogo"}
-                  </a>
+                    planCode={plan.code}
+                    featured={featured}
+                    isPro={isPro}
+                  />
                   <p className="lp-plan-cta-note">
                     Consulta por WhatsApp · sin cargo inmediato
                   </p>

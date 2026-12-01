@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Wallet,
   ArrowUpRight,
+  BarChart2,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import {
@@ -46,9 +47,10 @@ function buildNavItems(role: MemberRole): NavItem[] {
   ];
   if (role === "owner") {
     items.push(
-      { href: "/panel/menu",          label: "Catálogo",      icon: <LayoutGrid size={20} />, group: "mgmt" },
-      { href: "/panel/finanzas",      label: "Finanzas",      icon: <Wallet     size={20} />, group: "mgmt" },
-      { href: "/panel/configuracion", label: "Configuración", icon: <Settings   size={20} />, group: "mgmt" },
+      { href: "/panel/menu",           label: "Catálogo",      icon: <LayoutGrid size={20} />, group: "mgmt" },
+      { href: "/panel/finanzas",       label: "Finanzas",      icon: <Wallet     size={20} />, group: "mgmt" },
+      { href: "/panel/estadisticas",   label: "Estadísticas",  icon: <BarChart2  size={20} />, group: "mgmt" },
+      { href: "/panel/configuracion",  label: "Configuración", icon: <Settings   size={20} />, group: "mgmt" },
     );
   }
   return items;
