@@ -209,7 +209,9 @@ function CatBarScroller({
     if (!el) return;
     dragRef.current = { active: true, startX: e.clientX, scrollStart: el.scrollLeft, moved: 0 };
     didDragRef.current = false;
-    el.classList.add("rm-catbar-inner--grabbing");
+    // Do NOT add --grabbing here: the CSS rule sets pointer-events:none on tabs,
+    // which causes mouseup to fire on the div instead of the button, breaking clicks.
+    // The class is added in onMouseMove only after the drag threshold is exceeded.
   }
 
   useEffect(() => {
@@ -221,6 +223,10 @@ function CatBarScroller({
       const delta = e.clientX - d.startX;
       d.moved = Math.abs(delta);
       el.scrollLeft = d.scrollStart - delta;
+      // Add grabbing cursor/style only once the drag threshold is exceeded.
+      if (d.moved > 4 && !el.classList.contains("rm-catbar-inner--grabbing")) {
+        el.classList.add("rm-catbar-inner--grabbing");
+      }
     }
     function onMouseUp() {
       const d = dragRef.current;
@@ -2131,15 +2137,9 @@ export function PublicMenuClient({
     setActiveCategory(catId);
     scrollingRef.current = true;
     clearTimeout(scrollTimeoutRef.current);
-    const section = document.getElementById(`cat-${catId}`);
-    if (section) {
-      // scrollIntoView without offset lands the section behind the sticky catbar.
-      // Measure the bar at scroll time and subtract its height + a small gap.
-      const catbar = document.querySelector<HTMLElement>(".rm-catbar");
-      const barH   = catbar ? catbar.getBoundingClientRect().height : 0;
-      const top    = section.getBoundingClientRect().top + window.scrollY - barH - 8;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    }
+    // .mc-section has scroll-margin-top:116px (globals.css) which accounts for the
+    // sticky catbar (top:60px + ~48px height). scrollIntoView honours that CSS property.
+    document.getElementById(`cat-${catId}`)?.scrollIntoView({ behavior: "smooth" });
     scrollTimeoutRef.current = setTimeout(() => { scrollingRef.current = false; }, 900);
   }
 
