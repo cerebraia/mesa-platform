@@ -8,8 +8,8 @@ import { PLAN_CATALOG } from "@/lib/plan-catalog";
 import { MESA_WA_CTA_HREF, mesaWaHref } from "@/lib/contact";
 import { AnalyticsBeacon } from "@/components/analytics-beacon";
 import { PlanCtaLink }     from "@/components/plan-cta-link";
+import { ScrollAnimator }  from "@/components/scroll-animator";
 
-// CTA principal → WhatsApp centralizado
 const defaultHref = MESA_WA_CTA_HREF;
 
 function CheckIcon() {
@@ -32,14 +32,13 @@ function ArrowRight() {
 
 // ── Editorial feature block visuals ──────────────────────────────────────────
 
-// Detalle ampliado de producto con fotografía real
 function EdProductDetail() {
   return (
     <div className="lp-ed-product-detail">
       <div className="lp-ed-product-photo">
         <Image
           src="/images/burger-smash.png"
-          alt="Hamburguesa Smash — ejemplo de producto en catálogo Wacatalog"
+          alt="Hamburguesa Smash — ejemplo de producto en catálogo Wa Catálogo"
           width={480}
           height={220}
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
@@ -100,7 +99,7 @@ function EdBrandPreview() {
         <div className="lp-ed-brand-av">DT</div>
         <div>
           <div className="lp-ed-brand-name">Demo Tech Store</div>
-          <div className="lp-ed-brand-url">mesa.app/r/demo-tech</div>
+          <div className="lp-ed-brand-url">wacatalogo.com/r/demo-tech</div>
         </div>
       </div>
       <div className="lp-ed-brand-colors">
@@ -122,7 +121,7 @@ function EdShareBlock() {
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
         </svg>
-        <span className="lp-ed-share-url">mesa.app/r/demo-tech</span>
+        <span className="lp-ed-share-url">wacatalogo.com/r/tu-negocio</span>
         <span className="lp-ed-share-copy">Copiar</span>
       </div>
       <div className="lp-ed-share-channels">
@@ -139,7 +138,6 @@ function EdShareBlock() {
 function DiscoveryCards() {
   return (
     <div className="lp-disc-steps">
-      {/* Step 1: Browse */}
       <div className="lp-disc-card">
         <div className="lp-disc-card-vis">
           <div className="lp-disc-mini-card" style={{ background: "#e4d8f4" }}>
@@ -159,7 +157,6 @@ function DiscoveryCards() {
 
       <div className="lp-disc-arrow" aria-hidden="true">→</div>
 
-      {/* Step 2: Product dialog */}
       <div className="lp-disc-card">
         <div className="lp-disc-card-vis">
           <div className="lp-disc-dialog">
@@ -183,7 +180,6 @@ function DiscoveryCards() {
 
       <div className="lp-disc-arrow" aria-hidden="true">→</div>
 
-      {/* Step 3: WhatsApp ready */}
       <div className="lp-disc-card">
         <div className="lp-disc-card-vis">
           <div className="lp-disc-wa-preview">
@@ -215,6 +211,7 @@ export default function Home() {
   return (
     <>
       <AnalyticsBeacon />
+      <ScrollAnimator />
       <SiteHeader requestHref={defaultHref} />
 
       <main>
@@ -222,20 +219,20 @@ export default function Home() {
         <section className="lp-hero-dark">
           <div className="container lp-hero-text">
             <h1 className="lp-hero-h1">
-              Tus productos.<br />
-              Tu catálogo.<br />
-              Tu marca.
+              Tu catálogo <span className="lp-text-gradient">digital</span>,<br />
+              listo para compartir.
             </h1>
             <p className="lp-hero-desc">
-              Te entregamos tu catálogo configurado y con tus productos cargados.
-              Comparte tu enlace y facilita las consultas por WhatsApp.
+              Nosotros configuramos tu catálogo y cargamos tus productos.
+              Tú recibes acceso para actualizarlo, con mantenimiento y soporte incluidos.
             </p>
+            <span className="lp-hero-price-line">Planes desde US$9.99 al mes</span>
             <div className="lp-hero-ctas">
               <a className="lp-hero-cta-primary" href={defaultHref}>
                 Contratar mi catálogo
               </a>
               <Link className="lp-hero-cta-ghost" href="/r/demo-tech" target="_blank" rel="noopener">
-                Explorar un catálogo <ArrowRight />
+                Ver catálogos reales <ArrowRight />
               </Link>
             </div>
           </div>
@@ -253,21 +250,22 @@ export default function Home() {
 
         {/* ── 3. CUADRÍCULA EDITORIAL ─────────────────────────────────────── */}
         <section id="funciones" className="lp-section container">
-          <h2 className="lp-section-h2">Un catálogo que se adapta<br />a lo que vendes.</h2>
+          <h2 className="lp-section-h2" data-animate>
+            Un catálogo que se adapta<br />
+            a <span className="lp-text-gradient--ink">lo que vendes</span>.
+          </h2>
 
-          <div className="lp-editorial">
+          <div className="lp-editorial" data-stagger>
 
-            {/* Block grande: detalle de producto con foto real */}
             <div className="lp-ed-block lp-ed-big">
               <EdProductDetail />
               <div className="lp-ed-text">
                 <span className="lp-ed-label">CATÁLOGO</span>
                 <h3>Fotos, precios, variantes y opciones en cada producto.</h3>
-                <p>El cliente ve todo antes de consultar o pedir. Sin instalación, desde cualquier navegador.</p>
+                <p>El cliente ve todo antes de consultar. Sin instalación, desde cualquier navegador.</p>
               </div>
             </div>
 
-            {/* Block: gestión */}
             <div className="lp-ed-block lp-ed-sm1">
               <div className="lp-ed-vis-wrap">
                 <EdPanelRows />
@@ -279,7 +277,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Block: identidad */}
             <div className="lp-ed-block lp-ed-sm2">
               <div className="lp-ed-vis-wrap">
                 <EdBrandPreview />
@@ -287,11 +284,10 @@ export default function Home() {
               <div className="lp-ed-text">
                 <span className="lp-ed-label">IDENTIDAD</span>
                 <h3>Tu logo, portada y colores.</h3>
-                <p>Una experiencia que tus clientes reconocen como tuya, no como la de una plataforma.</p>
+                <p>Una experiencia que tus clientes reconocen como tuya.</p>
               </div>
             </div>
 
-            {/* Block ancho: compartir */}
             <div className="lp-ed-block lp-ed-wide">
               <div className="lp-ed-wide-inner">
                 <div className="lp-ed-text">
@@ -312,7 +308,7 @@ export default function Home() {
         {/* ── 4. SECCIÓN OSCURA DE DESCUBRIMIENTO ────────────────────────── */}
         <section className="lp-dark-disc" id="como-funciona">
           <div className="container lp-dark-disc-inner">
-            <div className="lp-dark-disc-text">
+            <div className="lp-dark-disc-text" data-animate>
               <h2>Todo tu catálogo,<br />detrás de un solo enlace.</h2>
               <p>
                 Tus clientes descubren tus productos, revisan opciones y te consultan
@@ -323,26 +319,35 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── 5. TRES PASOS ────────────────────────────────────────────────── */}
-        <section className="lp-steps-section">
-          <div className="container lp-steps-inner">
-            <h2 className="lp-steps-h2">Tres pasos para empezar.</h2>
-            <div className="lp-steps-grid">
+        {/* ── 5. NOSOTROS LO DEJAMOS LISTO ───────────────────────────────── */}
+        <section className="lp-steps-section" id="inicio">
+          <div className="lp-steps-inner">
+            <span className="lp-steps-eyebrow" data-animate>ASÍ FUNCIONA</span>
+            <h2 className="lp-steps-h2" data-animate>
+              Nosotros lo<br />
+              <span className="lp-text-gradient--ink">dejamos listo</span>.
+            </h2>
+            <div className="lp-steps-grid" data-stagger>
               {[
                 {
-                  n: "01",
-                  title: "Configura tu negocio",
-                  desc: "Logo, portada, colores, horarios, dirección y contacto. Todo desde tu panel.",
+                  n: "Paso 01",
+                  title: "Eliges tu plan",
+                  desc: "Escríbenos por WhatsApp indicando el plan que quieres. Sin formularios complicados.",
                 },
                 {
-                  n: "02",
-                  title: "Añade tus productos",
-                  desc: "Crea categorías, sube fotos y define precios, variantes y opciones para cada artículo.",
+                  n: "Paso 02",
+                  title: "Nos envías el material",
+                  desc: "Fotos, nombres, precios, descripción y datos del negocio. Nosotros hacemos el resto.",
                 },
                 {
-                  n: "03",
-                  title: "Comparte tu enlace",
-                  desc: "Tu catálogo listo para cualquier dispositivo. Activa el carrito cuando quieras empezar a recibir pedidos.",
+                  n: "Paso 03",
+                  title: "Configuramos tu catálogo",
+                  desc: "Preparamos tu identidad, cargamos tus productos y dejamos el catálogo listo para usarse.",
+                },
+                {
+                  n: "Paso 04",
+                  title: "Recibes acceso y listo",
+                  desc: "Obtienes tu enlace para compartir y acceso al panel para hacer cambios cuando lo necesites.",
                 },
               ].map((s) => (
                 <div key={s.n} className="lp-step-item">
@@ -357,7 +362,7 @@ export default function Home() {
 
         {/* ── 6. DEMOSTRACIÓN EN VIVO ─────────────────────────────────────── */}
         <section id="demos" className="lp-section container">
-          <div className="lp-live-demo">
+          <div className="lp-live-demo" data-animate>
             <div className="lp-live-demo-text">
               <span className="lp-live-eyebrow">EXPLORA EL PRODUCTO</span>
               <h2 className="lp-section-h2 lp-live-h2">
@@ -382,7 +387,7 @@ export default function Home() {
             <div className="lp-live-demo-vis">
               <Image
                 src="/images/mesa-hero.png"
-                alt="Wacatalog — catálogo digital mostrado en tres teléfonos con menú, detalle de producto y estado del pedido"
+                alt="Wa Catálogo — catálogo digital mostrado en tres teléfonos con menú, detalle de producto y estado del pedido"
                 width={560}
                 height={420}
                 className="lp-live-hero-img"
@@ -394,24 +399,23 @@ export default function Home() {
 
         {/* ── 7. PLANES ────────────────────────────────────────────────────── */}
         <section id="planes" className="lp-section container">
-          <h2 className="lp-section-h2">Planes.</h2>
-          <p className="lp-plans-sub">
+          <h2 className="lp-section-h2" data-animate>Planes.</h2>
+          <p className="lp-plans-sub" data-animate>
             Precios mensuales por negocio, en USD. Sin comisiones por producto ni por pedido.
           </p>
 
-          {/* Propuesta de valor central */}
-          <div className="lp-plans-value">
+          <div className="lp-plans-value" data-animate>
             <p className="lp-plans-value-title">
               Te entregamos tu catálogo configurado y con tus productos cargados.
             </p>
             <p className="lp-plans-value-body">
               Tú nos envías las fotos, precios y datos. Nosotros hacemos la configuración inicial
-              y la carga de productos. Después recibes acceso para actualizar tu catálogo,
-              con mantenimiento y soporte incluidos.
+              y la carga de productos hasta el límite del plan. Después recibes acceso para actualizar
+              tu catálogo, con mantenimiento y soporte incluidos.
             </p>
           </div>
 
-          <div className="lp-plan-grid">
+          <div className="lp-plan-grid" data-stagger>
             {PLAN_CATALOG.map((plan) => {
               const featured = !!plan.badge;
               const isPro    = plan.code === "acompanado";
@@ -467,17 +471,17 @@ export default function Home() {
 
           <p className="lp-plans-domain">
             El dominio propio se compra y renueva aparte con tu proveedor de DNS.
-            Wacatalog configura la conexión una vez que el dominio esté activo.
+            Wa Catálogo configura la conexión una vez que el dominio esté activo.
           </p>
         </section>
 
         {/* ── 8. FAQ ───────────────────────────────────────────────────────── */}
-        <section className="lp-section container lp-faq-section">
+        <section className="lp-section container lp-faq-section" data-animate>
           <h2 className="lp-section-h2">Preguntas frecuentes.</h2>
 
           {[
-            ["¿Qué tipos de negocio pueden usar Wacatalog?",
-              "Cualquier negocio que venda productos: tiendas de ropa, tecnología, accesorios, restaurantes, panaderías y más. Wacatalog crea un catálogo digital; los pedidos en línea son una función adicional que cada negocio puede activar o no."],
+            ["¿Qué tipos de negocio pueden usar Wa Catálogo?",
+              "Cualquier negocio que venda productos: tiendas de ropa, tecnología, accesorios, restaurantes, panaderías y más. Wa Catálogo crea un catálogo digital; los pedidos en línea son una función adicional que cada negocio puede activar o no."],
             ["¿Qué incluye la configuración y carga inicial?",
               "Incluye la puesta en marcha de tu catálogo: logo, portada, colores, horario, contacto y la carga de los productos con las fotos y datos que tú nos envíes, hasta el límite del plan contratado. También incluye la preparación SEO básica para que el catálogo pueda ser rastreado e indexado por Google. No garantizamos posiciones ni resultados de búsqueda."],
             ["¿Qué necesito enviarles para la carga inicial?",
@@ -488,10 +492,10 @@ export default function Home() {
               "Sí. Los pedidos son una función opcional que puedes activar o desactivar. Cuando están activos, los clientes pueden añadir productos al carrito y enviarte un pedido con retiro o delivery. Cuando están desactivados, el catálogo funciona como vitrina y los clientes pueden consultar por WhatsApp."],
             ["¿Necesita el cliente instalar una aplicación?",
               "No. El cliente abre el catálogo desde un enlace en su navegador. Sin instalación, sin registro."],
+            ["¿Puedo ocultar los precios?",
+              "Sí. Si tu negocio no trabaja con precios fijos o prefieres que los clientes consulten, puedes activar el modo sin precios. El catálogo muestra tus productos y un botón de consulta por WhatsApp en lugar de los precios."],
             ["¿Quiénes son los usuarios incluidos en el plan?",
-              "Los usuarios corresponden a las membresías activas del negocio: propietario, atención y cocina. El administrador de plataforma de Wacatalog no consume un cupo de tu negocio."],
-            ["¿Cómo se compra y renueva el dominio propio?",
-              "El dominio lo adquieres con tu proveedor de DNS. Wacatalog configura la conexión técnica. El costo del dominio no está incluido en ningún plan."],
+              "Los usuarios corresponden a las membresías activas del negocio: propietario, atención y cocina. El administrador de plataforma de Wa Catálogo no consume un cupo de tu negocio."],
             ["¿Cómo solicito un cambio de plan?",
               "Escríbenos indicando el plan actual, el plan al que quieres cambiar y el nombre de tu negocio. Los cambios no son automáticos y aplican a partir de la nueva suscripción."],
           ].map(([q, a]) => (
@@ -504,15 +508,17 @@ export default function Home() {
 
         {/* ── 9. CIERRE OSCURO ─────────────────────────────────────────────── */}
         <section className="lp-close-dark">
-          <div className="container lp-close-inner">
+          <div className="lp-close-inner">
+            <span className="lp-close-eyebrow">EMPIEZA HOY</span>
             <h2 className="lp-close-h2">
-              Tu catálogo,<br />listo para compartir.
+              Deja de enviar tus productos<br />
+              uno por uno.
             </h2>
             <p className="lp-close-desc">
-              Empieza con tus productos y tu marca. Añade pedidos cuando los necesites.
+              Estrena tu catálogo con Wa Catálogo.
             </p>
             <a href={defaultHref} className="lp-close-cta">
-              Solicitar mi catálogo
+              Quiero mi catálogo
             </a>
           </div>
         </section>
@@ -524,10 +530,11 @@ export default function Home() {
         <div className="container lp-footer-inner">
           <div className="lp-footer-brand">
             <Brand />
-            <span className="lp-footer-copy">© 2026 Wacatalog</span>
+            <span className="lp-footer-copy">© 2026 Wa Catálogo</span>
           </div>
           <nav className="lp-footer-nav" aria-label="Footer">
             <a href="#funciones">Funciones</a>
+            <a href="#inicio">Cómo funciona</a>
             <a href="#planes">Planes</a>
             <Link href="/r/demo-tech">Demo Tech</Link>
             <Link href="/r/restaurante-alfa">Demo Restaurante</Link>

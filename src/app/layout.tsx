@@ -22,8 +22,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Wacatalog — Tus productos. Tu catálogo. Tu marca.",
-  description: "Crea tu catálogo digital con fotos, precios y opciones. Personalízalo con tu marca y comparte un enlace para que tus clientes descubran lo que ofreces.",
+  title: "Wa Catálogo — Tu catálogo digital, listo para compartir",
+  description: "Nosotros configuramos tu catálogo y cargamos tus productos. Tú recibes acceso para actualizarlo, con mantenimiento y soporte incluidos. Planes desde US$9.99/mes.",
   icons: {
     icon:    [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut:[{ url: "/favicon.svg", type: "image/svg+xml" }],
