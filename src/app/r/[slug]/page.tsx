@@ -137,7 +137,12 @@ export async function generateMetadata({
     ...(platformBase && {
       metadataBase: new URL(platformBase),
     }),
-    other: logoUrl ? { "og:logo": logoUrl } : {},
+    other: {
+      ...(logoUrl ? { "og:logo": logoUrl } : {}),
+      // Adult-content rating classification for Search engines.
+      // Signals appropriate SafeSearch behaviour without blocking indexing.
+      ...(restaurant.slug === "sexsiteccs" ? { rating: "adult" } : {}),
+    },
   };
 }
 
@@ -316,18 +321,21 @@ export default async function PublicMenuPage({
       : null,
   };
 
-  // Minimal Organization schema — only verified, non-assumed data.
-  // Products open in a modal (no per-product URL), so we do NOT add Product markup.
+  // JSON-LD: LocalBusiness when address is available, Organization otherwise.
+  // No price/offer data here — that lives on individual product pages.
   const supabaseUrl2 = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const assetBase2   = `${supabaseUrl2}/storage/v1/object/public/restaurant-assets`;
   const canonicalUrl = getRestaurantCanonical(restaurant.slug);
-  const jsonLd = {
+  const hasAddress   = !!config?.address?.trim();
+  const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type":    "Organization",
+    "@type":    hasAddress ? "LocalBusiness" : "Organization",
     name:       restaurant.name,
     url:        canonicalUrl,
     ...(config?.description && { description: config.description }),
     ...(config?.logo_path    && { logo: `${assetBase2}/${config.logo_path}` }),
+    ...(hasAddress           && { address: { "@type": "PostalAddress", streetAddress: config!.address! } }),
+    ...(config?.phone        && { telephone: `+${config.phone.replace(/\D/g, "")}` }),
   };
 
   return (

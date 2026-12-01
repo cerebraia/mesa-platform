@@ -883,6 +883,95 @@ summary{font-size:15px}
 .rm-id-bar-left{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rm-id-bar-left .rm-id-desc{margin:0}
 
+/* ── Product page (/r/[slug]/p/[productId]) ─────────────────── */
+.pd-page{min-height:100vh;background:#fff;color:#111;font-family:inherit}
+.pd-page-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;border-bottom:1px solid #ebebeb;
+  position:sticky;top:0;background:#fff;z-index:10
+}
+.pd-page-back{
+  display:flex;align-items:center;gap:10px;text-decoration:none;color:#111
+}
+.pd-page-logo{height:36px;width:36px;object-fit:contain;border-radius:6px}
+.pd-page-initials{
+  width:36px;height:36px;border-radius:6px;background:#f5f5f5;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#555
+}
+.pd-page-biz-name{font-weight:600;font-size:15px}
+.pd-page-catalog-link{font-size:13px;color:#555;text-decoration:none}
+.pd-page-catalog-link:hover{text-decoration:underline}
+.pd-page-main{padding:24px 20px 48px}
+.pd-page-breadcrumb{
+  font-size:12px;color:#888;margin-bottom:20px;
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center
+}
+.pd-page-breadcrumb a{color:#888;text-decoration:none}
+.pd-page-breadcrumb a:hover{text-decoration:underline;color:#555}
+.pd-page-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.pd-page-gallery{}
+.pd-page-main-img{
+  width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;
+  display:block;background:#f8f8f8
+}
+.pd-page-img--contain{object-fit:contain}
+.pd-page-img-ph{
+  width:100%;aspect-ratio:1/1;background:#f5f5f5;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:#ccc
+}
+.pd-page-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pd-page-thumb{
+  width:64px;height:64px;object-fit:cover;border-radius:8px;
+  border:2px solid transparent;cursor:pointer
+}
+.pd-page-thumb--active{border-color:#703BE6}
+.pd-page-info{}
+.pd-page-cat{font-size:12px;color:#888;margin:0 0 6px}
+.pd-page-cat a{color:#888;text-decoration:none}
+.pd-page-cat a:hover{text-decoration:underline}
+.pd-page-name{font-size:26px;font-weight:700;line-height:1.3;margin:0 0 12px}
+.pd-page-price{font-size:22px;font-weight:700;margin:0 0 12px}
+.pd-page-price-orig{text-decoration:line-through;color:#aaa;font-size:16px;font-weight:400;margin-right:8px}
+.pd-page-price-tbc{font-size:14px;color:#888;font-style:italic;margin:0 0 12px}
+.pd-page-oos{
+  display:inline-block;font-size:12px;color:#b45309;background:#fef3c7;
+  padding:3px 10px;border-radius:99px;margin:0 0 12px
+}
+.pd-page-desc{font-size:14px;color:#444;line-height:1.65;margin:0 0 20px;white-space:pre-line}
+.pd-page-variants{margin-bottom:20px}
+.pd-page-variants-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#888;margin:0 0 8px}
+.pd-page-variants-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.pd-page-variant-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;border:1px solid #ebebeb;border-radius:8px;font-size:13px
+}
+.pd-page-variant-price{font-weight:600}
+.pd-page-wa-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:#25d366;color:#fff;font-size:15px;font-weight:600;
+  padding:14px 22px;border-radius:12px;text-decoration:none;
+  transition:background .15s;min-height:48px
+}
+.pd-page-wa-btn:hover{background:#1ebe5d}
+.pd-page-wa-btn:focus-visible{outline:2px solid #25d366;outline-offset:2px;border-radius:12px}
+.pd-page-back-link{color:#703BE6;font-size:14px;text-decoration:none}
+.pd-page-back-link:hover{text-decoration:underline}
+.pd-page-footer{
+  border-top:1px solid #ebebeb;padding:16px 20px;
+  font-size:13px;text-align:center
+}
+.pd-page-footer a{color:#703BE6;text-decoration:none}
+.pd-page-footer a:hover{text-decoration:underline}
+
+@media(max-width:768px){
+  .pd-page-layout{grid-template-columns:1fr}
+  .pd-page-name{font-size:22px}
+  .pd-page-header{padding:10px 16px}
+  .pd-page-catalog-link{display:none}
+  .pd-page-main{padding:16px 16px 40px}
+}
+
 /* ── Footer ─────────────────────────────────────────────────── */
 .rm-footer{
   text-align:center;padding:24px 0 40px;font-size:11px;color:var(--muted);

@@ -198,5 +198,20 @@ export function resolveRestaurantPath(
     return { kind: "redirect", to: remainder };
   }
 
+  // Per-business sitemap and robots — rewrite to the Next.js App Router route
+  // that handles these paths under /r/[slug].
+  if (pathname === "/sitemap.xml") {
+    return { kind: "rewrite", to: `/r/${slug}/sitemap.xml` };
+  }
+  if (pathname === "/robots.txt") {
+    return { kind: "rewrite", to: `/r/${slug}/robots.txt` };
+  }
+
+  // Individual product pages — /p/<productId> on a restaurant domain
+  // rewrites to /r/<slug>/p/<productId> for the Next.js route.
+  if (pathname.startsWith("/p/")) {
+    return { kind: "rewrite", to: `/r/${slug}${pathname}` };
+  }
+
   return { kind: "not-found" };
 }

@@ -140,6 +140,27 @@ test("SD19 ruta desconocida devuelve not-found", () => {
   assert.equal(resolveRestaurantPath("/about",  SLUG).kind, "not-found");
 });
 
+// ── SD23-SD25: nuevas rutas SEO ────────────────────────────────────────────────
+
+test("SD23 /sitemap.xml en dominio restaurante → rewrite a /r/<slug>/sitemap.xml", () => {
+  const r = resolveRestaurantPath("/sitemap.xml", SLUG);
+  assert.equal(r.kind, "rewrite");
+  assert.equal((r as { kind: "rewrite"; to: string }).to, `/r/${SLUG}/sitemap.xml`);
+});
+
+test("SD24 /robots.txt en dominio restaurante → rewrite a /r/<slug>/robots.txt", () => {
+  const r = resolveRestaurantPath("/robots.txt", SLUG);
+  assert.equal(r.kind, "rewrite");
+  assert.equal((r as { kind: "rewrite"; to: string }).to, `/r/${SLUG}/robots.txt`);
+});
+
+test("SD25 /p/<productId> en dominio restaurante → rewrite a /r/<slug>/p/<productId>", () => {
+  const pid = "abc123";
+  const r = resolveRestaurantPath(`/p/${pid}`, SLUG);
+  assert.equal(r.kind, "rewrite");
+  assert.equal((r as { kind: "rewrite"; to: string }).to, `/r/${SLUG}/p/${pid}`);
+});
+
 // ── SD20: flujo integrado normalizeHost + extractPlatformSubdomainFor ─────────
 
 test("SD20 normalizeHost + extractPlatformSubdomainFor — flujo completo del proxy", () => {

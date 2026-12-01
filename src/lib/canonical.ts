@@ -46,6 +46,27 @@ export function getRestaurantCanonical(
   return `/r/${slug}`;
 }
 
+/** Absolute canonical URL for an individual product page. */
+export function getProductCanonical(
+  slug: string,
+  productId: string,
+  activeDomain?: string | null,
+): string {
+  if (activeDomain) {
+    return `https://${activeDomain}/p/${productId}`;
+  }
+
+  const subdomainBase = process.env.PLATFORM_SUBDOMAIN_BASE;
+  if (subdomainBase) {
+    return `https://${slug}.${subdomainBase}/p/${productId}`;
+  }
+
+  const base = getPlatformBase();
+  if (base) return `${base}/r/${slug}/p/${productId}`;
+
+  return `/r/${slug}/p/${productId}`;
+}
+
 /**
  * Resolves the active custom domain for a restaurant from an already-loaded
  * list of domain rows (avoids an extra DB round-trip).

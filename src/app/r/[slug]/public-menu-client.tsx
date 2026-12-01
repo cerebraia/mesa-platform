@@ -603,7 +603,8 @@ function CardImgPlaceholder() {
 // ── Product Card — imagen cuadrada arriba, texto abajo ────────
 
 function ProductCard({
-  product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices, onOpen,
+  product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices,
+  productUrl, onOpen,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -612,6 +613,7 @@ function ProductCard({
   ordersEnabled: boolean;
   showDesc: boolean;
   showPrices: boolean;
+  productUrl: string;
   onOpen: () => void;
 }) {
   const img = product.product_images?.[0];
@@ -632,9 +634,11 @@ function ProductCard({
 
   return (
     <div className="mc-card">
-      <button
+      {/* Use <a> for crawlability; onClick intercepts to open modal instead of navigating */}
+      <a
+        href={productUrl}
         className="mc-card-btn"
-        onClick={onOpen}
+        onClick={(e) => { e.preventDefault(); onOpen(); }}
         aria-label={`Ver ${product.name}`}
       >
         <div className={`mc-card-img${imgFit === "contain" ? " mc-card-img--contain" : ""}`}>
@@ -674,7 +678,7 @@ function ProductCard({
             </p>
           )}
         </div>
-      </button>
+      </a>
 
       {ordersEnabled && (
         <button
@@ -2068,6 +2072,7 @@ export function PublicMenuClient({
                   ordersEnabled={ordersEnabled}
                   showDesc={!catalogOnly}
                   showPrices={showPrices}
+                  productUrl={`${catalogUrl}p/${p.id}`}
                   onOpen={() => setDialogProduct(p)}
                 />
               ))}
