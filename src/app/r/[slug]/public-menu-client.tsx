@@ -108,6 +108,118 @@ function lightenHex(hex: string, amount: number): string {
 
 // ── Icons ─────────────────────────────────────────────────────
 
+function ChevronLeftIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+
+// ── CatBarScroller ─────────────────────────────────────────────
+// Wraps the category tab strip and adds left/right arrow buttons
+// that appear only when there is hidden content in that direction.
+// The active tab is scrolled into view whenever activeCategoryId changes.
+
+function CatBarScroller({
+  activeCategoryId,
+  children,
+}: {
+  activeCategoryId: string;
+  children: React.ReactNode;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canLeft,  setCanLeft]  = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const update = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanLeft(scrollLeft > 2);
+    setCanRight(scrollLeft + clientWidth < scrollWidth - 2);
+  }, []);
+
+  // Track scroll position and container resize
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => { el.removeEventListener("scroll", update); ro.disconnect(); };
+  }, [update]);
+
+  // Scroll the active tab into view when category changes
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const selector = activeCategoryId
+      ? `[data-catid="${CSS.escape(activeCategoryId)}"]`
+      : '[data-catid=""]';
+    const btn = el.querySelector<HTMLElement>(selector);
+    if (!btn) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pad = 52; // space for arrow button
+    const btnLeft  = btn.offsetLeft;
+    const btnRight = btnLeft + btn.offsetWidth;
+    const contLeft  = el.scrollLeft;
+    const contRight = contLeft + el.clientWidth;
+    if (btnLeft - pad < contLeft) {
+      el.scrollTo({ left: Math.max(0, btnLeft - pad), behavior: reduced ? "auto" : "smooth" });
+    } else if (btnRight + pad > contRight) {
+      el.scrollTo({ left: btnRight + pad - el.clientWidth, behavior: reduced ? "auto" : "smooth" });
+    }
+  }, [activeCategoryId]);
+
+  function handleArrow(dir: "left" | "right") {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const amount  = Math.round(el.clientWidth * 0.6);
+    el.scrollBy({ left: dir === "right" ? amount : -amount, behavior: reduced ? "auto" : "smooth" });
+  }
+
+  return (
+    <div className="rm-catbar-scroller">
+      {canLeft && (
+        <button
+          type="button"
+          className="rm-catbar-arrow rm-catbar-arrow--left"
+          onClick={() => handleArrow("left")}
+          aria-label="Ver categorías anteriores"
+        >
+          <ChevronLeftIcon />
+        </button>
+      )}
+      <div ref={scrollRef} className="rm-catbar-inner container">
+        {children}
+      </div>
+      {canRight && (
+        <button
+          type="button"
+          className="rm-catbar-arrow rm-catbar-arrow--right"
+          onClick={() => handleArrow("right")}
+          aria-label="Ver más categorías"
+        >
+          <ChevronRightIcon />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function SearchIcon({ className }: { className?: string }) {
   return (
     <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -2041,8 +2153,9 @@ export function PublicMenuClient({
 
       {/* Barra de categorías — sticky */}
       <nav className="rm-catbar" aria-label="Categorías">
-        <div className="rm-catbar-inner container">
+        <CatBarScroller activeCategoryId={activeCategory}>
           <button
+            data-catid=""
             className={`rm-cat-tab${todosActive ? " rm-cat-tab--on" : ""}`}
             onClick={scrollToTop}
             aria-label={`Todos, ${totalCount} productos`}
@@ -2055,6 +2168,7 @@ export function PublicMenuClient({
             return (
               <button
                 key={cat.id}
+                data-catid={cat.id}
                 className={`rm-cat-tab${activeCategory === cat.id ? " rm-cat-tab--on" : ""}`}
                 onClick={() => scrollToCategory(cat.id)}
                 aria-label={`${cat.name}, ${count} productos`}
@@ -2064,7 +2178,7 @@ export function PublicMenuClient({
               </button>
             );
           })}
-        </div>
+        </CatBarScroller>
       </nav>
 
       {/* Catálogo */}
