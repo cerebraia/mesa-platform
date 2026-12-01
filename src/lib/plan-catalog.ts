@@ -1,7 +1,12 @@
 // Single source of truth for Wacatalog commercial plan data.
-// These values are seeded into the database by migration 023 and updated by 042.
+// DB: seeded in migration 023, updated in migrations 042 and 048.
 // Any UI that displays plan information MUST use this file — never hardcode
 // prices or limits elsewhere to avoid contradictions.
+//
+// Plans (2026-11-30):
+//   Esencial (inicio)   US$9.99/mes  · hasta 50  productos
+//   Negocio  (negocio)  US$29.99/mes · hasta 200 productos
+//   Pro      (acompanado) US$59.99/mes · hasta 400 productos
 
 export type PlanCode = "inicio" | "negocio" | "acompanado";
 
@@ -20,28 +25,36 @@ export interface PlanDefinition {
   wa_message:        string;
 }
 
+// Services included in ALL plans (shown in one-page and panels):
+//   · Configuración inicial del catálogo
+//   · Carga inicial de productos con fotos y datos entregados por el cliente
+//   · Preparación SEO para rastreo e indexación por Google
+//   · Mantenimiento del servicio
+//   · Soporte ante problemas o dudas de uso
+//   · Acceso al panel para que el cliente actualice su catálogo
+
 export const PLAN_CATALOG: readonly PlanDefinition[] = [
   {
     code:         "inicio",
-    name:         "Wacatalog Inicio",
-    price_cents:  0,
+    name:         "Wacatalog Esencial",
+    price_cents:  999,
     currency:     "USD",
-    max_products: 20,
+    max_products: 50,
     max_members:  1,
     allowed_roles: ["owner"],
-    description_short: "Vitrina digital con tu marca y tu enlace propio.",
+    description_short: "Tu catálogo configurado, cargado y listo para compartir.",
     features: [
-      "Catálogo con hasta 20 productos",
-      "Fotos, variantes y opciones por producto",
+      "Hasta 50 productos con fotos y datos",
+      "Configuración inicial del catálogo",
+      "Carga inicial con el material que nos envíes",
+      "Preparación SEO para Google",
       "Logo, portada y colores de tu marca",
       "Enlace para compartir en redes y WhatsApp",
-      "Pedidos con carrito, retiro, delivery y métodos de pago manuales",
-      "Resumen de pedidos y ventas",
-      "1 usuario (propietario)",
-      "Soporte estándar",
+      "Acceso al panel para actualizar tu catálogo",
+      "Mantenimiento y soporte incluidos",
     ],
-    contact_subject: "Solicitud de catálogo: Wacatalog Inicio",
-    wa_message: "Hola, me interesa el plan gratuito Wacatalog Inicio. ¿Podrían darme más información?",
+    contact_subject: "Solicitud de catálogo: Wacatalog Esencial",
+    wa_message: "Hola, quiero contratar el plan Esencial de Wacatalog — US$9.99/mes, hasta 50 productos. ¿Me pueden dar más información?",
   },
   {
     code:         "negocio",
@@ -51,45 +64,44 @@ export const PLAN_CATALOG: readonly PlanDefinition[] = [
     max_products: 200,
     max_members:  5,
     allowed_roles: ["owner", "attention", "kitchen"],
-    description_short: "Más capacidad, roles especializados y dominio propio.",
+    description_short: "Mayor capacidad para tu catálogo.",
     badge: "Recomendado",
     features: [
-      "Catálogo con hasta 200 productos",
-      "Fotos, variantes y opciones por producto",
+      "Hasta 200 productos con fotos y datos",
+      "Configuración inicial del catálogo",
+      "Carga inicial con el material que nos envíes",
+      "Preparación SEO para Google",
       "Logo, portada y colores de tu marca",
       "Enlace para compartir en redes y WhatsApp",
-      "Pedidos con carrito, retiro, delivery y métodos de pago manuales",
       "Hasta 5 usuarios: propietario, atención y cocina",
-      "Roles de atención y cocina con vistas dedicadas",
-      "Indicadores operativos por período",
-      "Opción de dominio propio (pendiente de infraestructura)",
-      "Soporte estándar",
+      "Acceso al panel para actualizar tu catálogo",
+      "Mantenimiento y soporte incluidos",
     ],
     contact_subject: "Solicitud de catálogo: Wacatalog Negocio",
-    wa_message: "Hola, me interesa el plan Wacatalog Negocio. ¿Podrían darme más información?",
+    wa_message: "Hola, quiero contratar el plan Negocio de Wacatalog — US$29.99/mes, hasta 200 productos. ¿Me pueden dar más información?",
   },
   {
     code:         "acompanado",
-    name:         "Wacatalog Acompañado",
+    name:         "Wacatalog Pro",
     price_cents:  5999,
     currency:     "USD",
     max_products: 400,
     max_members:  10,
     allowed_roles: ["owner", "attention", "kitchen"],
-    description_short: "Mayor capacidad y ayuda de nuestro equipo para tu catálogo.",
+    description_short: "El mayor catálogo de la plataforma.",
     features: [
-      "Catálogo con hasta 400 productos",
-      "Fotos, variantes y opciones por producto",
+      "Hasta 400 productos con fotos y datos",
+      "Configuración inicial del catálogo",
+      "Carga inicial con el material que nos envíes",
+      "Preparación SEO para Google",
       "Logo, portada y colores de tu marca",
       "Enlace para compartir en redes y WhatsApp",
-      "Pedidos con carrito, retiro, delivery y métodos de pago manuales",
       "Hasta 10 usuarios: propietario, atención y cocina",
-      "Roles de atención y cocina con vistas dedicadas",
-      "Hasta 10 cambios de catálogo al mes por nuestro equipo",
-      "Soporte prioritario en horario laboral",
+      "Acceso al panel para actualizar tu catálogo",
+      "Mantenimiento y soporte incluidos",
     ],
-    contact_subject: "Solicitud de catálogo: Wacatalog Acompañado",
-    wa_message: "Hola, me interesa el plan Wacatalog Acompañado con ayuda de catálogo. ¿Podrían darme más información?",
+    contact_subject: "Solicitud de catálogo: Wacatalog Pro",
+    wa_message: "Hola, quiero contratar el plan Pro de Wacatalog — US$59.99/mes, hasta 400 productos. ¿Me pueden dar más información?",
   },
 ] as const;
 
@@ -98,8 +110,8 @@ export function getPlanByCode(code: string | null | undefined): PlanDefinition |
   return PLAN_CATALOG.find((p) => p.code === code) ?? null;
 }
 
-/** Returns a human-readable price string. Free plans return "Gratis". */
+/** Returns a human-readable price string. */
 export function formatPlanPrice(plan: PlanDefinition): string {
   if (plan.price_cents === 0) return "Gratis";
-  return `${(plan.price_cents / 100).toFixed(2)} ${plan.currency}`;
+  return `US$${(plan.price_cents / 100).toFixed(2)}/mes`;
 }

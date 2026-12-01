@@ -224,12 +224,12 @@ export default function Home() {
               Tu marca.
             </h1>
             <p className="lp-hero-desc">
-              Muestra lo que vendes con fotos, precios y opciones.
-              Comparte tu catálogo y facilita las consultas por WhatsApp.
+              Te entregamos tu catálogo configurado y con tus productos cargados.
+              Comparte tu enlace y facilita las consultas por WhatsApp.
             </p>
             <div className="lp-hero-ctas">
               <a className="lp-hero-cta-primary" href={defaultHref}>
-                Solicitar mi catálogo
+                Contratar mi catálogo
               </a>
               <Link className="lp-hero-cta-ghost" href="/r/demo-tech" target="_blank" rel="noopener">
                 Explorar un catálogo <ArrowRight />
@@ -394,12 +394,24 @@ export default function Home() {
           <h2 className="lp-section-h2">Planes.</h2>
           <p className="lp-plans-sub">
             Precios mensuales por negocio, en USD. Sin comisiones por producto ni por pedido.
-            Variantes y opciones incluidas en todos los planes.
           </p>
+
+          {/* Propuesta de valor central */}
+          <div className="lp-plans-value">
+            <p className="lp-plans-value-title">
+              Te entregamos tu catálogo configurado y con tus productos cargados.
+            </p>
+            <p className="lp-plans-value-body">
+              Tú nos envías las fotos, precios y datos. Nosotros hacemos la configuración inicial
+              y la carga de productos. Después recibes acceso para actualizar tu catálogo,
+              con mantenimiento y soporte incluidos.
+            </p>
+          </div>
 
           <div className="lp-plan-grid">
             {PLAN_CATALOG.map((plan) => {
               const featured = !!plan.badge;
+              const isPro    = plan.code === "acompanado";
               return (
                 <article
                   key={plan.code}
@@ -415,15 +427,11 @@ export default function Home() {
                   </div>
                   <div className="lp-plan-price-row">
                     <span className="lp-plan-price">
-                      {plan.price_cents === 0 ? "Gratis" : (plan.price_cents / 100).toFixed(2)}
+                      {(plan.price_cents / 100).toFixed(2)}
                     </span>
-                    {plan.price_cents > 0 && <span className="lp-plan-currency">USD/mes</span>}
+                    <span className="lp-plan-currency">USD/mes</span>
                   </div>
-                  <p className="lp-plan-billing">
-                    {plan.price_cents === 0
-                      ? "US$0/mes · sin cargo mensual"
-                      : "por negocio · facturación mensual"}
-                  </p>
+                  <p className="lp-plan-billing">por negocio · facturación mensual</p>
                   <div className="lp-plan-limits">
                     <span><strong>{plan.max_products}</strong> productos</span>
                     <span>·</span>
@@ -433,32 +441,23 @@ export default function Home() {
                     </span>
                   </div>
                   <ul className="lp-plan-feats">
-                    {plan.features.slice(0, 6).map((f) => (
+                    {plan.features.map((f) => (
                       <li key={f}><CheckIcon /><span>{f}</span></li>
                     ))}
-                    {plan.code === "acompanado" && (
-                      <li className="lp-plan-feat-note">
-                        <span>
-                          Un cambio asistido = crear o actualizar un producto con los
-                          archivos entregados. No incluye fotografía ni diseño.
-                        </span>
-                      </li>
-                    )}
                   </ul>
+                  <p className="lp-plan-initial-note">
+                    La carga inicial depende del material que nos entregues y del límite del plan.
+                  </p>
                   <a
                     href={mesaWaHref(plan.wa_message)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`lp-plan-cta${featured ? " lp-plan-cta--featured" : ""}`}
                   >
-                    {plan.price_cents === 0
-                      ? "Solicitar Inicio"
-                      : `Solicitar ${plan.name.replace("Wacatalog ", "")}`}
+                    {isPro ? "Consultar plan Pro" : "Contratar mi catálogo"}
                   </a>
                   <p className="lp-plan-cta-note">
-                    {plan.price_cents === 0
-                      ? "Consulta por WhatsApp · sin costo mensual"
-                      : "Consulta por WhatsApp · sin cargo inmediato"}
+                    Consulta por WhatsApp · sin cargo inmediato
                   </p>
                 </article>
               );
@@ -478,6 +477,10 @@ export default function Home() {
           {[
             ["¿Qué tipos de negocio pueden usar Wacatalog?",
               "Cualquier negocio que venda productos: tiendas de ropa, tecnología, accesorios, restaurantes, panaderías y más. Wacatalog crea un catálogo digital; los pedidos en línea son una función adicional que cada negocio puede activar o no."],
+            ["¿Qué incluye la configuración y carga inicial?",
+              "Incluye la puesta en marcha de tu catálogo: logo, portada, colores, horario, contacto y la carga de los productos con las fotos y datos que tú nos envíes, hasta el límite del plan contratado. También incluye la preparación SEO básica para que el catálogo pueda ser rastreado e indexado por Google. No garantizamos posiciones ni resultados de búsqueda."],
+            ["¿Qué necesito enviarles para la carga inicial?",
+              "Las fotos de los productos, sus nombres, precios, descripciones y cualquier variante (por ejemplo, tallas o colores). Mientras más completo sea el material, mejor queda el catálogo. La carga depende de lo que nos entregues."],
             ["¿Qué cuenta como un producto?",
               'Cada artículo de tu catálogo cuenta una vez, esté publicado o en borrador. Sus variantes (por ejemplo "Talla S", "Talla M") y sus opciones o extras están incluidas sin consumir cupo adicional.'],
             ["¿Puedo recibir pedidos a través del catálogo?",
@@ -486,8 +489,6 @@ export default function Home() {
               "No. El cliente abre el catálogo desde un enlace en su navegador. Sin instalación, sin registro."],
             ["¿Quiénes son los usuarios incluidos en el plan?",
               "Los usuarios corresponden a las membresías activas del negocio: propietario, atención y cocina. El administrador de plataforma de Wacatalog no consume un cupo de tu negocio."],
-            ["¿Qué incluye la ayuda de catálogo en Wacatalog Acompañado?",
-              "Hasta 10 cambios al mes: crear o actualizar un producto con la información y los archivos que tú entregues. No incluye fotografía, diseño gráfico ni redacción extensa del contenido."],
             ["¿Cómo se compra y renueva el dominio propio?",
               "El dominio lo adquieres con tu proveedor de DNS. Wacatalog configura la conexión técnica. El costo del dominio no está incluido en ningún plan."],
             ["¿Cómo solicito un cambio de plan?",

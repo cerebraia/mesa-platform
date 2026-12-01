@@ -1,7 +1,8 @@
 import { createServerClient } from "@/lib/supabase/server";
-import { getPlanByCode } from "@/lib/plan-catalog";
+import { getPlanByCode, PLAN_CATALOG } from "@/lib/plan-catalog";
 import Link from "next/link";
 import type { PlanCode } from "@/lib/plan-catalog";
+import { mesaWaHref } from "@/lib/contact";
 
 type PlanUsage = {
   product_count:        number;
@@ -104,7 +105,7 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
             <p style={{ fontSize: 13, color: "#667085" }}>
               {planDef.price_cents === 0
                 ? "Gratis · US$0/mes"
-                : `${(planDef.price_cents / 100).toFixed(2)} ${planDef.currency}/mes · por restaurante`}
+                : `US$${(planDef.price_cents / 100).toFixed(2)}/mes · por negocio`}
             </p>
           )}
           {!planDef && (
@@ -180,19 +181,63 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
         </div>
       )}
 
-      {/* Change plan */}
+      {/* Change plan or expansion */}
       <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16 }}>
-        <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
-          ¿Necesitas más capacidad?
-        </p>
-        <p style={{ fontSize: 12, color: "#667085", marginBottom: 0 }}>
-          Los cambios de plan se gestionan directamente con el equipo de Wacatalog.
-          Para solicitar un cambio, comunícate con tu contacto asignado.
-        </p>
-        {/* Pending: connect to a real contact channel once configured */}
-        <p style={{ fontSize: 11, color: "#9CA3AF", marginTop: 6, fontStyle: "italic" }}>
-          Canal de contacto pendiente de configuración.
-        </p>
+        {usage.plan_code === "acompanado" ? (
+          <>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
+              ¿Necesitas ampliar tu catálogo?
+            </p>
+            <p style={{ fontSize: 12, color: "#667085", marginBottom: 10 }}>
+              Estás en el plan Pro — el mayor disponible.
+              Si necesitas más capacidad, escríbenos para consultar una solución personalizada.
+            </p>
+            <a
+              href={mesaWaHref("Hola, soy cliente del plan Pro de Wacatalog y necesito consultar una ampliación de capacidad para mi catálogo.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: 13, color: "#703BE6", fontWeight: 600, textDecoration: "none" }}
+            >
+              Consultar ampliación →
+            </a>
+          </>
+        ) : (
+          <>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
+              ¿Necesitas más capacidad?
+            </p>
+            {usage.plan_code && (() => {
+              const idx     = PLAN_CATALOG.findIndex((p) => p.code === usage.plan_code);
+              const nextPlan = idx >= 0 && idx < PLAN_CATALOG.length - 1 ? PLAN_CATALOG[idx + 1] : null;
+              return nextPlan ? (
+                <>
+                  <p style={{ fontSize: 12, color: "#667085", marginBottom: 10 }}>
+                    El plan <strong>{nextPlan.name}</strong> te permite hasta{" "}
+                    <strong>{nextPlan.max_products} productos</strong> por{" "}
+                    US${(nextPlan.price_cents / 100).toFixed(2)}/mes.
+                  </p>
+                  <a
+                    href={mesaWaHref(nextPlan.wa_message)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ fontSize: 13, color: "#703BE6", fontWeight: 600, textDecoration: "none" }}
+                  >
+                    Solicitar {nextPlan.name} →
+                  </a>
+                </>
+              ) : (
+                <p style={{ fontSize: 12, color: "#667085" }}>
+                  Escríbenos para consultar un cambio de plan.
+                </p>
+              );
+            })()}
+            {!usage.plan_code && (
+              <p style={{ fontSize: 12, color: "#667085" }}>
+                Escríbenos para contratar un plan.
+              </p>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
