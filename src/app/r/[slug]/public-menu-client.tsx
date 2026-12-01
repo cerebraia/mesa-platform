@@ -226,8 +226,13 @@ function CatBarScroller({
       const d = dragRef.current;
       if (!d.active) return;
       d.active = false;
-      if (d.moved > 4) didDragRef.current = true;
       scrollRef.current?.classList.remove("rm-catbar-inner--grabbing");
+      if (d.moved > 4) {
+        didDragRef.current = true;
+        // Reset after a tick: catches any browser-synthesized click that fires
+        // right after mouseup, but ensures keyboard Enter works on the next focus.
+        setTimeout(() => { didDragRef.current = false; }, 100);
+      }
     }
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseup", onMouseUp);
@@ -2126,7 +2131,15 @@ export function PublicMenuClient({
     setActiveCategory(catId);
     scrollingRef.current = true;
     clearTimeout(scrollTimeoutRef.current);
-    document.getElementById(`cat-${catId}`)?.scrollIntoView({ behavior: "smooth" });
+    const section = document.getElementById(`cat-${catId}`);
+    if (section) {
+      // scrollIntoView without offset lands the section behind the sticky catbar.
+      // Measure the bar at scroll time and subtract its height + a small gap.
+      const catbar = document.querySelector<HTMLElement>(".rm-catbar");
+      const barH   = catbar ? catbar.getBoundingClientRect().height : 0;
+      const top    = section.getBoundingClientRect().top + window.scrollY - barH - 8;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
     scrollTimeoutRef.current = setTimeout(() => { scrollingRef.current = false; }, 900);
   }
 
