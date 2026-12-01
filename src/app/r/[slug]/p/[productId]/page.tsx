@@ -247,9 +247,9 @@ export default async function ProductPage({
   const imgUrl   = firstImg ? `${imgBase}/${firstImg.storage_path}` : null;
 
   const waDigits = (restaurant.config?.whatsapp ?? "").replace(/\D/g, "");
-  const waLines  = [`Hola, quiero información sobre *${product.name}* de *${restaurant.name}*.`];
+  const waLines  = [`Hola, me interesa el producto *${product.name}* de *${restaurant.name}*.`];
   if (product.variants.length > 0) waLines.push("¿Qué variantes tienen disponibles?");
-  waLines.push("", canonicalUrl);
+  waLines.push(`Puedes verlo aquí: ${canonicalUrl}`);
   const waUrl = waDigits.length >= 7
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waLines.join("\n"))}`
     : null;

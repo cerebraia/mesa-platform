@@ -106,6 +106,13 @@ function lightenHex(hex: string, amount: number): string {
   return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
 }
 
+// Builds the canonical product URL from the catalog base URL and a product ID.
+// Handles both trailing-slash (custom domain / subdomain) and path-based URLs.
+function buildProductUrl(catalogUrl: string, productId: string): string {
+  const base = catalogUrl.endsWith("/") ? catalogUrl : `${catalogUrl}/`;
+  return `${base}p/${productId}`;
+}
+
 // ── Icons ─────────────────────────────────────────────────────
 
 function ChevronLeftIcon() {
@@ -919,9 +926,11 @@ function CatalogProductDialog({
   );
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [imgIdx, setImgIdx]     = useState(0);
+  const [copied, setCopied]     = useState(false);
   const dialogRef    = useRef<HTMLDialogElement>(null);
   const touchStartX  = useRef(0);
 
+  const productUrl = buildProductUrl(catalogUrl, product.id);
   const hasOptions = product.product_variants.length > 0 || product.option_groups.length > 0;
 
   useEffect(() => {
@@ -970,11 +979,11 @@ function CatalogProductDialog({
     if (!showPrices) {
       // Price-hidden mode: inquiry message without any monetary reference
       const lines = [
-        `Hola, quiero información sobre *${product.name}* de *${restaurantName}*.`,
+        `Hola, me interesa el producto *${product.name}*.`,
       ];
       if (variant) lines.push(`Variante: ${variant.name}`);
       if (opts.length) lines.push(`Opciones: ${opts.join(", ")}`);
-      lines.push("", catalogUrl);
+      lines.push(`Puedes verlo aquí: ${productUrl}`);
       return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
@@ -993,10 +1002,11 @@ function CatalogProductDialog({
 
     if (priceUnconfirmed) {
       const lines = [
-        `Hola, me interesa la *${product.name}* de *${restaurantName}*.`,
+        `Hola, me interesa el producto *${product.name}* de *${restaurantName}*.`,
         "Quisiera conocer su precio y las opciones de personalización.",
       ];
       if (opts.length) lines.push(`Opciones de interés: ${opts.join(", ")}`);
+      lines.push(`Puedes verlo aquí: ${productUrl}`);
       return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
@@ -1013,7 +1023,21 @@ function CatalogProductDialog({
       lines.push(`Precio: ${money(totalCents, currency)}`);
     }
     lines.push("", "¿Está disponible?");
+    lines.push(`Puedes verlo aquí: ${productUrl}`);
     return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  function handleCopyLink() {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText(productUrl).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }).catch(() => {
+        window.prompt("Copia este enlace:", productUrl);
+      });
+    } else {
+      window.prompt("Copia este enlace:", productUrl);
+    }
   }
 
   const waUrl = buildWhatsAppUrl();
@@ -1026,19 +1050,36 @@ function CatalogProductDialog({
     && !product.promo_price_cents
     && product.product_variants.length === 0;
 
-  const catalogFooterContent = waUrl ? (
-    <a href={waUrl} target="_blank" rel="noopener noreferrer"
-      className="button full"
-      style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}
-      onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
-        trackWaClick({ restaurantSlug, productId: product.id, target: "product" })).catch(() => {})}>
-      <WaIcon />
-      Consultar por WhatsApp
-    </a>
-  ) : (
-    <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: 0 }}>
-      Contacta al negocio para consultar disponibilidad.
-    </p>
+  const catalogFooterContent = (
+    <>
+      {waUrl ? (
+        <a href={waUrl} target="_blank" rel="noopener noreferrer"
+          className="button full"
+          style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}
+          onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
+            trackWaClick({ restaurantSlug, productId: product.id, target: "product" })).catch(() => {})}>
+          <WaIcon />
+          Consultar por WhatsApp
+        </a>
+      ) : (
+        <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: 0 }}>
+          Contacta al negocio para consultar disponibilidad.
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={handleCopyLink}
+        style={{
+          display: "block", width: "100%", marginTop: 8, padding: "8px 12px",
+          background: "transparent", border: "1px solid var(--border, #e5e5e5)", borderRadius: 8,
+          fontSize: 13, color: copied ? "#25d366" : "var(--muted, #777)",
+          cursor: "pointer", textAlign: "center", transition: "color 0.2s",
+        }}
+        aria-label={copied ? "Enlace copiado al portapapeles" : "Copiar enlace del producto"}
+      >
+        {copied ? "✓ Enlace copiado" : "Copiar enlace"}
+      </button>
+    </>
   );
 
   return (
@@ -2321,7 +2362,7 @@ export function PublicMenuClient({
                   ordersEnabled={ordersEnabled}
                   showDesc={!catalogOnly}
                   showPrices={showPrices}
-                  productUrl={`${catalogUrl}p/${p.id}`}
+                  productUrl={buildProductUrl(catalogUrl, p.id)}
                   onOpen={() => setDialogProduct(p)}
                 />
               ))}

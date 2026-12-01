@@ -6,21 +6,20 @@ import { saveSeo, saveConfigImage, removeConfigImage } from "./actions";
 import { useUnsavedChanges } from "@/components/unsaved-changes";
 import type { RestaurantConfig } from "@/lib/catalog-types";
 
+const ASSET_BASE = (url: string) =>
+  `${url}/storage/v1/object/public/restaurant-assets`;
+
 type Props = {
   restaurantName:  string;
   restaurantSlug:  string;
   config?:         RestaurantConfig;
   supabaseUrl:     string;
   restaurantId:    string;
-  /** Canonical public URL — same source of truth as the rest of the panel. */
   catalogUrl:      string;
 };
 
-const ASSET_BASE = (url: string) => `${url}/storage/v1/object/public/restaurant-assets`;
-
 function charCount(len: number, lo: number, hi: number) {
-  let color = "#9CA3AF";
-  
+  let color = "var(--muted, #777)";
   if (len > 0 && len < lo) color = "#92400E";
   else if (len >= lo && len <= hi) color = "#065F46";
   else if (len > hi) color = "#a72b38";
