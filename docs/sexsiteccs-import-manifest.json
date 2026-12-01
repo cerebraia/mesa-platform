@@ -219,8 +219,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "5336",
@@ -233,8 +234,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "5337",
@@ -247,8 +249,9 @@
       "is_published": true,
       "is_available": false,
       "stock_status": "outofstock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "5385",
@@ -261,8 +264,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "5391",
@@ -275,8 +279,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "5580",
@@ -289,8 +294,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5588",
@@ -303,8 +309,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 1,
+      "variants_count": 0,
+      "images_recovered_from_2021": 1
     },
     {
       "source_id": "5594",
@@ -317,8 +324,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 1,
+      "variants_count": 0,
+      "images_recovered_from_2021": 1
     },
     {
       "source_id": "5596",
@@ -331,8 +339,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 1,
+      "variants_count": 0,
+      "images_recovered_from_2021": 1
     },
     {
       "source_id": "5602",
@@ -345,8 +354,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5603",
@@ -359,8 +369,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5604",
@@ -373,8 +384,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5620",
@@ -387,8 +399,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5621",
@@ -401,8 +414,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5801",
@@ -415,8 +429,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5904",
@@ -429,8 +444,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 3,
+      "variants_count": 0,
+      "images_recovered_from_2021": 3
     },
     {
       "source_id": "5911",
@@ -443,8 +459,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 3,
+      "variants_count": 0,
+      "images_recovered_from_2021": 3
     },
     {
       "source_id": "5924",
@@ -457,8 +474,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "5929",
@@ -471,8 +489,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 2,
+      "variants_count": 0,
+      "images_recovered_from_2021": 2
     },
     {
       "source_id": "6020",
@@ -485,8 +504,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 3,
+      "variants_count": 0,
+      "images_recovered_from_2021": 3
     },
     {
       "source_id": "6031",
@@ -499,8 +519,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 3,
+      "variants_count": 0,
+      "images_recovered_from_2021": 3
     },
     {
       "source_id": "6036",
@@ -513,8 +534,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "6042",
@@ -527,8 +549,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 3,
+      "variants_count": 0,
+      "images_recovered_from_2021": 3
     },
     {
       "source_id": "6047",
@@ -541,8 +564,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "6089",
@@ -555,8 +579,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "6095",
@@ -569,8 +594,9 @@
       "is_published": true,
       "is_available": true,
       "stock_status": "instock",
-      "images_in_pkg": 0,
-      "variants_count": 0
+      "images_in_pkg": 4,
+      "variants_count": 0,
+      "images_recovered_from_2021": 4
     },
     {
       "source_id": "6158",
@@ -3163,114 +3189,11 @@
       "variants_count": 0
     }
   ],
-  "images_uploaded": 0,
-  "images_missing": 26,
+  "images_uploaded": 617,
+  "images_missing": 0,
   "images_no_local": 0,
-  "missing_images_26": [
-    {
-      "source_id": "5307",
-      "name": "Satisfyer Number One Air Pulse Stimulator"
-    },
-    {
-      "source_id": "5336",
-      "name": "Satisfyer Pro Traveler Air Pulse Stimulator"
-    },
-    {
-      "source_id": "5337",
-      "name": "Satisfyer Penguin"
-    },
-    {
-      "source_id": "5385",
-      "name": "Satisfyer Number Two Air Pulse Stimulator White"
-    },
-    {
-      "source_id": "5391",
-      "name": "Satisfyer One Night Stand"
-    },
-    {
-      "source_id": "5580",
-      "name": "Wallace O' Farrel Bare Essence Androstanol For Women"
-    },
-    {
-      "source_id": "5588",
-      "name": "Classic Brand CGC Body Mist w/Pheromone Head Over Heels"
-    },
-    {
-      "source_id": "5594",
-      "name": "Classic Brand CGC Body Mist w/Pheromone All Night Long"
-    },
-    {
-      "source_id": "5596",
-      "name": "Classic Brand CGC Body Mist w/Pheromone Turn Off The Lights"
-    },
-    {
-      "source_id": "5602",
-      "name": "Eye Of Love Pheromone Deluxe Cologne Male Confidence"
-    },
-    {
-      "source_id": "5603",
-      "name": "Eye Of Love Pheromone Deluxe Parfum Female After Dark"
-    },
-    {
-      "source_id": "5604",
-      "name": "Eye Of Love Pheromone Deluxe Parfum Female Morning Glow"
-    },
-    {
-      "source_id": "5620",
-      "name": "Sensuva Big Flirt Sex Attractant"
-    },
-    {
-      "source_id": "5621",
-      "name": "Doc Johnson Yes cologne for men"
-    },
-    {
-      "source_id": "5801",
-      "name": "Blush Novelties Au Naturel Mr. Slim Beige"
-    },
-    {
-      "source_id": "5904",
-      "name": "BSM Factory Cristal Addiction Straight 9 inch"
-    },
-    {
-      "source_id": "5911",
-      "name": "BSM Factory Cristal Addiction Straight 8 inch"
-    },
-    {
-      "source_id": "5924",
-      "name": "Blush Novelties Dr. Skin Suction Cup 8 inch"
-    },
-    {
-      "source_id": "5929",
-      "name": "Blush Novelties Dr. Skin Basic Beige 7.5 inch"
-    },
-    {
-      "source_id": "6020",
-      "name": "Blush Novelties Loverboy Mr. Fix It Beige"
-    },
-    {
-      "source_id": "6031",
-      "name": "Blush Novelties Loverboy Papito Latin"
-    },
-    {
-      "source_id": "6036",
-      "name": "Blush Novelties Loverboy Pierre The Chef Chocolate"
-    },
-    {
-      "source_id": "6042",
-      "name": "Blush Novelties Loverboy Soldier Boy Beige"
-    },
-    {
-      "source_id": "6047",
-      "name": "Blush Novelties Loverboy The Boy In Blue Beige"
-    },
-    {
-      "source_id": "6089",
-      "name": "Blush Novelties Loverboy Derek The Bartender Mocha"
-    },
-    {
-      "source_id": "6095",
-      "name": "Blush Novelties Loverboy Tony The Waiter Vanilla"
-    }
-  ],
-  "generated_at": "2026-11-30T22:41:39.463Z"
+  "missing_images_26": [],
+  "generated_at": "2026-12-01T01:17:17.227Z",
+  "missing_images_26_resolved": true,
+  "missing_images_26_recovery_date": "2026-12-01"
 }
