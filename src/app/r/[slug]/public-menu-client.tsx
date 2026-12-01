@@ -127,9 +127,10 @@ function ChevronRightIcon() {
 }
 
 // ── CatBarScroller ─────────────────────────────────────────────
-// Wraps the category tab strip and adds left/right arrow buttons
-// that appear only when there is hidden content in that direction.
-// The active tab is scrolled into view whenever activeCategoryId changes.
+// Wraps the category tab strip with arrow buttons that sit flush
+// at the edges of the visible row (not at screen edges).
+// Supports: arrow click, mouse drag, Shift+wheel, vertical wheel
+// (passes through to page at extremes), and native touch/trackpad.
 
 function CatBarScroller({
   activeCategoryId,
@@ -138,10 +139,13 @@ function CatBarScroller({
   activeCategoryId: string;
   children: React.ReactNode;
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef  = useRef<HTMLDivElement>(null);
+  const dragRef    = useRef({ active: false, startX: 0, scrollStart: 0, moved: 0 });
+  const didDragRef = useRef(false);
   const [canLeft,  setCanLeft]  = useState(false);
   const [canRight, setCanRight] = useState(false);
 
+  // ── Scroll-position tracking ──────────────────────────────
   const update = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -150,7 +154,6 @@ function CatBarScroller({
     setCanRight(scrollLeft + clientWidth < scrollWidth - 2);
   }, []);
 
-  // Track scroll position and container resize
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -161,7 +164,7 @@ function CatBarScroller({
     return () => { el.removeEventListener("scroll", update); ro.disconnect(); };
   }, [update]);
 
-  // Scroll the active tab into view when category changes
+  // ── Keep active tab visible ───────────────────────────────
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -171,9 +174,9 @@ function CatBarScroller({
     const btn = el.querySelector<HTMLElement>(selector);
     if (!btn) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pad = 52; // space for arrow button
-    const btnLeft  = btn.offsetLeft;
-    const btnRight = btnLeft + btn.offsetWidth;
+    const pad = 12;
+    const btnLeft   = btn.offsetLeft;
+    const btnRight  = btnLeft + btn.offsetWidth;
     const contLeft  = el.scrollLeft;
     const contRight = contLeft + el.clientWidth;
     if (btnLeft - pad < contLeft) {
@@ -183,6 +186,7 @@ function CatBarScroller({
     }
   }, [activeCategoryId]);
 
+  // ── Arrow click ───────────────────────────────────────────
   function handleArrow(dir: "left" | "right") {
     const el = scrollRef.current;
     if (!el) return;
@@ -191,8 +195,80 @@ function CatBarScroller({
     el.scrollBy({ left: dir === "right" ? amount : -amount, behavior: reduced ? "auto" : "smooth" });
   }
 
+  // ── Mouse drag ────────────────────────────────────────────
+  function handleMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.button !== 0) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    dragRef.current = { active: true, startX: e.clientX, scrollStart: el.scrollLeft, moved: 0 };
+    didDragRef.current = false;
+    el.classList.add("rm-catbar-inner--grabbing");
+  }
+
+  useEffect(() => {
+    function onMouseMove(e: MouseEvent) {
+      const d = dragRef.current;
+      if (!d.active) return;
+      const el = scrollRef.current;
+      if (!el) return;
+      const delta = e.clientX - d.startX;
+      d.moved = Math.abs(delta);
+      el.scrollLeft = d.scrollStart - delta;
+    }
+    function onMouseUp() {
+      const d = dragRef.current;
+      if (!d.active) return;
+      d.active = false;
+      if (d.moved > 4) didDragRef.current = true;
+      scrollRef.current?.classList.remove("rm-catbar-inner--grabbing");
+    }
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
+    return () => {
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+    };
+  }, []);
+
+  // Suppress click on category tabs when mouse was dragged
+  function handleClickCapture(e: React.MouseEvent) {
+    if (didDragRef.current) {
+      e.stopPropagation();
+      didDragRef.current = false;
+    }
+  }
+
+  // ── Wheel / trackpad ──────────────────────────────────────
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // Captured as non-null for use inside closure (TypeScript can't narrow through closures)
+    const strip: HTMLDivElement = el;
+    function onWheel(e: WheelEvent) {
+      // Horizontal trackpad gesture: overflow-x:auto handles it natively
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      // Shift+wheel → scroll row horizontally
+      if (e.shiftKey) {
+        e.preventDefault();
+        strip.scrollLeft += e.deltaY;
+        return;
+      }
+      // Vertical wheel: scroll row unless at the edge (let page continue)
+      const delta = e.deltaY;
+      const atStart = strip.scrollLeft <= 1;
+      const atEnd   = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+      if ((delta < 0 && atStart) || (delta > 0 && atEnd)) return;
+      e.preventDefault();
+      strip.scrollLeft += delta;
+    }
+    strip.addEventListener("wheel", onWheel, { passive: false });
+    return () => strip.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const isScrollable = canLeft || canRight;
+
   return (
-    <div className="rm-catbar-scroller">
+    <div className="rm-catbar-scroller container">
       {canLeft && (
         <button
           type="button"
@@ -203,7 +279,12 @@ function CatBarScroller({
           <ChevronLeftIcon />
         </button>
       )}
-      <div ref={scrollRef} className="rm-catbar-inner container">
+      <div
+        ref={scrollRef}
+        className={`rm-catbar-inner${isScrollable ? " rm-catbar-inner--scrollable" : ""}`}
+        onMouseDown={handleMouseDown}
+        onClickCapture={handleClickCapture}
+      >
         {children}
       </div>
       {canRight && (

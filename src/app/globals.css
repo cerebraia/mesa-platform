@@ -620,30 +620,27 @@ summary{font-size:15px}
 /* ── Barra de categorías — sticky, desplazable ──────────────── */
 .rm-catbar{position:sticky;top:60px;z-index:90;background:var(--menu-bar-bg,white);border-bottom:1px solid var(--border)}
 
-/* Scroller: clips arrows so they can't cause page-level horizontal overflow */
-.rm-catbar-scroller{position:relative;overflow:hidden}
+/* Scroller: flex row constrained to container width; prevents page overflow */
+.rm-catbar-scroller{display:flex;align-items:stretch;overflow:hidden}
 
-/* Scroll strip */
-.rm-catbar-inner{display:flex;overflow-x:auto;scrollbar-width:none;gap:0;align-items:stretch}
+/* Scroll strip — takes remaining space between arrows */
+.rm-catbar-inner{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;align-items:stretch;user-select:none}
 .rm-catbar-inner::-webkit-scrollbar{display:none}
+/* Grab cursor when content overflows */
+.rm-catbar-inner--scrollable{cursor:grab}
+/* During drag: grabbing cursor everywhere, disable tab hover/click to prevent accidental activation */
+.rm-catbar-inner--grabbing,.rm-catbar-inner--grabbing *{cursor:grabbing !important}
+.rm-catbar-inner--grabbing .rm-cat-tab{pointer-events:none}
 
-/* Arrow buttons — absolute on the left/right edges; hidden on mobile */
+/* Arrow buttons — flex siblings flush with the scroll strip edges; hidden on mobile */
 .rm-catbar-arrow{
-  position:absolute;top:0;bottom:0;z-index:2;
+  flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  width:48px;min-height:44px;
+  width:40px;min-height:44px;
   border:0;padding:0;cursor:pointer;
+  background:var(--menu-bar-bg,white);
   color:var(--muted);
-  transition:color .15s,opacity .15s;
-}
-.rm-catbar-arrow--left{
-  left:0;
-  /* Gradient: solid bar-bg on the left, transparent on the right */
-  background:linear-gradient(to right,var(--menu-bar-bg,white) 55%,transparent);
-}
-.rm-catbar-arrow--right{
-  right:0;
-  background:linear-gradient(to left,var(--menu-bar-bg,white) 55%,transparent);
+  transition:color .15s;
 }
 @media(hover:hover) and (pointer:fine){
   .rm-catbar-arrow:hover{color:var(--menu-primary,var(--purple))}
