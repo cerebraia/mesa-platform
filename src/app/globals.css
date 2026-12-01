@@ -1048,6 +1048,13 @@ summary{font-size:15px}
   .rm-footer.rm-footer--rich{padding-bottom:0}
 }
 
+/* ── CTA WhatsApp en tarjeta (show_prices=false) ───────────── */
+.mc-card-wa-cta{
+  font-size:12px;font-weight:600;margin-top:6px;
+  color:var(--menu-primary,var(--purple));
+  display:flex;align-items:center;gap:4px
+}
+
 /* ── Precio por confirmar — precio 0 sin variantes ─────────── */
 .mc-card-price-tbc{font-size:11px;color:var(--muted);font-style:italic;margin-top:4px}
 .pd-price-tbc{font-size:13px;color:var(--muted);font-style:italic;margin:0 0 8px}

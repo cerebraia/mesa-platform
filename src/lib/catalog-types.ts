@@ -285,6 +285,9 @@ export interface PublicRestaurantConfig {
   closed_message: string | null;
   // Added in migration 024. DEFAULT true → negocios existentes conservan pedidos.
   orders_enabled: boolean;
+  // Added in migration 047. DEFAULT true → existing businesses keep prices visible.
+  // When false, the server strips price fields before serialising to the browser.
+  show_prices: boolean;
 }
 
 export interface PublicBusinessHour {

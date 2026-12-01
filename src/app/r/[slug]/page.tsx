@@ -195,7 +195,7 @@ export default async function PublicMenuPage({
         "phone, whatsapp, instagram_url, facebook_url, twitter_url, " +
         "address, pickup_enabled, pickup_address, pickup_notes, " +
         "delivery_enabled, is_temporarily_closed, closed_message, orders_enabled, " +
-        "header_gradient",
+        "header_gradient, show_prices",
       )
       .eq("restaurant_id", restaurant.id)
       .maybeSingle<PublicRestaurantConfig>(),
@@ -278,6 +278,32 @@ export default async function PublicMenuPage({
   // orders_enabled: migration 024. Null row (new businesses) defaults to true (backward compat).
   const ordersEnabled = config?.orders_enabled ?? true;
 
+  // show_prices: migration 047. When false, zero-out all monetary fields before the RSC payload
+  // is serialised so no real prices reach the browser (HTML, __RSC_PAYLOAD__, JS bundles).
+  // Prices are preserved in the database; only the public rendering is affected.
+  const showPrices = config?.show_prices ?? true;
+  const sanitisedCats = showPrices
+    ? activeCats
+    : activeCats.map((cat) => ({
+        ...cat,
+        products: cat.products.map((p) => ({
+          ...p,
+          base_price_cents:  0,
+          promo_price_cents: null,
+          product_variants: (p.product_variants ?? []).map((v) => ({
+            ...v,
+            price_cents: 0,
+          })),
+          option_groups: (p.option_groups ?? []).map((g) => ({
+            ...g,
+            options: (g.options ?? []).map((o) => ({
+              ...o,
+              price_delta_cents: 0,
+            })),
+          })),
+        })),
+      }));
+
   // Validate and normalise social / contact URLs server-side.
   // WhatsApp is stored as a phone number — construct the wa.me URL here.
   const waDigits = config?.whatsapp?.replace(/\D/g, "") ?? "";
@@ -321,13 +347,15 @@ export default async function PublicMenuPage({
         config={config ?? null}
         isOpen={isOpen}
         openStatus={openStatus}
-        categories={activeCats}
+        categories={sanitisedCats}
         deliveryZones={deliveryZones ?? []}
         paymentMethods={paymentMethods ?? []}
         businessHours={businessHours ?? []}
         supabaseUrl={supabaseUrl2}
         ordersEnabled={ordersEnabled}
+        showPrices={showPrices}
         socialLinks={socialLinks}
+        catalogUrl={canonicalUrl}
       />
     </>
   );

@@ -55,7 +55,9 @@ interface Props {
   businessHours: PublicBusinessHour[];
   supabaseUrl: string;
   ordersEnabled: boolean;
+  showPrices: boolean;
   socialLinks: SocialLinks;
+  catalogUrl: string;
 }
 
 type Step = "menu" | "checkout";
@@ -601,7 +603,7 @@ function CardImgPlaceholder() {
 // ── Product Card — imagen cuadrada arriba, texto abajo ────────
 
 function ProductCard({
-  product, imgBase, primaryColor, currency, ordersEnabled, showDesc, onOpen,
+  product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices, onOpen,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -609,6 +611,7 @@ function ProductCard({
   currency: string;
   ordersEnabled: boolean;
   showDesc: boolean;
+  showPrices: boolean;
   onOpen: () => void;
 }) {
   const img = product.product_images?.[0];
@@ -648,20 +651,27 @@ function ProductCard({
           {showDesc && product.description && (
             <p className="mc-card-desc">{product.description}</p>
           )}
-          {priceUnconfirmed ? (
-            <p className="mc-card-price-tbc">Precio por confirmar</p>
-          ) : (
-            <p className="mc-card-price" style={{ color: primaryColor }}>
-              {hasPromo ? (
-                <>
-                  <span className="mc-card-price-orig">{money(displayPrice, currency)}</span>
-                  {money(product.promo_price_cents!, currency)}
-                </>
-              ) : money(displayPrice, currency)}
-            </p>
+          {showPrices && (
+            priceUnconfirmed ? (
+              <p className="mc-card-price-tbc">Precio por confirmar</p>
+            ) : (
+              <p className="mc-card-price" style={{ color: primaryColor }}>
+                {hasPromo ? (
+                  <>
+                    <span className="mc-card-price-orig">{money(displayPrice, currency)}</span>
+                    {money(product.promo_price_cents!, currency)}
+                  </>
+                ) : money(displayPrice, currency)}
+              </p>
+            )
           )}
-          {isRefPrice && !priceUnconfirmed && (
+          {showPrices && isRefPrice && !priceUnconfirmed && (
             <p className="mc-card-price-ref">Precio de referencia</p>
+          )}
+          {!showPrices && (
+            <p className="mc-card-wa-cta" style={{ color: primaryColor }}>
+              Consultar por WhatsApp
+            </p>
           )}
         </div>
       </button>
@@ -685,7 +695,8 @@ function ProductCard({
 // ── Catalog Product Dialog (solo catálogo, sin carrito) ───────
 
 function CatalogProductDialog({
-  product, imgBase, primaryColor, currency, whatsapp, restaurantName, onClose,
+  product, imgBase, primaryColor, currency, whatsapp, restaurantName,
+  showPrices, catalogUrl, onClose,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -693,6 +704,8 @@ function CatalogProductDialog({
   currency: string;
   whatsapp: string | null;
   restaurantName: string;
+  showPrices: boolean;
+  catalogUrl: string;
   onClose: () => void;
 }) {
   const [variantId, setVariantId] = useState(
@@ -747,20 +760,29 @@ function CatalogProductDialog({
     const opts = product.option_groups.flatMap((g) =>
       (selected[g.id] ?? []).map((id) => g.options.find((o) => o.id === id)?.name ?? ""),
     ).filter(Boolean);
-    // Calculate the final price shown to the user (variant > promo > base)
+
+    if (!showPrices) {
+      // Price-hidden mode: inquiry message without any monetary reference
+      const lines = [
+        `Hola, quiero información sobre *${product.name}* de *${restaurantName}*.`,
+      ];
+      if (variant) lines.push(`Variante: ${variant.name}`);
+      if (opts.length) lines.push(`Opciones: ${opts.join(", ")}`);
+      lines.push("", catalogUrl);
+      return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    // Price-visible mode: original behaviour with price included
     const priceCents = variant?.price_cents ?? product.promo_price_cents ?? product.base_price_cents;
-    // Extra cost from options
     const optsDeltaCents = product.option_groups.flatMap((g) =>
       (selected[g.id] ?? []).map((id) => g.options.find((o) => o.id === id)?.price_delta_cents ?? 0),
     ).reduce((a, b) => a + b, 0);
     const totalCents = priceCents + optsDeltaCents;
 
-    // When price is not yet confirmed (0 cents, no variants), use a catalog-style message.
     const priceUnconfirmed = product.base_price_cents === 0
       && !product.promo_price_cents
       && product.product_variants.length === 0;
 
-    // Description starts with this sentinel → price is provisional.
     const isRefPriceWa = !!product.description?.startsWith("Precio de referencia");
 
     if (priceUnconfirmed) {
@@ -872,10 +894,12 @@ function CatalogProductDialog({
 
         <div className="pd-content">
           <h2 className="pd-name">{product.name}</h2>
-          {priceUnconfirmed ? (
-            <p className="pd-price-tbc">Precio por confirmar</p>
-          ) : (
-            <p className="pd-price" style={{ color: primaryColor }}>{money(displayPrice, currency)}</p>
+          {showPrices && (
+            priceUnconfirmed ? (
+              <p className="pd-price-tbc">Precio por confirmar</p>
+            ) : (
+              <p className="pd-price" style={{ color: primaryColor }}>{money(displayPrice, currency)}</p>
+            )
           )}
           {product.description && (
             <p className="pd-desc">{product.description}</p>
@@ -900,7 +924,7 @@ function CatalogProductDialog({
                     style={{ accentColor: primaryColor }} />
                   {v.name}
                 </span>
-                <span>{money(v.price_cents, currency)}</span>
+                {showPrices && <span>{money(v.price_cents, currency)}</span>}
               </label>
             ))}
           </fieldset>
@@ -925,7 +949,7 @@ function CatalogProductDialog({
                       style={{ accentColor: primaryColor }} />
                     {opt.name}
                   </span>
-                  {opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
+                  {showPrices && opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
                 </label>
               );
             })}
@@ -1730,7 +1754,8 @@ function CartPanel({
 
 export function PublicMenuClient({
   restaurant, config, isOpen, openStatus, categories,
-  deliveryZones, paymentMethods, businessHours, supabaseUrl, ordersEnabled, socialLinks,
+  deliveryZones, paymentMethods, businessHours, supabaseUrl, ordersEnabled,
+  showPrices, socialLinks, catalogUrl,
 }: Props) {
   const [activeCategory, setActiveCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -2042,6 +2067,7 @@ export function PublicMenuClient({
                   currency={cur}
                   ordersEnabled={ordersEnabled}
                   showDesc={!catalogOnly}
+                  showPrices={showPrices}
                   onOpen={() => setDialogProduct(p)}
                 />
               ))}
@@ -2105,6 +2131,8 @@ export function PublicMenuClient({
           currency={cur}
           whatsapp={config?.whatsapp ?? null}
           restaurantName={restaurant.name}
+          showPrices={showPrices}
+          catalogUrl={catalogUrl}
           onClose={() => setDialogProduct(null)}
         />
       )}
