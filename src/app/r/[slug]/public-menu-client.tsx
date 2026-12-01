@@ -1026,25 +1026,41 @@ function CatalogProductDialog({
     && !product.promo_price_cents
     && product.product_variants.length === 0;
 
+  const catalogFooterContent = waUrl ? (
+    <a href={waUrl} target="_blank" rel="noopener noreferrer"
+      className="button full"
+      style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}
+      onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
+        trackWaClick({ restaurantSlug, productId: product.id, target: "product" })).catch(() => {})}>
+      <WaIcon />
+      Consultar por WhatsApp
+    </a>
+  ) : (
+    <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: 0 }}>
+      Contacta al negocio para consultar disponibilidad.
+    </p>
+  );
+
   return (
     <dialog
       ref={dialogRef}
       className="product-dialog pd-catalog"
+      aria-labelledby="pd-name-catalog"
       style={{ '--pd-gallery-ratio': hasOptions ? '0.4' : '0.52' } as React.CSSProperties}
       onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
       onCancel={onClose}
       onKeyDown={handleKeyDown}
     >
-      {/* Close button — absolute on dialog, always visible regardless of scroll */}
+      {/* Close button — absolute on dialog, always visible */}
       <button type="button" className="pd-close-btn" onClick={onClose} aria-label="Cerrar">
         <CloseIcon />
       </button>
 
-      {/* Single scroll container: gallery + name + price + variants scroll together */}
-      <div className="pd-scroll">
-        {/* Gallery: compact on mobile, scrolls away with content */}
+      {/* Two-column on desktop, single column on mobile */}
+      <div className="pd-layout">
+        {/* Gallery column */}
         <div
-          className="pd-img-section"
+          className="pd-gallery-col"
           onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
           onTouchEnd={(e) => {
             const delta = e.changedTouches[0].clientX - touchStartX.current;
@@ -1053,135 +1069,128 @@ function CatalogProductDialog({
             if (delta < -40) setImgIdx((i) => (i + 1) % images.length);
           }}
         >
-          {imgUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className={`pd-img${product.image_fit === "contain" ? " pd-img--contain" : ""}`}
-              src={imgUrl}
-              alt={currentImg?.alt_text || product.name}
-            />
-          ) : (
-            <ImgPlaceholder />
-          )}
-          {hasGallery && (
-            <>
-              <span className="pd-gallery-counter" aria-live="polite" aria-atomic="true">
-                {imgIdx + 1} / {images.length}
-              </span>
-              <button type="button" className="pd-gallery-btn pd-gallery-prev"
-                onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-                aria-label="Imagen anterior">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
-              </button>
-              <button type="button" className="pd-gallery-btn pd-gallery-next"
-                onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-                aria-label="Imagen siguiente">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
-              </button>
-              <div className="pd-thumbs" role="tablist" aria-label="Galería de imágenes">
-                {images.map((img, i) => {
-                  const tSrc = `${imgBase}/${img.thumbnail_path ?? img.storage_path}`;
-                  return (
-                    <button key={img.id} type="button" role="tab"
-                      className={`pd-thumb${i === imgIdx ? " pd-thumb--on" : ""}`}
-                      onClick={() => setImgIdx(i)}
-                      aria-label={`Imagen ${i + 1} de ${images.length}`}
-                      aria-selected={i === imgIdx}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={tSrc} alt="" loading="lazy" />
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="pd-content">
-          <h2 className="pd-name">{product.name}</h2>
-          {showPrices && (
-            priceUnconfirmed ? (
-              <p className="pd-price-tbc">Precio por confirmar</p>
+          <div className="pd-img-section">
+            {imgUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className={`pd-img${product.image_fit === "contain" ? " pd-img--contain" : ""}`}
+                src={imgUrl}
+                alt={currentImg?.alt_text || product.name}
+              />
             ) : (
-              <p className="pd-price" style={{ color: primaryColor }}>{money(displayPrice, currency)}</p>
-            )
-          )}
-          {product.description && (
-            <p className="pd-desc">{product.description}</p>
-          )}
+              <ImgPlaceholder />
+            )}
+            {hasGallery && (
+              <>
+                <span className="pd-gallery-counter" aria-live="polite" aria-atomic="true">
+                  {imgIdx + 1} / {images.length}
+                </span>
+                <button type="button" className="pd-gallery-btn pd-gallery-prev"
+                  onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+                  aria-label="Imagen anterior">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+                </button>
+                <button type="button" className="pd-gallery-btn pd-gallery-next"
+                  onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+                  aria-label="Imagen siguiente">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+                </button>
+                <div className="pd-thumbs" role="tablist" aria-label="Galería de imágenes">
+                  {images.map((img, i) => {
+                    const tSrc = `${imgBase}/${img.thumbnail_path ?? img.storage_path}`;
+                    return (
+                      <button key={img.id} type="button" role="tab"
+                        className={`pd-thumb${i === imgIdx ? " pd-thumb--on" : ""}`}
+                        onClick={() => setImgIdx(i)}
+                        aria-label={`Imagen ${i + 1} de ${images.length}`}
+                        aria-selected={i === imgIdx}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={tSrc} alt="" loading="lazy" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        {product.product_variants.length > 0 && (
-          <fieldset>
-            <legend>
-              Variante{" "}
-              {variantId === null && (
-                <span style={{ background: primaryTint(primaryColor, 0.12), color: primaryColor, borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
-                  Selecciona
-                </span>
-              )}
-            </legend>
-            {product.product_variants.map((v) => (
-              <label key={v.id} className="option-row">
-                <span>
-                  <input type="radio" name="catalog-variant" value={v.id}
-                    checked={variantId === v.id} onChange={() => setVariantId(v.id)}
-                    style={{ accentColor: primaryColor }} />
-                  {v.name}
-                </span>
-                {showPrices && <span>{money(v.price_cents, currency)}</span>}
-              </label>
-            ))}
-          </fieldset>
-        )}
+        {/* Info column — scrollable */}
+        <div className="pd-info-col">
+          <div className="pd-content">
+            <h2 id="pd-name-catalog" className="pd-name">{product.name}</h2>
+            {showPrices && (
+              priceUnconfirmed ? (
+                <p className="pd-price-tbc">Precio por confirmar</p>
+              ) : (
+                <p className="pd-price" style={{ color: primaryColor }}>{money(displayPrice, currency)}</p>
+              )
+            )}
+            {product.description && (
+              <p className="pd-desc">{product.description}</p>
+            )}
+          </div>
 
-        {product.option_groups.map((g) => (
-          <fieldset key={g.id}>
-            <legend>
-              {g.name}{" "}
-              <span style={{ background: "#f5f5f5", color: "#777", borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
-                Opcional
-              </span>
-            </legend>
-            {g.options.map((opt) => {
-              const isSel = (selected[g.id] ?? []).includes(opt.id);
-              return (
-                <label key={opt.id} className="option-row">
-                  <span>
-                    <input type={g.max_selections === 1 ? "radio" : "checkbox"}
-                      name={`catalog-group-${g.id}`} checked={isSel}
-                      onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
-                      style={{ accentColor: primaryColor }} />
-                    {opt.name}
+          {product.product_variants.length > 0 && (
+            <fieldset>
+              <legend>
+                Variante{" "}
+                {variantId === null && (
+                  <span style={{ background: primaryTint(primaryColor, 0.12), color: primaryColor, borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
+                    Selecciona
                   </span>
-                  {showPrices && opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
+                )}
+              </legend>
+              {product.product_variants.map((v) => (
+                <label key={v.id} className="option-row">
+                  <span>
+                    <input type="radio" name="catalog-variant" value={v.id}
+                      checked={variantId === v.id} onChange={() => setVariantId(v.id)}
+                      style={{ accentColor: primaryColor }} />
+                    {v.name}
+                  </span>
+                  {showPrices && <span>{money(v.price_cents, currency)}</span>}
                 </label>
-              );
-            })}
-          </fieldset>
-        ))}
+              ))}
+            </fieldset>
+          )}
 
-        <div style={{ height: 8 }} />
+          {product.option_groups.map((g) => (
+            <fieldset key={g.id}>
+              <legend>
+                {g.name}{" "}
+                <span style={{ background: "#f5f5f5", color: "#777", borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
+                  Opcional
+                </span>
+              </legend>
+              {g.options.map((opt) => {
+                const isSel = (selected[g.id] ?? []).includes(opt.id);
+                return (
+                  <label key={opt.id} className="option-row">
+                    <span>
+                      <input type={g.max_selections === 1 ? "radio" : "checkbox"}
+                        name={`catalog-group-${g.id}`} checked={isSel}
+                        onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
+                        style={{ accentColor: primaryColor }} />
+                      {opt.name}
+                    </span>
+                    {showPrices && opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
+                  </label>
+                );
+              })}
+            </fieldset>
+          ))}
+
+          <div style={{ height: 8 }} />
+
+          {/* Desktop footer — inside info scroll */}
+          <div className="pd-footer pd-footer--desktop">{catalogFooterContent}</div>
+        </div>
       </div>
 
-      {/* Footer: outside the scroll container, always at bottom */}
-      <div className="pd-footer">
-        {waUrl ? (
-          <a href={waUrl} target="_blank" rel="noopener noreferrer"
-            className="button full"
-            style={{ background: "#25d366", borderColor: "#25d366", textDecoration: "none", gap: 10 }}
-            onClick={() => import("@/lib/analytics-client").then(({ trackWaClick }) =>
-              trackWaClick({ restaurantSlug, productId: product.id, target: "product" })).catch(() => {})}>
-            <WaIcon />
-            Consultar por WhatsApp
-          </a>
-        ) : (
-          <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: 0 }}>
-            Contacta al negocio para consultar disponibilidad.
-          </p>
-        )}
-      </div>
+      {/* Mobile footer — sticky at bottom, outside scroll */}
+      <div className="pd-footer pd-footer--mobile">{catalogFooterContent}</div>
     </dialog>
   );
 }
@@ -1286,166 +1295,181 @@ function ProductDialog({
     onClose();
   }
 
+  const ordersFooterContent = (
+    <>
+      <button type="button" className="button full"
+        style={{ background: primaryColor, borderColor: primaryColor }}
+        onClick={handleAdd}>
+        Agregar · {money(total, currency)}
+      </button>
+    </>
+  );
+
   return (
     <dialog
       ref={dialogRef}
       className="product-dialog"
+      aria-labelledby="pd-name-orders"
       onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
       onCancel={onClose}
       onKeyDown={handleKeyDown}
     >
-      <div className="pd-close-zone">
-        <button type="button" className="pd-close-btn" onClick={onClose} aria-label="Cerrar">
-          <CloseIcon />
-        </button>
-      </div>
+      {/* Close button — absolute on dialog */}
+      <button type="button" className="pd-close-btn" onClick={onClose} aria-label="Cerrar">
+        <CloseIcon />
+      </button>
 
-      <div
-        className="pd-img-section"
-        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          const delta = e.changedTouches[0].clientX - touchStartX.current;
-          if (!hasGallery) return;
-          if (delta > 40)  setImgIdx((i) => (i - 1 + images.length) % images.length);
-          if (delta < -40) setImgIdx((i) => (i + 1) % images.length);
-        }}
-      >
-        {imgUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="pd-img" src={imgUrl} alt={currentImg?.alt_text || product.name} />
-        ) : (
-          <ImgPlaceholder />
-        )}
-        {hasGallery && (
-          <>
-            <span className="pd-gallery-counter" aria-live="polite" aria-atomic="true">
-              {imgIdx + 1} / {images.length}
-            </span>
-            <button type="button" className="pd-gallery-btn pd-gallery-prev"
-              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-              aria-label="Imagen anterior">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
-            </button>
-            <button type="button" className="pd-gallery-btn pd-gallery-next"
-              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-              aria-label="Imagen siguiente">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
-            <div className="pd-thumbs" role="tablist" aria-label="Galería de imágenes">
-              {images.map((img, i) => {
-                const tSrc = `${imgBase}/${img.thumbnail_path ?? img.storage_path}`;
-                return (
-                  <button key={img.id} type="button" role="tab"
-                    className={`pd-thumb${i === imgIdx ? " pd-thumb--on" : ""}`}
-                    onClick={() => setImgIdx(i)}
-                    aria-label={`Imagen ${i + 1} de ${images.length}`}
-                    aria-selected={i === imgIdx}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tSrc} alt="" loading="lazy" />
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className="pd-body">
-        <div className="pd-content">
-          <h2 className="pd-name">{product.name}</h2>
-          <p className="pd-price" style={{ color: primaryColor }}>{money(unitPrice, currency)}</p>
-          {product.description && (
-            <p className="pd-desc">{product.description}</p>
-          )}
-        </div>
-
-        {hasVariants && (
-          <fieldset>
-            <legend>
-              Variante{" "}
-              <span style={{ background: primaryTint(primaryColor, 0.12), color: primaryColor, borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
-                Obligatorio
-              </span>
-            </legend>
-            {product.product_variants.map((v) => (
-              <label key={v.id} className="option-row">
-                <span>
-                  <input type="radio" name="variant" value={v.id}
-                    checked={variantId === v.id} onChange={() => setVariantId(v.id)}
-                    style={{ accentColor: primaryColor }} />
-                  {v.name}
+      {/* Two-column on desktop, single column on mobile */}
+      <div className="pd-layout">
+        {/* Gallery column */}
+        <div
+          className="pd-gallery-col"
+          onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            const delta = e.changedTouches[0].clientX - touchStartX.current;
+            if (!hasGallery) return;
+            if (delta > 40)  setImgIdx((i) => (i - 1 + images.length) % images.length);
+            if (delta < -40) setImgIdx((i) => (i + 1) % images.length);
+          }}
+        >
+          <div className="pd-img-section">
+            {imgUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="pd-img" src={imgUrl} alt={currentImg?.alt_text || product.name} />
+            ) : (
+              <ImgPlaceholder />
+            )}
+            {hasGallery && (
+              <>
+                <span className="pd-gallery-counter" aria-live="polite" aria-atomic="true">
+                  {imgIdx + 1} / {images.length}
                 </span>
-                <span>{money(v.price_cents, currency)}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-
-        {product.option_groups.map((g) => (
-          <fieldset key={g.id}>
-            <legend>
-              {g.name}{" "}
-              <span style={{
-                background: g.min_selections > 0 ? primaryTint(primaryColor, 0.12) : "#f5f5f5",
-                color: g.min_selections > 0 ? primaryColor : "#777",
-                borderRadius: 20, padding: "2px 8px", fontSize: 11,
-              }}>
-                {g.min_selections > 0 ? "Obligatorio" : "Opcional"}
-              </span>
-              {g.max_selections > 1 && (
-                <span style={{ fontSize: 11, color: "#777", marginLeft: 6 }}>Máx. {g.max_selections}</span>
-              )}
-            </legend>
-            {g.options.map((opt) => {
-              const isSel = (selected[g.id] ?? []).includes(opt.id);
-              return (
-                <label key={opt.id} className="option-row">
-                  <span>
-                    <input type={g.max_selections === 1 ? "radio" : "checkbox"}
-                      name={`group-${g.id}`} checked={isSel}
-                      onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
-                      style={{ accentColor: primaryColor }} />
-                    {opt.name}
-                  </span>
-                  {opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
-                </label>
-              );
-            })}
-          </fieldset>
-        ))}
-
-        <div style={{ padding: "16px 24px 4px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <span style={{ fontSize: 13, fontWeight: 500 }}>Cantidad</span>
-          <div className="pd-qty-row">
-            <button type="button" className="pd-qty-btn"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              aria-label="Reducir cantidad" disabled={qty <= 1}>
-              −
-            </button>
-            <span className="pd-qty-val" aria-live="polite">{qty}</span>
-            <button type="button" className="pd-qty-btn"
-              onClick={() => setQty((q) => Math.min(20, q + 1))}
-              aria-label="Aumentar cantidad" disabled={qty >= 20}>
-              +
-            </button>
+                <button type="button" className="pd-gallery-btn pd-gallery-prev"
+                  onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+                  aria-label="Imagen anterior">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+                </button>
+                <button type="button" className="pd-gallery-btn pd-gallery-next"
+                  onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+                  aria-label="Imagen siguiente">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+                </button>
+                <div className="pd-thumbs" role="tablist" aria-label="Galería de imágenes">
+                  {images.map((img, i) => {
+                    const tSrc = `${imgBase}/${img.thumbnail_path ?? img.storage_path}`;
+                    return (
+                      <button key={img.id} type="button" role="tab"
+                        className={`pd-thumb${i === imgIdx ? " pd-thumb--on" : ""}`}
+                        onClick={() => setImgIdx(i)}
+                        aria-label={`Imagen ${i + 1} de ${images.length}`}
+                        aria-selected={i === imgIdx}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={tSrc} alt="" loading="lazy" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </div>
 
-        {validationError && (
-          <p className="error" style={{ padding: "0 24px 8px", margin: 0 }}>{validationError}</p>
-        )}
+        {/* Info column — scrollable */}
+        <div className="pd-info-col">
+          <div className="pd-content">
+            <h2 id="pd-name-orders" className="pd-name">{product.name}</h2>
+            <p className="pd-price" style={{ color: primaryColor }}>{money(unitPrice, currency)}</p>
+            {product.description && (
+              <p className="pd-desc">{product.description}</p>
+            )}
+          </div>
 
-        <div style={{ height: 8 }} />
+          {hasVariants && (
+            <fieldset>
+              <legend>
+                Variante{" "}
+                <span style={{ background: primaryTint(primaryColor, 0.12), color: primaryColor, borderRadius: 20, padding: "2px 8px", fontSize: 11 }}>
+                  Obligatorio
+                </span>
+              </legend>
+              {product.product_variants.map((v) => (
+                <label key={v.id} className="option-row">
+                  <span>
+                    <input type="radio" name="variant" value={v.id}
+                      checked={variantId === v.id} onChange={() => setVariantId(v.id)}
+                      style={{ accentColor: primaryColor }} />
+                    {v.name}
+                  </span>
+                  <span>{money(v.price_cents, currency)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+
+          {product.option_groups.map((g) => (
+            <fieldset key={g.id}>
+              <legend>
+                {g.name}{" "}
+                <span style={{
+                  background: g.min_selections > 0 ? primaryTint(primaryColor, 0.12) : "#f5f5f5",
+                  color: g.min_selections > 0 ? primaryColor : "#777",
+                  borderRadius: 20, padding: "2px 8px", fontSize: 11,
+                }}>
+                  {g.min_selections > 0 ? "Obligatorio" : "Opcional"}
+                </span>
+                {g.max_selections > 1 && (
+                  <span style={{ fontSize: 11, color: "#777", marginLeft: 6 }}>Máx. {g.max_selections}</span>
+                )}
+              </legend>
+              {g.options.map((opt) => {
+                const isSel = (selected[g.id] ?? []).includes(opt.id);
+                return (
+                  <label key={opt.id} className="option-row">
+                    <span>
+                      <input type={g.max_selections === 1 ? "radio" : "checkbox"}
+                        name={`group-${g.id}`} checked={isSel}
+                        onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
+                        style={{ accentColor: primaryColor }} />
+                      {opt.name}
+                    </span>
+                    {opt.price_delta_cents !== 0 && <span>+{money(opt.price_delta_cents, currency)}</span>}
+                  </label>
+                );
+              })}
+            </fieldset>
+          ))}
+
+          <div style={{ padding: "16px 24px 4px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <span style={{ fontSize: 13, fontWeight: 500 }}>Cantidad</span>
+            <div className="pd-qty-row">
+              <button type="button" className="pd-qty-btn"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                aria-label="Reducir cantidad" disabled={qty <= 1}>
+                −
+              </button>
+              <span className="pd-qty-val" aria-live="polite">{qty}</span>
+              <button type="button" className="pd-qty-btn"
+                onClick={() => setQty((q) => Math.min(20, q + 1))}
+                aria-label="Aumentar cantidad" disabled={qty >= 20}>
+                +
+              </button>
+            </div>
+          </div>
+
+          {validationError && (
+            <p className="error" style={{ padding: "0 24px 8px", margin: 0 }}>{validationError}</p>
+          )}
+
+          <div style={{ height: 8 }} />
+
+          {/* Desktop footer — inside info scroll */}
+          <div className="pd-footer pd-footer--desktop">{ordersFooterContent}</div>
+        </div>
       </div>
 
-      <div className="pd-footer">
-        <button type="button" className="button full"
-          style={{ background: primaryColor, borderColor: primaryColor }}
-          onClick={handleAdd}>
-          Agregar · {money(total, currency)}
-        </button>
-      </div>
+      {/* Mobile footer — sticky at bottom, outside scroll */}
+      <div className="pd-footer pd-footer--mobile">{ordersFooterContent}</div>
     </dialog>
   );
 }
