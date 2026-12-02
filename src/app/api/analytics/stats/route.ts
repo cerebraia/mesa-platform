@@ -29,14 +29,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Role check
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("role")
+  // Role check: platform_admins table is the authoritative source (user_profiles has no role column).
+  const { data: adminRow } = await supabase
+    .from("platform_admins")
+    .select("user_id")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const isAdmin = profile?.role === "platform_admin";
+  const isAdmin = !!adminRow;
 
   // Parse params
   const sp = request.nextUrl.searchParams;

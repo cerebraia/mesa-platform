@@ -201,8 +201,11 @@ export function AdminStatsClient() {
       </div>
 
       {error && (
-        <div className="dashboard-card" style={{ background: "#fef2f2", color: "#c62828", marginBottom: 16 }}>
-          Error al cargar estadísticas: {error}
+        <div className="dashboard-card" style={{ background: "#fef2f2", color: "#c62828", marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <span>Error al cargar estadísticas: {error}</span>
+          <button onClick={fetchStats} className="button small" style={{ background: "#c62828", border: "none", color: "#fff", flexShrink: 0 }}>
+            Reintentar
+          </button>
         </div>
       )}
 
@@ -227,8 +230,10 @@ export function AdminStatsClient() {
           </div>
 
           <p style={{ fontSize: 11, color: "#9CA3AF", marginBottom: 24 }}>
-            Sesiones estimadas = session_ids distintos (sessionStorage). Subestima: nueva sesión por pestaña/cierre.
-            Tasa WA = clics WhatsApp ÷ vistas de catálogo × 100.
+            <strong>Sesiones estimadas</strong> = session_ids distintos (sessionStorage; se renueva por pestaña o cierre).
+            {" "}<strong>Visitantes estimados</strong> no se recopila; la sesión es la unidad más cercana.
+            {" "}<strong>Tasa WA</strong> = clics WhatsApp ÷ vistas de catálogo × 100. Un clic no equivale a una conversación ni a una venta.
+            {" "}<strong>Tráfico de la landing</strong> se registra con restaurant_id = null; los catálogos llevan su restaurant_id.
           </p>
 
           {/* Time series */}
@@ -314,10 +319,11 @@ export function AdminStatsClient() {
           )}
 
           {data!.by_restaurant.length === 0 && data!.time_series.length === 0 && (
-            <div className="dashboard-card" style={{ textAlign: "center", color: "#667085" }}>
-              <p>No hay eventos registrados en el período seleccionado.</p>
-              <p style={{ fontSize: 12, marginTop: 8 }}>
-                Las estadísticas comienzan desde la activación de la medición.
+            <div className="dashboard-card" style={{ textAlign: "center", color: "#667085", padding: "32px 24px" }}>
+              <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Aún no hay datos para este período</p>
+              <p style={{ fontSize: 13 }}>
+                Las estadísticas se acumulan desde la activación de la medición.
+                Genera una visita a un catálogo para ver los primeros eventos.
               </p>
             </div>
           )}

@@ -110,7 +110,14 @@ export function OwnerStatsClient({ restaurantId }: { restaurantId: string }) {
         </button>
       </div>
 
-      {error && <p style={{ color: "#c62828", fontSize: 13, marginBottom: 16 }}>{error}</p>}
+      {error && (
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", marginBottom: 16 }}>
+          <span style={{ color: "#c62828", fontSize: 13, flex: 1 }}>{error}</span>
+          <button onClick={fetchStats} style={{ padding: "5px 12px", borderRadius: 6, fontSize: 12, cursor: "pointer", border: "1px solid #c62828", background: "#c62828", color: "#fff", flexShrink: 0 }}>
+            Reintentar
+          </button>
+        </div>
+      )}
       {loading && !data && <p style={{ color: "#667085", fontSize: 13 }}>Cargando…</p>}
 
       {s && ps && (
@@ -208,9 +215,12 @@ export function OwnerStatsClient({ restaurantId }: { restaurantId: string }) {
           )}
 
           {data!.time_series.length === 0 && (
-            <div className="dashboard-card" style={{ textAlign: "center", color: "#667085" }}>
-              <p>No hay eventos registrados en el período seleccionado.</p>
-              <p style={{ fontSize: 12 }}>Las estadísticas se acumulan desde la activación de la medición.</p>
+            <div className="dashboard-card" style={{ textAlign: "center", color: "#667085", padding: "32px 24px" }}>
+              <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Aún no hay datos para este período</p>
+              <p style={{ fontSize: 13 }}>
+                Las estadísticas se acumulan desde la activación de la medición.
+                Genera una visita al catálogo para ver los primeros datos.
+              </p>
             </div>
           )}
         </>
