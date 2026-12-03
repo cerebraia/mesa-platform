@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { createServerClient as createSsrClient } from "@supabase/ssr";
 import { createHash } from "crypto";
 import { formatMoney } from "@/lib/money";
+import { getProductCanonical } from "@/lib/canonical";
 
 function createServiceClient() {
   return createSsrClient(
@@ -56,6 +57,7 @@ type OrderData = {
   created_at: string;
   items: Array<{
     id: string;
+    product_id: string | null;
     product_name: string;
     variant_name: string | null;
     unit_price_cents: number;
@@ -257,14 +259,25 @@ export default async function PedidoPage({
   const olderOrders = orders.slice(1);
 
   // WhatsApp summary built from persisted DB data — token NOT included
-  const { data: cfg } = await supabase
-    .from("restaurant_config")
-    .select("whatsapp")
-    .eq("restaurant_id", restaurant.id)
-    .maybeSingle();
+  const [{ data: cfg }, { data: domainRow }] = await Promise.all([
+    supabase
+      .from("restaurant_config")
+      .select("whatsapp, show_prices")
+      .eq("restaurant_id", restaurant.id)
+      .maybeSingle(),
+    supabase
+      .from("restaurant_domains")
+      .select("host")
+      .eq("restaurant_id", restaurant.id)
+      .eq("status", "active")
+      .maybeSingle(),
+  ]);
 
-  const waNumber = cfg?.whatsapp?.replace(/\D/g, "");
+  const activeDomain = domainRow?.host ?? null;
+  const showPrices   = cfg?.show_prices ?? true;
+  const waNumber     = cfg?.whatsapp?.replace(/\D/g, "");
   let waUrl: string | null = null;
+
   if (waNumber && primaryOrder) {
     const lines = [
       `*Pedido #${primaryOrder.order_number} — ${restaurant.name}*`, "",
@@ -274,8 +287,13 @@ export default async function PedidoPage({
       if (item.variant_name) line += ` (${item.variant_name})`;
       if (item.quantity > 1) line += ` ×${item.quantity}`;
       lines.push(line);
+      // Direct product link so the business can verify exactly what was ordered
+      if (item.product_id) {
+        lines.push(`  ${getProductCanonical(slug, item.product_id, activeDomain)}`);
+      }
       for (const opt of item.options) {
-        lines.push(`  – ${opt.option_name}${opt.price_delta_cents > 0 ? ` (+${money(opt.price_delta_cents)})` : ""}`);
+        const delta = showPrices && opt.price_delta_cents > 0 ? ` (+${money(opt.price_delta_cents)})` : "";
+        lines.push(`  – ${opt.option_name}${delta}`);
       }
     }
     lines.push(
@@ -286,9 +304,11 @@ export default async function PedidoPage({
       lines.push(`Dirección: ${primaryOrder.delivery_address}`);
     }
     if (primaryOrder.payment_method_name) lines.push(`Pago: ${primaryOrder.payment_method_name}`);
-    lines.push("", `Subtotal: ${money(primaryOrder.subtotal_cents)}`);
-    if (primaryOrder.delivery_fee_cents > 0) lines.push(`Delivery: ${money(primaryOrder.delivery_fee_cents)}`);
-    lines.push(`*Total: ${money(primaryOrder.total_cents)}*`);
+    if (showPrices) {
+      lines.push("", `Subtotal: ${money(primaryOrder.subtotal_cents)}`);
+      if (primaryOrder.delivery_fee_cents > 0) lines.push(`Delivery: ${money(primaryOrder.delivery_fee_cents)}`);
+      lines.push(`*Total: ${money(primaryOrder.total_cents)}*`);
+    }
     waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
