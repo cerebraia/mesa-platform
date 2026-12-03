@@ -174,12 +174,18 @@ export default async function PublicMenuPage({
 
   // Fetch restaurant — anon SELECT policy (migration 005): status = 'active'.
   // Column grant (migration 009): id, name, slug, status, currency.
-  const { data: restaurant } = await supabase
+  const { data: restaurant, error: restaurantError } = await supabase
     .from("restaurants")
     .select("id, name, slug, status, currency")
     .eq("slug", slug)
     .maybeSingle();
 
+  // A database or infrastructure error (quota exceeded, network, bad grant, etc.)
+  // must NOT surface as 404 — that would mask outages as "not found".
+  // Throw so Next.js renders the error boundary (500) instead.
+  if (restaurantError) throw new Error("catalog_db_error");
+
+  // Only call notFound() when the query succeeded but returned no row.
   if (!restaurant) notFound();
 
   // Fetch public config and open/closed status in parallel.
