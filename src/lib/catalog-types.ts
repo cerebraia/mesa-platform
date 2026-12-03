@@ -288,6 +288,8 @@ export interface PublicRestaurantConfig {
   // Added in migration 047. DEFAULT true → existing businesses keep prices visible.
   // When false, the server strips price fields before serialising to the browser.
   show_prices: boolean;
+  // Added in migration 050. 'full' (default) or 'whatsapp_simple'.
+  checkout_mode?: string | null;
 }
 
 export interface PublicBusinessHour {

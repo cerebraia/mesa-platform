@@ -2034,6 +2034,454 @@ function CartPanel({
   );
 }
 
+// ── WhatsApp Simple Cart components (checkout_mode = whatsapp_simple) ────────
+
+function AddedToast({
+  productName, qty, priceCents, showPrices, currency,
+  onViewCart, onDismiss,
+}: {
+  productName: string; qty: number; priceCents: number;
+  showPrices: boolean; currency: string;
+  onViewCart: () => void; onDismiss: () => void;
+}) {
+  useEffect(() => {
+    const t = setTimeout(onDismiss, 3500);
+    return () => clearTimeout(t);
+  }, [onDismiss]);
+
+  return createPortal(
+    <div className="wsc-toast" role="status" aria-live="polite">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80"
+        strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <div className="wsc-toast-text">
+        <p className="wsc-toast-title">Agregado al carrito</p>
+        <p className="wsc-toast-sub">
+          {productName}{qty > 1 ? ` ×${qty}` : ""}
+          {showPrices ? ` · ${money(priceCents, currency)}` : ""}
+        </p>
+      </div>
+      <button className="wsc-toast-view" onClick={onViewCart}>Ver carrito</button>
+      <button className="wsc-toast-close" onClick={onDismiss} aria-label="Cerrar">×</button>
+    </div>,
+    document.body,
+  );
+}
+
+function SimpleVariantPicker({
+  product, imgBase, primaryColor, currency, showPrices, onAdd, onClose,
+}: {
+  product: AnonProduct; imgBase: string; primaryColor: string;
+  currency: string; showPrices: boolean;
+  onAdd: (entry: CartEntry) => void; onClose: () => void;
+}) {
+  const hasVariants = product.product_variants.length > 0;
+  const [variantId, setVariantId] = useState(hasVariants ? product.product_variants[0].id : null);
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
+  const [qty, setQty] = useState(1);
+  const [validationErr, setValidationErr] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const addingRef = useRef(false);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.showModal();
+    return () => { document.body.style.overflow = prev; dialogRef.current?.close(); };
+  }, []);
+
+  const img = product.product_images?.[0];
+  const imgUrl = img ? `${imgBase}/${img.thumbnail_path ?? img.storage_path}` : null;
+
+  function toggleOption(gid: string, oid: string, maxSel: number) {
+    setSelected((prev) => {
+      const cur = prev[gid] ?? [];
+      if (cur.includes(oid)) return { ...prev, [gid]: cur.filter((id) => id !== oid) };
+      if (maxSel === 1) return { ...prev, [gid]: [oid] };
+      if (cur.length >= maxSel) return prev;
+      return { ...prev, [gid]: [...cur, oid] };
+    });
+  }
+
+  function handleAdd() {
+    if (addingRef.current) return;
+    // Validate required groups
+    for (const g of product.option_groups) {
+      const sel = selected[g.id] ?? [];
+      if (sel.length < g.min_selections) {
+        setValidationErr(`Selecciona al menos ${g.min_selections} opción en "${g.name}"`);
+        return;
+      }
+    }
+    if (hasVariants && !variantId) {
+      setValidationErr("Selecciona una variante");
+      return;
+    }
+    addingRef.current = true;
+    const variant = product.product_variants.find((v) => v.id === variantId);
+    const opts: CartOption[] = product.option_groups.flatMap((g) =>
+      (selected[g.id] ?? []).map((id) => {
+        const opt = g.options.find((o) => o.id === id)!;
+        return { groupId: g.id, groupName: g.name, optionId: id, optionName: opt.name, priceDeltaCents: opt.price_delta_cents };
+      }),
+    );
+    const priceCents = variant?.price_cents ?? product.promo_price_cents ?? product.base_price_cents;
+    const optsDelta = opts.reduce((s, o) => s + o.priceDeltaCents, 0);
+    const key = cartKey(product.id, variantId, opts);
+    onAdd({
+      key, productId: product.id, productName: product.name,
+      variantId, variantName: variant?.name ?? null,
+      unitPriceCents: priceCents + optsDelta,
+      quantity: qty, options: opts,
+    });
+    onClose();
+  }
+
+  const displayPrice = hasVariants
+    ? (product.product_variants.find((v) => v.id === variantId)?.price_cents ?? product.base_price_cents)
+    : (product.promo_price_cents ?? product.base_price_cents);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="wsc-vpick"
+      onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
+      onCancel={onClose}
+    >
+      <div className="wsc-vpick-header">
+        <h2 className="wsc-vpick-title">{product.name}</h2>
+        <button className="wsc-vpick-close" onClick={onClose} aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="wsc-vpick-body">
+        {imgUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imgUrl} alt={product.name}
+            style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10, marginBottom: 16 }} />
+        )}
+        {showPrices && displayPrice > 0 && (
+          <p style={{ fontWeight: 700, fontSize: 18, color: primaryColor, marginBottom: 16 }}>
+            {money(displayPrice, currency)}
+          </p>
+        )}
+
+        {product.product_variants.length > 0 && (
+          <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
+            <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Variante</legend>
+            {product.product_variants.map((v) => (
+              <label key={v.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", cursor: "pointer" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <input type="radio" name="svp-variant" value={v.id}
+                    checked={variantId === v.id}
+                    onChange={() => setVariantId(v.id)}
+                    style={{ accentColor: primaryColor }} />
+                  {v.name}
+                </span>
+                {showPrices && v.price_cents > 0 && (
+                  <span style={{ fontSize: 13, color: primaryColor, fontWeight: 600 }}>
+                    {money(v.price_cents, currency)}
+                  </span>
+                )}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {product.option_groups.map((g) => (
+          <fieldset key={g.id} style={{ border: "none", padding: 0, marginBottom: 16 }}>
+            <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+              {g.name}
+              {g.min_selections > 0 && (
+                <span style={{ fontWeight: 400, color: "#ef4444", marginLeft: 4, fontSize: 11 }}>Requerido</span>
+              )}
+            </legend>
+            {g.options.map((opt) => {
+              const isSel = (selected[g.id] ?? []).includes(opt.id);
+              return (
+                <label key={opt.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 0", cursor: "pointer" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <input
+                      type={g.max_selections === 1 ? "radio" : "checkbox"}
+                      name={`svp-grp-${g.id}`}
+                      checked={isSel}
+                      onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
+                      style={{ accentColor: primaryColor }}
+                    />
+                    {opt.name}
+                  </span>
+                  {showPrices && opt.price_delta_cents > 0 && (
+                    <span style={{ fontSize: 12, color: "#555" }}>+{money(opt.price_delta_cents, currency)}</span>
+                  )}
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+
+        {validationErr && (
+          <p style={{ color: "#ef4444", fontSize: 13, marginBottom: 8 }}>{validationErr}</p>
+        )}
+      </div>
+
+      <div className="wsc-vpick-footer">
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>Cantidad</span>
+          <div className="wsc-vpick-qty">
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))}
+              disabled={qty <= 1} style={{ opacity: qty <= 1 ? .4 : 1 }}>−</button>
+            <span>{qty}</span>
+            <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))}
+              disabled={qty >= 20}>+</button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          style={{ background: primaryColor, color: "#fff", border: "none", borderRadius: 10, padding: "13px 20px", fontSize: 15, fontWeight: 700, cursor: "pointer", width: "100%" }}
+        >
+          Agregar al carrito
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function SimpleCartModal({
+  cart, config, restaurant, showPrices, catalogUrl,
+  productImageMap, primaryColor, currency,
+  onChangeQty, onRemove, onClose,
+}: {
+  cart: CartEntry[];
+  config: PublicRestaurantConfig | null;
+  restaurant: { name: string; slug: string; currency: string };
+  showPrices: boolean;
+  catalogUrl: string;
+  productImageMap: Map<string, string>;
+  primaryColor: string;
+  currency: string;
+  onChangeQty: (key: string, delta: number) => void;
+  onRemove: (key: string) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.showModal();
+    dialogRef.current?.querySelector<HTMLElement>(".wsc-cart-close")?.focus();
+    return () => { document.body.style.overflow = prev; dialogRef.current?.close(); };
+  }, []);
+
+  // Focus trap
+  useEffect(() => {
+    function trap(e: KeyboardEvent) {
+      if (e.key !== "Tab") return;
+      const el = dialogRef.current;
+      if (!el) return;
+      const nodes = el.querySelectorAll<HTMLElement>(
+        'button:not([disabled]),input,textarea,[href],[tabindex]:not([tabindex="-1"])',
+      );
+      if (!nodes.length) return;
+      const first = nodes[0]; const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener("keydown", trap);
+    return () => document.removeEventListener("keydown", trap);
+  }, []);
+
+  const total = cart.reduce((s, it) => s + it.unitPriceCents * it.quantity, 0);
+  const itemCount = cart.reduce((s, it) => s + it.quantity, 0);
+
+  function buildWaUrl(): string | null {
+    const digits = (config?.whatsapp ?? "").replace(/\D/g, "");
+    if (digits.length < 7 || cart.length === 0) return null;
+    const lines: string[] = [`*Pedido para ${restaurant.name}*`, ""];
+    for (const item of cart) {
+      let line = `• ${item.productName}`;
+      if (item.variantName) line += ` (${item.variantName})`;
+      if (item.quantity > 1) line += ` ×${item.quantity}`;
+      if (showPrices) line += ` — ${money(item.unitPriceCents * item.quantity, currency)}`;
+      lines.push(line);
+      lines.push(`  ${buildProductUrl(catalogUrl, item.productId)}`);
+      for (const opt of item.options) {
+        const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, currency)})` : "";
+        lines.push(`  – ${opt.optionName}${delta}`);
+      }
+    }
+    if (showPrices) {
+      lines.push("", `*Total: ${money(total, currency)}*`);
+    }
+    if (name.trim()) lines.push("", `Nombre: ${name.trim()}`);
+    if (note.trim()) lines.push(`Nota: ${note.trim()}`);
+    return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  const waUrl = buildWaUrl();
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="wsc-cart-dialog"
+      onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
+      onCancel={onClose}
+    >
+      {/* Header */}
+      <div className="wsc-cart-header">
+        <h2 className="wsc-cart-title">
+          Tu carrito
+          <span className="wsc-cart-count">({itemCount} {itemCount === 1 ? "producto" : "productos"})</span>
+        </h2>
+        <button className="wsc-cart-close" onClick={onClose} aria-label="Cerrar carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Items */}
+      {cart.length === 0 ? (
+        <div className="wsc-cart-empty">
+          <div className="wsc-cart-empty-icon">🛒</div>
+          <p>Tu carrito está vacío</p>
+        </div>
+      ) : (
+        <div className="wsc-cart-items" role="list">
+          {cart.map((item) => {
+            const imgUrl = productImageMap.get(item.productId);
+            return (
+              <div key={item.key} className="wsc-cart-item" role="listitem">
+                {imgUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imgUrl} alt={item.productName} className="wsc-cart-img" />
+                ) : (
+                  <div className="wsc-cart-img-ph" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                    </svg>
+                  </div>
+                )}
+                <div className="wsc-cart-info">
+                  <p className="wsc-cart-name">{item.productName}</p>
+                  {item.variantName && <p className="wsc-cart-variant">{item.variantName}</p>}
+                  {item.options.length > 0 && (
+                    <p className="wsc-cart-opts">
+                      {item.options.map((o) => o.optionName).join(", ")}
+                    </p>
+                  )}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+                    <div className="wsc-cart-controls">
+                      <button type="button"
+                        onClick={() => onChangeQty(item.key, -1)}
+                        aria-label="Reducir cantidad">−</button>
+                      <span aria-live="polite" aria-atomic="true">{item.quantity}</span>
+                      <button type="button"
+                        onClick={() => onChangeQty(item.key, 1)}
+                        disabled={item.quantity >= 20}
+                        aria-label="Aumentar cantidad">+</button>
+                    </div>
+                    <button type="button" className="wsc-cart-del"
+                      onClick={() => onRemove(item.key)}
+                      aria-label={`Eliminar ${item.productName}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" />
+                      </svg>
+                    </button>
+                  </div>
+                  {showPrices && (
+                    <p className="wsc-cart-price" style={{ color: primaryColor }}>
+                      {money(item.unitPriceCents * item.quantity, currency)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Optional details (name + note) */}
+      {cart.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="wsc-cart-details-toggle"
+            onClick={() => setDetailsOpen((v) => !v)}
+            aria-expanded={detailsOpen}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"
+              style={{ transform: detailsOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+            Agregar datos al pedido (opcional)
+          </button>
+          {detailsOpen && (
+            <div className="wsc-cart-details-body">
+              <div className="field" style={{ marginBottom: 10 }}>
+                <label style={{ fontSize: 12 }}>Nombre</label>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                  maxLength={80} placeholder="Tu nombre" style={{ fontSize: 13 }} />
+              </div>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label style={{ fontSize: 12 }}>Nota</label>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)}
+                  maxLength={300} rows={2} placeholder="Alguna indicación…"
+                  style={{ width: "100%", fontSize: 13, border: "1.5px solid var(--border)", borderRadius: 8, padding: "8px 10px", resize: "vertical", fontFamily: "inherit" }} />
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Footer */}
+      <div className="wsc-cart-footer">
+        {showPrices && cart.length > 0 && (
+          <div className="wsc-cart-total">
+            <span>Total</span>
+            <span style={{ color: primaryColor }}>{money(total, currency)}</span>
+          </div>
+        )}
+        {cart.length > 0 ? (
+          <a
+            href={waUrl ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="wsc-cart-wa-btn"
+            aria-disabled={!waUrl}
+            style={!waUrl ? { opacity: .5, pointerEvents: "none" } : {}}
+          >
+            <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+              <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+            </svg>
+            Enviar pedido por WhatsApp
+          </a>
+        ) : (
+          <button className="button full" onClick={onClose}>Explorar catálogo</button>
+        )}
+        {cart.length > 0 && (
+          <button type="button" className="wsc-cart-keep-btn" onClick={onClose}>
+            Seguir comprando
+          </button>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────
 
 export function PublicMenuClient({
@@ -2041,6 +2489,10 @@ export function PublicMenuClient({
   deliveryZones, paymentMethods, businessHours, supabaseUrl, ordersEnabled,
   showPrices, socialLinks, catalogUrl,
 }: Props) {
+  // checkout_mode: 'whatsapp_simple' replaces full checkout for this business.
+  const checkoutMode = config?.checkout_mode ?? "full";
+  const isWaSimple   = checkoutMode === "whatsapp_simple";
+
   const [activeCategory, setActiveCategory] = useState("");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartEntry[]>([]);
@@ -2050,6 +2502,47 @@ export function PublicMenuClient({
   // Set to true inside addToCart when cart transitions from empty → non-empty.
   // Cleared by the auto-open effect once the product dialog has closed.
   const shouldAutoOpenRef = useRef(false);
+
+  // ── WhatsApp Simple Cart extra state ───────────────────────────────────────
+  const [variantPickerProduct, setVariantPickerProduct] = useState<AnonProduct | null>(null);
+  const [addedToast, setAddedToast] = useState<{ productName: string; qty: number; priceCents: number } | null>(null);
+  const addingRef = useRef(false);
+
+  // localStorage key for cart persistence (simple mode only)
+  const cartStorageKey = `wca_cart_${restaurant.slug}`;
+
+  // Load persisted cart on mount (simple mode only)
+  useEffect(() => {
+    if (!isWaSimple) return;
+    try {
+      const stored = localStorage.getItem(cartStorageKey);
+      if (stored) {
+        const parsed = JSON.parse(stored) as CartEntry[];
+        if (Array.isArray(parsed) && parsed.length > 0) setCart(parsed);
+      }
+    } catch { /* ignore */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally runs once on mount
+
+  // Persist cart changes (simple mode only)
+  useEffect(() => {
+    if (!isWaSimple) return;
+    try { localStorage.setItem(cartStorageKey, JSON.stringify(cart)); }
+    catch { /* ignore */ }
+  }, [cart, isWaSimple, cartStorageKey]);
+
+  // Build product image map for cart display
+  const productImageMap = useMemo(() => {
+    const map = new Map<string, string>();
+    const base = `${supabaseUrl}/storage/v1/object/public/product-images`;
+    for (const cat of categories) {
+      for (const p of cat.products as AnonProduct[]) {
+        const img = (p as AnonProduct).product_images?.[0];
+        if (img) map.set(p.id, `${base}/${img.thumbnail_path ?? img.storage_path}`);
+      }
+    }
+    return map;
+  }, [categories, supabaseUrl]);
 
   // ── Analytics: catalog view (once per mount) ───────────────────────────────
   useEffect(() => {
@@ -2209,12 +2702,37 @@ export function PublicMenuClient({
 
   // Auto-open the cart after the first product is added, but only once the
   // product modal has closed (requirement: don't open over an open modal).
+  // In whatsapp_simple mode the toast handles this — no auto-open.
   useEffect(() => {
+    if (isWaSimple) return;
     if (shouldAutoOpenRef.current && !dialogProduct && !cartOpen) {
       shouldAutoOpenRef.current = false;
       setCartOpen(true);
     }
-  }, [dialogProduct, cartOpen]);
+  }, [dialogProduct, cartOpen, isWaSimple]);
+
+  // ── Quick-add helpers for whatsapp_simple mode ─────────────────────────────
+
+  function handleQuickAdd(product: AnonProduct) {
+    if (addingRef.current) return;
+    addingRef.current = true;
+    setTimeout(() => { addingRef.current = false; }, 400);
+    const priceCents = product.promo_price_cents ?? product.base_price_cents;
+    const entry: CartEntry = {
+      key: cartKey(product.id, null, []),
+      productId: product.id,
+      productName: product.name,
+      variantId: null, variantName: null,
+      unitPriceCents: priceCents, quantity: 1, options: [],
+    };
+    addToCart(entry);
+    setAddedToast({ productName: product.name, qty: 1, priceCents });
+  }
+
+  function handleFromPicker(entry: CartEntry) {
+    addToCart(entry);
+    setAddedToast({ productName: entry.productName, qty: entry.quantity, priceCents: entry.unitPriceCents * entry.quantity });
+  }
 
   const filtered = categories
     .map((cat) => ({
@@ -2376,7 +2894,17 @@ export function PublicMenuClient({
                   showDesc={!catalogOnly}
                   showPrices={showPrices}
                   productUrl={buildProductUrl(catalogUrl, p.id)}
-                  onOpen={() => setDialogProduct(p)}
+                  onOpen={() => {
+                    if (isWaSimple) {
+                      if (p.product_variants.length === 0 && p.option_groups.length === 0) {
+                        handleQuickAdd(p);
+                      } else {
+                        setVariantPickerProduct(p);
+                      }
+                    } else {
+                      setDialogProduct(p);
+                    }
+                  }}
                 />
               ))}
             </div>
@@ -2394,34 +2922,34 @@ export function PublicMenuClient({
         primaryColor={primaryColor}
       />
 
-      {/* FAB carrito — escritorio (opens side panel) */}
+      {/* FAB carrito — escritorio */}
       {!catalogOnly && cartCount > 0 && (
         <button
           className="cart-fab"
           onClick={() => setCartOpen(true)}
-          aria-label={`Ver pedido, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}, subtotal ${money(cartTotal, cur)}`}
+          aria-label={`Ver carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}${showPrices ? `, total ${money(cartTotal, cur)}` : ""}`}
         >
           <CartIcon />
-          <span className="cart-fab-label">Ver pedido</span>
-          <span className="cart-fab-total" aria-hidden="true">{money(cartTotal, cur)}</span>
+          <span className="cart-fab-label">Ver carrito</span>
+          {showPrices && <span className="cart-fab-total" aria-hidden="true">{money(cartTotal, cur)}</span>}
           <span className="cart-fab-count" aria-hidden="true">{cartCount}</span>
         </button>
       )}
 
-      {/* Barra carrito — móvil (opens side panel) */}
+      {/* Barra carrito — móvil */}
       {!catalogOnly && cartCount > 0 && (
-        <div className="cart-bar" role="complementary" aria-label="Resumen del pedido">
+        <div className="cart-bar" role="complementary" aria-label="Resumen del carrito">
           <span className="cart-bar-qty">
             {cartCount} {cartCount === 1 ? "producto" : "productos"}
           </span>
           <button className="cart-bar-btn" onClick={() => setCartOpen(true)}>
-            Ver pedido · {money(cartTotal, cur)}
+            Ver carrito{showPrices ? ` · ${money(cartTotal, cur)}` : ""}
           </button>
         </div>
       )}
 
-      {/* Diálogos de producto */}
-      {!catalogOnly && dialogProduct && (
+      {/* Diálogos de producto — full mode */}
+      {!isWaSimple && !catalogOnly && dialogProduct && (
         <ProductDialog
           product={dialogProduct}
           imgBase={imgBase}
@@ -2431,7 +2959,7 @@ export function PublicMenuClient({
           onAdd={addToCart}
         />
       )}
-      {catalogOnly && dialogProduct && (
+      {!isWaSimple && catalogOnly && dialogProduct && (
         <CatalogProductDialog
           product={dialogProduct}
           imgBase={imgBase}
@@ -2446,8 +2974,8 @@ export function PublicMenuClient({
         />
       )}
 
-      {/* Panel de carrito lateral — solo en modo pedidos */}
-      {!catalogOnly && cartOpen && (
+      {/* Panel de carrito lateral — full mode only */}
+      {!isWaSimple && !catalogOnly && cartOpen && (
         <CartPanel
           cart={cart}
           imgBase={imgBase}
@@ -2459,6 +2987,49 @@ export function PublicMenuClient({
           onRemove={removeFromCart}
           onClear={clearCart}
           onCheckout={() => { setCartOpen(false); setStep("checkout"); }}
+        />
+      )}
+
+      {/* WhatsApp Simple Cart — variant picker */}
+      {isWaSimple && variantPickerProduct && (
+        <SimpleVariantPicker
+          product={variantPickerProduct}
+          imgBase={imgBase}
+          primaryColor={primaryColor}
+          currency={cur}
+          showPrices={showPrices}
+          onAdd={handleFromPicker}
+          onClose={() => setVariantPickerProduct(null)}
+        />
+      )}
+
+      {/* WhatsApp Simple Cart — modal */}
+      {isWaSimple && cartOpen && (
+        <SimpleCartModal
+          cart={cart}
+          config={config}
+          restaurant={restaurant}
+          showPrices={showPrices}
+          catalogUrl={catalogUrl}
+          productImageMap={productImageMap}
+          primaryColor={primaryColor}
+          currency={cur}
+          onChangeQty={changeQty}
+          onRemove={removeFromCart}
+          onClose={() => setCartOpen(false)}
+        />
+      )}
+
+      {/* WhatsApp Simple Cart — added toast */}
+      {isWaSimple && addedToast && (
+        <AddedToast
+          productName={addedToast.productName}
+          qty={addedToast.qty}
+          priceCents={addedToast.priceCents}
+          showPrices={showPrices}
+          currency={cur}
+          onViewCart={() => { setAddedToast(null); setCartOpen(true); }}
+          onDismiss={() => setAddedToast(null)}
         />
       )}
     </div>
