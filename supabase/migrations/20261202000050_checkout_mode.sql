@@ -15,6 +15,13 @@ COMMENT ON COLUMN restaurant_config.checkout_mode IS
   'Checkout flow: full (default backend form + WhatsApp on confirmation) or '
   'whatsapp_simple (direct WhatsApp message, no backend order)';
 
+-- Grant read access to anon (catalog page needs to know the checkout mode
+-- to render the correct cart UI). Without this grant the entire config query
+-- fails for the anon role, causing all stores to fall back to the platform
+-- default primary_color (#703BE6) instead of their own configured color.
+-- Pattern follows migration 024 (orders_enabled), 046 (header_gradient), etc.
+GRANT SELECT (checkout_mode) ON restaurant_config TO anon;
+
 -- Activate for BADE ESSENCE
 UPDATE restaurant_config
 SET checkout_mode = 'whatsapp_simple'
