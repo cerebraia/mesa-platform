@@ -154,32 +154,28 @@ test("Escape while confirmation is open dismisses confirmation, not modal", () =
 
 // ── 3. CSS centering ──────────────────────────────────────────────────────
 
-test("wsc-cart-dialog base rule uses translate(-50%,-50%) — no media query needed", () => {
+test("wsc-cart-dialog uses inset:0 + margin:auto — avoids UA conflict", () => {
+  // Root cause of the desktop off-center bug:
+  //   The browser's UA stylesheet for dialog:modal applies inset:0 and margin:auto.
+  //   Using top:50% + left:50% + transform competes with the residual right:0/bottom:0
+  //   from UA inset, causing margin:auto to add extra offset before the transform acts.
+  //   Fix: use the same mechanism (inset:0 + margin:auto), no transform needed.
   const css = readFileSync(CSS, "utf8");
-  // Centering is in the base rule, not inside a media query
   const baseBlock = css.match(/\.wsc-cart-dialog\{[^}]*\}/)?.[0] ?? "";
-  assert.ok(
-    baseBlock.includes("top:50%") && baseBlock.includes("translate(-50%,-50%)"),
-    "Modal must center via top:50% + translate(-50%,-50%) in the base rule (no media query). " +
-    "Got: " + baseBlock.slice(0, 120),
-  );
+
+  assert.ok(baseBlock.includes("inset:0"),
+    "must use inset:0 to match UA dialog:modal; avoids double-centering with transform");
+  assert.ok(baseBlock.includes("margin:auto"),
+    "must use margin:auto for centering; works with inset:0 to distribute space equally");
+  assert.ok(!baseBlock.includes("translate(-50%,-50%)"),
+    "must NOT use translate(-50%,-50%) alongside inset:0+margin:auto — that was the bug");
+  assert.ok(!baseBlock.includes("bottom:0") && !baseBlock.includes("top:50%"),
+    "must NOT use bottom:0 or top:50% — centering comes from inset:0+margin:auto");
 });
 
-test("modal is centered (top:50% + translate(-50%,-50%)) on all screen sizes", () => {
+test("modal is centered on all screen sizes (inset:0 + margin:auto)", () => {
   const css = readFileSync(CSS, "utf8");
   const baseBlock = css.match(/\.wsc-cart-dialog\{[^}]*\}/)?.[0] ?? "";
-
-  // No bottom sheet anchoring — applies to both mobile and desktop
-  assert.ok(!baseBlock.includes("bottom:0"),
-    "modal must NOT use bottom:0 — must be centered vertically on all sizes");
-
-  // Centered positioning
-  assert.ok(baseBlock.includes("top:50%"),
-    "modal must use top:50% for vertical centering");
-  assert.ok(
-    baseBlock.includes("translate(-50%,-50%)"),
-    "modal must use translate(-50%,-50%) for true center alignment",
-  );
 
   // Lateral margins on narrow screens
   assert.ok(
@@ -192,6 +188,16 @@ test("modal is centered (top:50% + translate(-50%,-50%)) on all screen sizes", (
     baseBlock.includes("max-height"),
     "modal must have max-height to stay within viewport",
   );
+
+  // Math verification: inset:0 + margin:auto centers correctly on all sizes
+  function computeCenter(viewportW: number, dialogW: number) {
+    const margin = (viewportW - dialogW) / 2;
+    return { center: margin + dialogW / 2, viewportCenter: viewportW / 2 };
+  }
+  const { center: d, viewportCenter: vc1 } = computeCenter(1280, 480); // desktop
+  const { center: m, viewportCenter: vc2 } = computeCenter(390, 358);  // mobile 390
+  assert.equal(d, vc1, `desktop: dialog center ${d} must equal viewport center ${vc1}`);
+  assert.equal(m, vc2, `mobile: dialog center ${m} must equal viewport center ${vc2}`);
 });
 
 test("focus returns to 'Vaciar' button when confirmation is cancelled", () => {

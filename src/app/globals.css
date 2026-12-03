@@ -3304,12 +3304,13 @@ details.lp-faq-item[open] .lp-faq-answer {
 
 /* Full cart modal — mobile: hoja deslizante desde abajo; desktop: centrado */
 .wsc-cart-dialog{
-  /* Centered horizontally and vertically on all screen sizes.
-     16 px lateral margins on narrow phones; height capped to 90 dvh with
-     internal scroll for the items list. */
+  /* inset:0 + margin:auto matches the UA dialog:modal mechanism exactly.
+     Avoids the double-offset that happens when top/left/transform compete
+     with the UA-provided inset values.
+     Lateral margins on narrow phones from width:min(480px, 100vw-32px). */
   position:fixed;
-  top:50%;left:50%;
-  transform:translate(-50%,-50%);
+  inset:0;
+  margin:auto;
   width:min(480px,calc(100vw - 32px));
   max-height:min(90dvh,720px);
   border:none;border-radius:16px;padding:0;
