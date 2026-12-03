@@ -2257,7 +2257,7 @@ function SimpleVariantPicker({
 function SimpleCartModal({
   cart, config, restaurant, showPrices, catalogUrl,
   productImageMap, primaryColor, currency,
-  onChangeQty, onRemove, onClose,
+  onChangeQty, onRemove, onClearCart, onClose,
 }: {
   cart: CartEntry[];
   config: PublicRestaurantConfig | null;
@@ -2269,11 +2269,14 @@ function SimpleCartModal({
   currency: string;
   onChangeQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
+  onClearCart: () => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const confirmCancelRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -2301,6 +2304,11 @@ function SimpleCartModal({
     document.addEventListener("keydown", trap);
     return () => document.removeEventListener("keydown", trap);
   }, []);
+
+  // Move focus to "Cancelar" when confirmation overlay opens
+  useEffect(() => {
+    if (confirmClear) confirmCancelRef.current?.focus();
+  }, [confirmClear]);
 
   const total = cart.reduce((s, it) => s + it.unitPriceCents * it.quantity, 0);
   const itemCount = cart.reduce((s, it) => s + it.quantity, 0);
@@ -2336,27 +2344,78 @@ function SimpleCartModal({
       ref={dialogRef}
       className="wsc-cart-dialog"
       onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
-      onCancel={onClose}
+      onCancel={(e) => { if (confirmClear) { e.preventDefault(); setConfirmClear(false); } else onClose(); }}
     >
+      {/* Confirmation overlay — absolute, covers the modal */}
+      {confirmClear && (
+        <div
+          className="wsc-cart-clear-confirm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="wsc-clear-q"
+        >
+          <p id="wsc-clear-q" style={{ fontWeight: 700, fontSize: 16, textAlign: "center", marginBottom: 8, color: "var(--ink,#292234)" }}>
+            ¿Vaciar el carrito?
+          </p>
+          <p style={{ color: "var(--muted)", fontSize: 13, textAlign: "center", marginBottom: 24 }}>
+            Se eliminarán todos los productos.
+          </p>
+          <div style={{ display: "flex", gap: 10, width: "100%" }}>
+            <button
+              ref={confirmCancelRef}
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              style={{ flex: 1, padding: "12px", border: "1.5px solid var(--border)", borderRadius: 10, background: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", color: "var(--ink,#292234)" }}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => { onClearCart(); setConfirmClear(false); }}
+              style={{ flex: 1, padding: "12px", border: "none", borderRadius: 10, background: "#fef2f2", color: "#ef4444", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+            >
+              Vaciar carrito
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="wsc-cart-header">
         <h2 className="wsc-cart-title">
           Tu carrito
           <span className="wsc-cart-count">({itemCount} {itemCount === 1 ? "producto" : "productos"})</span>
         </h2>
-        <button className="wsc-cart-close" onClick={onClose} aria-label="Cerrar carrito">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          {cart.length > 0 && (
+            <button
+              type="button"
+              className="wsc-cart-clear-btn"
+              onClick={() => setConfirmClear(true)}
+              aria-label="Vaciar carrito"
+            >
+              Vaciar
+            </button>
+          )}
+          <button className="wsc-cart-close" onClick={onClose} aria-label="Cerrar carrito">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Items */}
       {cart.length === 0 ? (
         <div className="wsc-cart-empty">
           <div className="wsc-cart-empty-icon">🛒</div>
-          <p>Tu carrito está vacío</p>
+          <p style={{ marginBottom: 16 }}>Tu carrito está vacío</p>
+          <button type="button" className="wsc-cart-keep-btn"
+            style={{ background: "var(--border)", borderRadius: 8, padding: "10px 20px", color: "var(--ink,#292234)" }}
+            onClick={onClose}>
+            Seguir comprando
+          </button>
         </div>
       ) : (
         <div className="wsc-cart-items" role="list">
@@ -2457,7 +2516,7 @@ function SimpleCartModal({
             <span style={{ color: primaryColor }}>{money(total, currency)}</span>
           </div>
         )}
-        {cart.length > 0 ? (
+        {cart.length > 0 && (
           <a
             href={waUrl ?? undefined}
             target="_blank"
@@ -2471,8 +2530,6 @@ function SimpleCartModal({
             </svg>
             Enviar pedido por WhatsApp
           </a>
-        ) : (
-          <button className="button full" onClick={onClose}>Explorar catálogo</button>
         )}
         {cart.length > 0 && (
           <button type="button" className="wsc-cart-keep-btn" onClick={onClose}>
@@ -3024,6 +3081,7 @@ export function PublicMenuClient({
           currency={cur}
           onChangeQty={changeQty}
           onRemove={removeFromCart}
+          onClearCart={clearCart}
           onClose={() => setCartOpen(false)}
         />
       )}

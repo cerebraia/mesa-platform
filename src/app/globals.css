@@ -3302,20 +3302,45 @@ details.lp-faq-item[open] .lp-faq-answer {
 .wsc-vpick-qty button:last-child{border-radius:0 8px 8px 0}
 .wsc-vpick-qty span{width:40px;text-align:center;font-weight:600;font-size:15px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);line-height:36px}
 
-/* Full cart modal */
+/* Full cart modal — mobile: hoja deslizante desde abajo; desktop: centrado */
 .wsc-cart-dialog{
-  margin:auto;
+  /* Mobile: bottom sheet */
+  position:fixed;
+  bottom:0;left:50%;
+  transform:translateX(-50%);
   width:min(480px,100vw);
-  max-height:min(90dvh,100dvh);
+  max-height:90dvh;
   border:none;border-radius:16px 16px 0 0;padding:0;
   box-shadow:0 -8px 40px rgba(0,0,0,.18);
   display:flex;flex-direction:column;overflow:hidden;
-  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
 }
 .wsc-cart-dialog::backdrop{background:rgba(0,0,0,.5)}
 @media(min-width:520px){
-  .wsc-cart-dialog{border-radius:16px;bottom:auto;position:static;margin:auto}
+  /* Desktop: centrado horizontal y vertical en el área visible */
+  .wsc-cart-dialog{
+    bottom:auto;
+    top:50%;
+    transform:translate(-50%,-50%);
+    max-height:min(85dvh,720px);
+    border-radius:16px;
+    box-shadow:0 24px 64px rgba(0,0,0,.22);
+  }
 }
+/* Confirmation overlay inside the modal */
+.wsc-cart-clear-confirm{
+  position:absolute;inset:0;
+  background:rgba(255,255,255,.97);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:28px 24px;z-index:2;border-radius:inherit;
+}
+/* Vaciar button — small, secondary, in header */
+.wsc-cart-clear-btn{
+  background:none;border:none;cursor:pointer;
+  font-size:12px;color:var(--muted);padding:4px 8px;
+  border-radius:6px;white-space:nowrap;
+}
+.wsc-cart-clear-btn:hover{background:var(--border);color:var(--ink)}
 .wsc-cart-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
 .wsc-cart-title{font-size:17px;font-weight:700;letter-spacing:-.4px;margin:0;color:var(--ink,#292234)}
 .wsc-cart-count{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}

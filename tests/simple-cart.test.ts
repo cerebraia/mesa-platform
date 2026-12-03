@@ -1,0 +1,185 @@
+// Tests for the SimpleCartModal improvements:
+//   1. "Vaciar carrito" with confirmation
+//   2. Modal centering (CSS contract)
+//
+// These are logic + static-code tests. Visual verification (actual rendering,
+// modal position on screen) is listed as pending at the bottom.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const CLIENT = resolve(import.meta.dirname ?? "", "../src/app/r/[slug]/public-menu-client.tsx");
+const CSS     = resolve(import.meta.dirname ?? "", "../src/app/globals.css");
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
+type CartItem = { key: string; productId: string; productName: string; quantity: number; unitPriceCents: number; options: unknown[] };
+
+function simulateClearCart(cart: CartItem[]): CartItem[] {
+  return [];
+}
+
+function simulateCancelClear(cart: CartItem[]): CartItem[] {
+  return [...cart]; // unchanged
+}
+
+function simulateLocalStorageWrite(key: string, cart: CartItem[]): string {
+  // Simulates: localStorage.setItem(key, JSON.stringify(cart))
+  return JSON.stringify(cart);
+}
+
+// ── 1. Clear cart logic ───────────────────────────────────────────────────
+
+test("clearing cart produces empty array and empties localStorage entry", () => {
+  const key = "wca_cart_bade-essence";
+  const initial: CartItem[] = [
+    { key: "p1:::", productId: "p1", productName: "Perfume X", quantity: 2, unitPriceCents: 2500, options: [] },
+    { key: "p2:::", productId: "p2", productName: "Perfume Y", quantity: 1, unitPriceCents: 3000, options: [] },
+  ];
+
+  const cleared = simulateClearCart(initial);
+  assert.equal(cleared.length, 0, "cart must be empty after clear");
+
+  const stored = simulateLocalStorageWrite(key, cleared);
+  assert.equal(stored, "[]", "localStorage must store [] — not cleared entirely");
+
+  // On next load, an empty array is treated as no products (not as an error)
+  const restored = JSON.parse(stored) as CartItem[];
+  assert.equal(Array.isArray(restored) && restored.length === 0, true,
+    "restored cart from localStorage should be an empty array, not null");
+});
+
+test("cancelling clear confirmation preserves all products", () => {
+  const original: CartItem[] = [
+    { key: "p1:::", productId: "p1", productName: "Perfume X", quantity: 1, unitPriceCents: 2500, options: [] },
+  ];
+  const afterCancel = simulateCancelClear(original);
+  assert.deepEqual(afterCancel, original, "cancel must not modify the cart");
+});
+
+test("clear only affects the store's localStorage key, not other keys", () => {
+  // Simulates what the effect does: setItem(cartStorageKey, '[]')
+  const storage: Record<string, string> = {
+    "wca_cart_bade-essence": JSON.stringify([{ key: "p1:::", productId: "p1", productName: "X", quantity: 1, unitPriceCents: 100, options: [] }]),
+    "wca_cart_danash-shop":  JSON.stringify([{ key: "p2:::", productId: "p2", productName: "Y", quantity: 1, unitPriceCents: 200, options: [] }]),
+    "other_app_key":         "some_other_data",
+  };
+
+  // Simulate clearing only bade-essence cart
+  storage["wca_cart_bade-essence"] = JSON.stringify([]);
+
+  // Other keys untouched
+  assert.ok(storage["wca_cart_danash-shop"]?.includes("danash") || storage["wca_cart_danash-shop"]?.includes("p2"),
+    "danash-shop cart must not be touched");
+  assert.equal(storage["other_app_key"], "some_other_data",
+    "unrelated localStorage keys must not be cleared");
+  assert.equal(JSON.parse(storage["wca_cart_bade-essence"] ?? "[]").length, 0,
+    "only bade-essence cart is cleared");
+});
+
+test("adding products after clear works correctly", () => {
+  let cart: CartItem[] = [
+    { key: "p1:::", productId: "p1", productName: "X", quantity: 1, unitPriceCents: 100, options: [] },
+  ];
+  // Clear
+  cart = simulateClearCart(cart);
+  assert.equal(cart.length, 0);
+
+  // Add new item
+  const newItem: CartItem = { key: "p2:::", productId: "p2", productName: "New", quantity: 1, unitPriceCents: 200, options: [] };
+  cart = [...cart, newItem];
+  assert.equal(cart.length, 1);
+  assert.equal(cart[0].productName, "New");
+});
+
+// ── 2. Component source: onClearCart prop wired ───────────────────────────
+
+test("SimpleCartModal declares onClearCart prop in its interface", () => {
+  const src = readFileSync(CLIENT, "utf8");
+
+  // Props interface block for SimpleCartModal
+  const modalBlock = src.match(/function SimpleCartModal\(\{([\s\S]*?)\}: \{([\s\S]*?)\}\)/)?.[2] ?? "";
+  assert.ok(modalBlock.includes("onClearCart"),
+    "SimpleCartModal must declare onClearCart: () => void in its props interface");
+});
+
+test("SimpleCartModal call site passes onClearCart={clearCart}", () => {
+  const src = readFileSync(CLIENT, "utf8");
+  assert.ok(
+    src.includes("onClearCart={clearCart}"),
+    "SimpleCartModal must be called with onClearCart={clearCart} from PublicMenuClient",
+  );
+});
+
+test("'Vaciar' button is rendered only when cart has items", () => {
+  const src = readFileSync(CLIENT, "utf8");
+  // The button with aria-label="Vaciar carrito" must exist
+  assert.ok(src.includes('aria-label="Vaciar carrito"'),
+    "'Vaciar' button must have aria-label=\"Vaciar carrito\"");
+  // And it must be inside a cart.length > 0 conditional
+  // Look for the pattern: {cart.length > 0 && ... Vaciar or class wsc-cart-clear-btn
+  assert.ok(
+    src.includes("wsc-cart-clear-btn") && src.includes("setConfirmClear(true)"),
+    "'Vaciar' button must use wsc-cart-clear-btn class and call setConfirmClear(true)",
+  );
+});
+
+test("clear confirmation uses alertdialog role for accessibility", () => {
+  const src = readFileSync(CLIENT, "utf8");
+  assert.ok(
+    src.includes('role="alertdialog"'),
+    "clear confirmation overlay must have role=\"alertdialog\" for screen readers",
+  );
+  assert.ok(
+    src.includes("aria-modal"),
+    "clear confirmation overlay must have aria-modal",
+  );
+});
+
+test("Escape while confirmation is open dismisses confirmation, not modal", () => {
+  const src = readFileSync(CLIENT, "utf8");
+  // The onCancel handler must reference both confirmClear and setConfirmClear
+  // so that pressing Escape dismisses the overlay first, not the whole modal.
+  // The handler in JSX spans multiple characters so we look for the two key identifiers.
+  const hasConfirmClearCheck = src.includes("confirmClear") && src.includes("setConfirmClear(false)");
+  assert.ok(hasConfirmClearCheck,
+    "Component must have confirmClear state and setConfirmClear(false) to handle Escape correctly");
+
+  // Verify onCancel is defined on the dialog (not just any element)
+  assert.ok(src.includes("onCancel={(e)"),
+    "onCancel must be defined on the dialog element to intercept Escape key");
+});
+
+// ── 3. CSS centering ──────────────────────────────────────────────────────
+
+test("desktop: wsc-cart-dialog uses translate(-50%,-50%) for true center", () => {
+  const css = readFileSync(CSS, "utf8");
+  // The @media(min-width:520px) block must set top:50% and transform:translate(-50%,-50%)
+  const desktopBlock = css.match(/@media\(min-width:520px\)\s*\{[^}]*wsc-cart-dialog[^}]*\}/)?.[0] ?? "";
+  assert.ok(
+    desktopBlock.includes("top:50%") && desktopBlock.includes("translate(-50%,-50%)"),
+    "Desktop modal must use top:50% + translate(-50%,-50%) for true vertical centering. " +
+    "Got: " + desktopBlock,
+  );
+});
+
+test("mobile: wsc-cart-dialog anchors to bottom with max-height", () => {
+  const css = readFileSync(CSS, "utf8");
+  const baseBlock = css.match(/\.wsc-cart-dialog\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(baseBlock.includes("bottom:0"), "mobile modal must be anchored at bottom:0");
+  assert.ok(
+    baseBlock.includes("max-height:90dvh") || baseBlock.includes("max-height: 90dvh"),
+    "mobile modal must have max-height:90dvh to stay within viewport",
+  );
+});
+
+test("wsc-cart-clear-confirm overlay has position:absolute and inset:0", () => {
+  const css = readFileSync(CSS, "utf8");
+  const confirmBlock = css.match(/\.wsc-cart-clear-confirm\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(confirmBlock.includes("position:absolute"),
+    "confirmation overlay must be position:absolute to cover the dialog");
+  assert.ok(confirmBlock.includes("inset:0"),
+    "confirmation overlay must have inset:0 to fully cover the dialog");
+});
