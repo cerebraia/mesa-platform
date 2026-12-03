@@ -1645,14 +1645,14 @@ function CheckoutForm({
         <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
           {pickupOk && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 14 }}>
-              <input type="radio" value="pickup" checked={modality === "pickup"} onChange={() => setModality("pickup")} style={{ accentColor: "var(--purple)" }} />
+              <input type="radio" value="pickup" checked={modality === "pickup"} onChange={() => setModality("pickup")} style={{ accentColor: "var(--menu-primary, var(--purple))" }} />
               Retiro en local
               {config?.pickup_address && <span style={{ color: "#777", fontSize: 12 }}>({config.pickup_address})</span>}
             </label>
           )}
           {deliveryOk && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 14 }}>
-              <input type="radio" value="delivery" checked={modality === "delivery"} onChange={() => setModality("delivery")} style={{ accentColor: "var(--purple)" }} />
+              <input type="radio" value="delivery" checked={modality === "delivery"} onChange={() => setModality("delivery")} style={{ accentColor: "var(--menu-primary, var(--purple))" }} />
               Delivery
             </label>
           )}
@@ -1690,7 +1690,7 @@ function CheckoutForm({
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {paymentMethods.map((pm) => (
               <label key={pm.id} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontSize: 14 }}>
-                <input type="radio" value={pm.id} checked={paymentId === pm.id} onChange={() => setPaymentId(pm.id)} style={{ accentColor: "var(--purple)" }} />
+                <input type="radio" value={pm.id} checked={paymentId === pm.id} onChange={() => setPaymentId(pm.id)} style={{ accentColor: "var(--menu-primary, var(--purple))" }} />
                 {pm.name}
               </label>
             ))}
@@ -2771,6 +2771,7 @@ export function PublicMenuClient({
   return (
     <div
       className={`rm-catalog-root${config?.font_family === "PlayfairDisplay" ? " rm-font-playfair" : ""}`}
+      data-store-id={restaurant.id}
       style={{ ...menuVars, ...fontFamilyStyle }}
     >
 

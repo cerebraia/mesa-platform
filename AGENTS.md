@@ -14,6 +14,36 @@ Todo cambio en catálogo público, carrito o componentes compartidos debe respet
 
 4. Clases CSS de nuevos componentes deben usar variables del sistema (`var(--ink)`, `var(--muted)`, `var(--border)`, `var(--menu-primary)`) en lugar de colores hardcodeados.
 
+## Cómo ejecutar las comprobaciones de tema
+
+```bash
+# Suite completa (incluye tema, grants, catbar, analytics, pricing)
+npm test
+
+# Solo tema e identidad visual
+npm run test:theme
+
+# Typecheck + build (detecta errores de compilación)
+npm run typecheck && npm run build
+```
+
+Los tests de tema (`catalog-theme.test.ts`) verifican estáticamente:
+- Que cada columna nueva en el SELECT anon tenga su GRANT correspondiente.
+- Que las reglas CSS del catálogo no usen `var(--purple)` directamente.
+- Que `CheckoutForm` use `var(--menu-primary, var(--purple))` en radio buttons.
+- Que los portales reciban `primaryColor` como prop explícita.
+- Que dos tiendas con colores distintos produzcan `menuVars` independientes.
+
+**CI**: `.github/workflows/ci.yml` ejecuta typecheck + tests + build en cada push/PR.
+**Protección de rama**: no está configurada en GitHub. Los tests fallan la pipeline pero
+no bloquean el merge automáticamente. Para bloquearlo, activar en GitHub →
+Settings → Branches → main → "Require status checks to pass before merging".
+
+**Verificación visual** (no automatizada, hacer tras cada cambio en catálogo):
+- `/r/bade-essence` → marrón #271c14, fondo #f9f6eb
+- `/r/danash-shop`  → dorado #B99042, fondo #FAF9F5, fuente Nunito
+- `/r/sexsiteccs`   → rosa #ED1375, sin precios visibles
+
 ## Migraciones de base de datos
 
 - Cada columna nueva en tablas leídas por `anon` requiere `GRANT SELECT` explícito en la misma migración.

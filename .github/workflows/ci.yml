@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  checks:
+    name: Type check, unit tests, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests (includes theme-isolation regression)
+        run: npm test
+        # npm test runs:
+        #   pricing.test.ts         — pricing logic
+        #   catbar-drag.test.ts     — drag/click isolation
+        #   analytics-role.test.ts  — admin role resolution
+        #   catalog-theme.test.ts   — THEME ISOLATION:
+        #     • two stores with different themes keep independent colors
+        #     • all anon SELECT columns have GRANT in migrations
+        #     • portal components receive primaryColor as prop
+        #     • checkout modes isolated
+        #     Failure here = potential visual regression across all catalogs.
+
+      - name: Production build
+        run: npm run build
+        env:
+          # Build needs env vars; use dummy values for compile-time check.
+          # Runtime DB access is not tested here.
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+          SUPABASE_SERVICE_ROLE_KEY: placeholder
+          NEXT_PUBLIC_SITE_URL: https://wacatalogo.com
+
+# ── Visual regression ──────────────────────────────────────────────────────
+# No visual testing infrastructure (Playwright/Chromatic) is configured.
+# Visual verification must be done manually after deployment:
+#   • /r/bade-essence   → primary #271c14 (dark brown), bg #f9f6eb
+#   • /r/danash-shop    → primary #B99042 (gold), bg #FAF9F5, font Nunito
+#   • /r/sexsiteccs     → primary #ED1375 (pink), show_prices=false
+# Branch protection rules: not configured — this CI check alone does NOT
+# block merges. To block merges on failure, enable "Require status checks
+# to pass" in GitHub → Settings → Branches → main → Protection rules.
