@@ -154,25 +154,56 @@ test("Escape while confirmation is open dismisses confirmation, not modal", () =
 
 // ── 3. CSS centering ──────────────────────────────────────────────────────
 
-test("desktop: wsc-cart-dialog uses translate(-50%,-50%) for true center", () => {
+test("wsc-cart-dialog base rule uses translate(-50%,-50%) — no media query needed", () => {
   const css = readFileSync(CSS, "utf8");
-  // The @media(min-width:520px) block must set top:50% and transform:translate(-50%,-50%)
-  const desktopBlock = css.match(/@media\(min-width:520px\)\s*\{[^}]*wsc-cart-dialog[^}]*\}/)?.[0] ?? "";
+  // Centering is in the base rule, not inside a media query
+  const baseBlock = css.match(/\.wsc-cart-dialog\{[^}]*\}/)?.[0] ?? "";
   assert.ok(
-    desktopBlock.includes("top:50%") && desktopBlock.includes("translate(-50%,-50%)"),
-    "Desktop modal must use top:50% + translate(-50%,-50%) for true vertical centering. " +
-    "Got: " + desktopBlock,
+    baseBlock.includes("top:50%") && baseBlock.includes("translate(-50%,-50%)"),
+    "Modal must center via top:50% + translate(-50%,-50%) in the base rule (no media query). " +
+    "Got: " + baseBlock.slice(0, 120),
   );
 });
 
-test("mobile: wsc-cart-dialog anchors to bottom with max-height", () => {
+test("modal is centered (top:50% + translate(-50%,-50%)) on all screen sizes", () => {
   const css = readFileSync(CSS, "utf8");
   const baseBlock = css.match(/\.wsc-cart-dialog\{[^}]*\}/)?.[0] ?? "";
-  assert.ok(baseBlock.includes("bottom:0"), "mobile modal must be anchored at bottom:0");
+
+  // No bottom sheet anchoring — applies to both mobile and desktop
+  assert.ok(!baseBlock.includes("bottom:0"),
+    "modal must NOT use bottom:0 — must be centered vertically on all sizes");
+
+  // Centered positioning
+  assert.ok(baseBlock.includes("top:50%"),
+    "modal must use top:50% for vertical centering");
   assert.ok(
-    baseBlock.includes("max-height:90dvh") || baseBlock.includes("max-height: 90dvh"),
-    "mobile modal must have max-height:90dvh to stay within viewport",
+    baseBlock.includes("translate(-50%,-50%)"),
+    "modal must use translate(-50%,-50%) for true center alignment",
   );
+
+  // Lateral margins on narrow screens
+  assert.ok(
+    baseBlock.includes("calc(100vw - 32px)"),
+    "modal width must leave lateral margins on narrow screens (calc(100vw - 32px))",
+  );
+
+  // Height capped to viewport
+  assert.ok(
+    baseBlock.includes("max-height"),
+    "modal must have max-height to stay within viewport",
+  );
+});
+
+test("focus returns to 'Vaciar' button when confirmation is cancelled", () => {
+  const src = readFileSync(CLIENT, "utf8");
+  // The useEffect that manages focus must handle both open (focus Cancelar)
+  // and close (focus vaciarBtnRef) transitions.
+  assert.ok(src.includes("vaciarBtnRef"),
+    "Component must have vaciarBtnRef for the 'Vaciar' button");
+  assert.ok(src.includes("vaciarBtnRef.current?.focus()"),
+    "When confirmClear becomes false, focus must return to vaciarBtnRef");
+  assert.ok(src.includes("confirmAreaRef"),
+    "Confirmation overlay must have confirmAreaRef for scoped focus trap");
 });
 
 test("wsc-cart-clear-confirm overlay has position:absolute and inset:0", () => {

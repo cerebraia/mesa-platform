@@ -2277,7 +2277,9 @@ function SimpleCartModal({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const confirmCancelRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const vaciarBtnRef     = useRef<HTMLButtonElement>(null);
+  const dialogRef        = useRef<HTMLDialogElement>(null);
+  const confirmAreaRef   = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -2287,13 +2289,15 @@ function SimpleCartModal({
     return () => { document.body.style.overflow = prev; dialogRef.current?.close(); };
   }, []);
 
-  // Focus trap
+  // Focus trap — when confirmation is open, trap within its area only
   useEffect(() => {
     function trap(e: KeyboardEvent) {
       if (e.key !== "Tab") return;
-      const el = dialogRef.current;
-      if (!el) return;
-      const nodes = el.querySelectorAll<HTMLElement>(
+      const root = confirmClear
+        ? confirmAreaRef.current
+        : dialogRef.current;
+      if (!root) return;
+      const nodes = root.querySelectorAll<HTMLElement>(
         'button:not([disabled]),input,textarea,[href],[tabindex]:not([tabindex="-1"])',
       );
       if (!nodes.length) return;
@@ -2303,11 +2307,17 @@ function SimpleCartModal({
     }
     document.addEventListener("keydown", trap);
     return () => document.removeEventListener("keydown", trap);
-  }, []);
+  }, [confirmClear]);
 
-  // Move focus to "Cancelar" when confirmation overlay opens
+  // Focus management for the confirmation overlay
   useEffect(() => {
-    if (confirmClear) confirmCancelRef.current?.focus();
+    if (confirmClear) {
+      // Open: move focus to "Cancelar"
+      confirmCancelRef.current?.focus();
+    } else {
+      // Close: return focus to "Vaciar" if it exists (cart not empty)
+      vaciarBtnRef.current?.focus();
+    }
   }, [confirmClear]);
 
   const total = cart.reduce((s, it) => s + it.unitPriceCents * it.quantity, 0);
@@ -2349,6 +2359,7 @@ function SimpleCartModal({
       {/* Confirmation overlay — absolute, covers the modal */}
       {confirmClear && (
         <div
+          ref={confirmAreaRef}
           className="wsc-cart-clear-confirm"
           role="alertdialog"
           aria-modal="true"
@@ -2389,6 +2400,7 @@ function SimpleCartModal({
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
           {cart.length > 0 && (
             <button
+              ref={vaciarBtnRef}
               type="button"
               className="wsc-cart-clear-btn"
               onClick={() => setConfirmClear(true)}

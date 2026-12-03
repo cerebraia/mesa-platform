@@ -3304,28 +3304,19 @@ details.lp-faq-item[open] .lp-faq-answer {
 
 /* Full cart modal — mobile: hoja deslizante desde abajo; desktop: centrado */
 .wsc-cart-dialog{
-  /* Mobile: bottom sheet */
+  /* Centered horizontally and vertically on all screen sizes.
+     16 px lateral margins on narrow phones; height capped to 90 dvh with
+     internal scroll for the items list. */
   position:fixed;
-  bottom:0;left:50%;
-  transform:translateX(-50%);
-  width:min(480px,100vw);
-  max-height:90dvh;
-  border:none;border-radius:16px 16px 0 0;padding:0;
-  box-shadow:0 -8px 40px rgba(0,0,0,.18);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(480px,calc(100vw - 32px));
+  max-height:min(90dvh,720px);
+  border:none;border-radius:16px;padding:0;
+  box-shadow:0 24px 64px rgba(0,0,0,.22);
   display:flex;flex-direction:column;overflow:hidden;
 }
 .wsc-cart-dialog::backdrop{background:rgba(0,0,0,.5)}
-@media(min-width:520px){
-  /* Desktop: centrado horizontal y vertical en el área visible */
-  .wsc-cart-dialog{
-    bottom:auto;
-    top:50%;
-    transform:translate(-50%,-50%);
-    max-height:min(85dvh,720px);
-    border-radius:16px;
-    box-shadow:0 24px 64px rgba(0,0,0,.22);
-  }
-}
 /* Confirmation overlay inside the modal */
 .wsc-cart-clear-confirm{
   position:absolute;inset:0;
