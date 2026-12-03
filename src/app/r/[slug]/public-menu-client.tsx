@@ -2037,11 +2037,11 @@ function CartPanel({
 // ── WhatsApp Simple Cart components (checkout_mode = whatsapp_simple) ────────
 
 function AddedToast({
-  productName, qty, priceCents, showPrices, currency,
+  productName, qty, priceCents, showPrices, currency, primaryColor,
   onViewCart, onDismiss,
 }: {
   productName: string; qty: number; priceCents: number;
-  showPrices: boolean; currency: string;
+  showPrices: boolean; currency: string; primaryColor: string;
   onViewCart: () => void; onDismiss: () => void;
 }) {
   useEffect(() => {
@@ -2049,9 +2049,11 @@ function AddedToast({
     return () => clearTimeout(t);
   }, [onDismiss]);
 
+  // Toast renders via createPortal (outside rm-catalog-root), so CSS vars like
+  // --menu-primary are not available. Use inline style to inherit the store's color.
   return createPortal(
-    <div className="wsc-toast" role="status" aria-live="polite">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80"
+    <div className="wsc-toast" role="status" aria-live="polite" style={{ background: primaryColor }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.85)"
         strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
         <polyline points="20 6 9 17 4 12" />
       </svg>
@@ -2922,28 +2924,33 @@ export function PublicMenuClient({
         primaryColor={primaryColor}
       />
 
-      {/* FAB carrito — escritorio */}
+      {/* FAB carrito — escritorio (opens side panel or simple cart modal) */}
       {!catalogOnly && cartCount > 0 && (
         <button
           className="cart-fab"
           onClick={() => setCartOpen(true)}
-          aria-label={`Ver carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}${showPrices ? `, total ${money(cartTotal, cur)}` : ""}`}
+          aria-label={isWaSimple
+            ? `Ver carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}${showPrices ? `, total ${money(cartTotal, cur)}` : ""}`
+            : `Ver pedido, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}, subtotal ${money(cartTotal, cur)}`}
         >
           <CartIcon />
-          <span className="cart-fab-label">Ver carrito</span>
-          {showPrices && <span className="cart-fab-total" aria-hidden="true">{money(cartTotal, cur)}</span>}
+          <span className="cart-fab-label">{isWaSimple ? "Ver carrito" : "Ver pedido"}</span>
+          <span className="cart-fab-total" aria-hidden="true">{money(cartTotal, cur)}</span>
           <span className="cart-fab-count" aria-hidden="true">{cartCount}</span>
         </button>
       )}
 
-      {/* Barra carrito — móvil */}
+      {/* Barra carrito — móvil (opens side panel or simple cart modal) */}
       {!catalogOnly && cartCount > 0 && (
-        <div className="cart-bar" role="complementary" aria-label="Resumen del carrito">
+        <div className="cart-bar" role="complementary"
+          aria-label={isWaSimple ? "Resumen del carrito" : "Resumen del pedido"}>
           <span className="cart-bar-qty">
             {cartCount} {cartCount === 1 ? "producto" : "productos"}
           </span>
           <button className="cart-bar-btn" onClick={() => setCartOpen(true)}>
-            Ver carrito{showPrices ? ` · ${money(cartTotal, cur)}` : ""}
+            {isWaSimple
+              ? `Ver carrito${showPrices ? ` · ${money(cartTotal, cur)}` : ""}`
+              : `Ver pedido · ${money(cartTotal, cur)}`}
           </button>
         </div>
       )}
@@ -3028,6 +3035,7 @@ export function PublicMenuClient({
           priceCents={addedToast.priceCents}
           showPrices={showPrices}
           currency={cur}
+          primaryColor={primaryColor}
           onViewCart={() => { setAddedToast(null); setCartOpen(true); }}
           onDismiss={() => setAddedToast(null)}
         />
