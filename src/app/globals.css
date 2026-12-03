@@ -735,34 +735,40 @@ summary{font-size:15px}
 /* ── Grid: 4 / 3 / 2 columnas ────────────────────────────── */
 .mc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 
-/* ── Tarjeta — imagen cuadrada arriba, texto abajo ─────────── */
-.mc-card{position:relative;display:flex;flex-direction:column}
+/* ── Tarjeta — imagen cuadrada arriba, texto + footer abajo ── */
+.mc-card{
+  display:flex;flex-direction:column;
+  background:white;border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;
+  transition:box-shadow .15s,transform .15s,border-color .15s
+}
 .mc-card-btn{
   display:flex;flex-direction:column;text-align:left;width:100%;padding:0;
-  background:white;border:1px solid var(--border);border-radius:14px;
-  overflow:hidden;cursor:pointer;flex:1;
-  transition:box-shadow .15s,transform .15s,border-color .15s;
+  cursor:pointer;flex:1;color:inherit;
   -webkit-tap-highlight-color:transparent
 }
 .mc-card-btn:focus-visible{outline:2px solid var(--menu-primary,var(--purple));outline-offset:2px;border-radius:14px}
 @media(hover:hover) and (pointer:fine){
-  .mc-card-btn:hover{box-shadow:0 8px 32px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.06);transform:translateY(-3px);border-color:color-mix(in srgb,var(--menu-primary,var(--purple)) 40%,var(--border))}
-  .mc-card-btn:hover .mc-card-img img{transform:scale(1.06)}
+  .mc-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.06);transform:translateY(-3px);border-color:color-mix(in srgb,var(--menu-primary,var(--purple)) 40%,var(--border))}
+  .mc-card:hover .mc-card-img img{transform:scale(1.06)}
 }
 .mc-card-img{aspect-ratio:1/1;overflow:hidden;background:#f5f5f5;flex-shrink:0;position:relative}
 .mc-card-img img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .4s ease}
 /* Productos donde el recorte oculta información importante */
 .mc-card-img--contain img{object-fit:contain;background:var(--menu-card-photo-bg,#f5f5f5)}
 .mc-card-img-ph{width:100%;height:100%;display:grid;place-items:center;color:var(--menu-muted-icon,#ccc)}
-.mc-card-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.mc-card-body{padding:10px 12px 6px;display:flex;flex-direction:column;gap:3px}
 .mc-card-name{font-size:13px;font-weight:600;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .mc-card-desc{font-size:11px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 0}
-.mc-card-price{font-size:14px;font-weight:700;color:var(--menu-primary,var(--purple));margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1}
+/* ── Fila inferior: precio izquierda · botón "+" derecha ────── */
+.mc-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 12px;margin-top:auto}
+.mc-card-price-wrap{flex:1;min-width:0}
+.mc-card-price{font-size:14px;font-weight:700;color:var(--menu-primary,var(--purple));display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1}
 .mc-card-price-orig{font-size:11px;font-weight:400;text-decoration:line-through;color:var(--muted)}
 
-/* ── Botón "+" — 44×44 táctil ─────────────────────────────── */
+/* ── Botón "+" — 44×44 táctil, flujo normal (sin absolute) ─── */
 .mc-add-btn{
-  position:absolute;bottom:10px;right:10px;z-index:2;
+  flex-shrink:0;
   width:44px;height:44px;border-radius:50%;
   background:var(--menu-primary,var(--purple));color:white;border:0;
   display:grid;place-items:center;cursor:pointer;
@@ -1240,13 +1246,13 @@ summary{font-size:15px}
 
 /* ── CTA WhatsApp en tarjeta (show_prices=false) ───────────── */
 .mc-card-wa-cta{
-  font-size:12px;font-weight:600;margin-top:6px;
+  font-size:12px;font-weight:600;
   color:var(--menu-primary,var(--purple));
   display:flex;align-items:center;gap:4px
 }
 
 /* ── Precio por confirmar — precio 0 sin variantes ─────────── */
-.mc-card-price-tbc{font-size:11px;color:var(--muted);font-style:italic;margin-top:4px}
+.mc-card-price-tbc{font-size:11px;color:var(--muted);font-style:italic}
 .pd-price-tbc{font-size:13px;color:var(--muted);font-style:italic;margin:0 0 8px}
 /* ── Precio de referencia — importe provisional, consultar ─── */
 .mc-card-price-ref{font-size:10px;color:var(--muted);font-style:italic;margin-top:2px;line-height:1.3}
@@ -1315,7 +1321,8 @@ summary{font-size:15px}
   .rm-bh-name{font-size:21px}
   .rm-bh-inner{padding-top:22px;padding-bottom:26px;gap:12px}
   .rm-bh-initials{font-size:18px}
-  .mc-card-body{padding:8px 10px 10px}
+  .mc-card-body{padding:8px 10px 4px}
+  .mc-card-footer{padding:4px 10px 10px}
   .mc-card-name{font-size:12px}
   .mc-card-price{font-size:13px}
 }
@@ -1329,7 +1336,7 @@ summary{font-size:15px}
 
 /* ── Reducción de movimiento ────────────────────────────────── */
 @media(prefers-reduced-motion:reduce){
-  .mc-card-btn,.mc-add-btn,.cart-fab,.rm-topbar-search,.rm-empty-clear{transition:none}
+  .mc-card,.mc-card-btn,.mc-add-btn,.cart-fab,.rm-topbar-search,.rm-empty-clear{transition:none}
 }
 
 /* ── Auth pages ────────────────────────────────────────── */
