@@ -20,9 +20,9 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
-import sharp from "sharp";
 import * as fs   from "fs";
 import * as path from "path";
+import { processImage, type UploadType } from "../src/lib/image-processing.ts";
 
 // ── Env ──────────────────────────────────────────────────────────────────────
 
@@ -69,19 +69,17 @@ function loadProcessed(): Set<string> {
   );
 }
 
-// ── Image processing ──────────────────────────────────────────────────────────
+// ── Image processing — delegates to src/lib/image-processing.ts ──────────────
+// Uses type-specific targets (product=1080×1300, logo=600×600, cover=1200×630).
 
-const MAX_W = 1080, MAX_H = 1300, QUALITY = 82;
-const SKIP_BELOW_KB = 100; // skip if already small
-
-async function optimizeBuf(buf: Buffer): Promise<{ data: Buffer; w: number; h: number } | null> {
-  const meta = await sharp(buf).metadata();
-  if (meta.format === "webp" && buf.byteLength < SKIP_BELOW_KB * 1024) return null; // already optimal
-  const result = await sharp(buf)
-    .resize(MAX_W, MAX_H, { fit: "inside", withoutEnlargement: true })
-    .webp({ quality: QUALITY, lossless: meta.hasAlpha ?? false, effort: 4 })
-    .toBuffer({ resolveWithObject: true });
-  return { data: result.data, w: result.info.width, h: result.info.height };
+async function optimizeBuf(
+  buf: Buffer,
+  uploadType: UploadType = "product",
+): Promise<{ data: Buffer; w: number; h: number } | null> {
+  const result = await processImage(buf, uploadType);
+  if (result.skipped) return null; // already small enough
+  if (result.processedBytes >= buf.byteLength * 0.95) return null; // no meaningful savings
+  return { data: result.buffer, w: result.dimensions.width, h: result.dimensions.height };
 }
 
 // ── Download from Storage ─────────────────────────────────────────────────────
@@ -166,7 +164,12 @@ async function main() {
         continue;
       }
 
-      const result = await optimizeBuf(original);
+      const uploadType: UploadType = item.isAsset
+        ? (item.columnName === "logo_path" ? "logo"
+           : item.columnName === "cover_path" ? "cover"
+           : "seo_image")
+        : "product";
+      const result = await optimizeBuf(original, uploadType);
 
       if (!result || result.data.byteLength >= original.byteLength * 0.95) {
         // No meaningful savings
@@ -199,8 +202,8 @@ async function main() {
       }
 
       // Verify the processed buffer is a valid image before uploading
-      const verifyMeta = await sharp(result.data).metadata();
-      if (!verifyMeta.width || !verifyMeta.height) {
+      // Dimensions come from processImage result — always valid if no error thrown.
+      if (!result.w || !result.h) {
         throw new Error("output image invalid (zero dimensions)");
       }
 
