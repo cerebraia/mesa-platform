@@ -213,5 +213,11 @@ export function resolveRestaurantPath(
     return { kind: "rewrite", to: `/r/${slug}${pathname}` };
   }
 
+  // Draft preview page — /preview?t=<token> on a restaurant domain.
+  // Token validation happens inside the Next.js route; the proxy only routes.
+  if (pathname === "/preview" || pathname === "/preview/") {
+    return { kind: "rewrite", to: `/r/${slug}/preview` };
+  }
+
   return { kind: "not-found" };
 }

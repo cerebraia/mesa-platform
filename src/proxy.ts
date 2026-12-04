@@ -246,7 +246,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       const slashIdx = afterR.indexOf("/");
       const slug     = slashIdx === -1 ? afterR : afterR.slice(0, slashIdx);
       const rest     = slashIdx === -1 ? ""     : afterR.slice(slashIdx); // "/pedido/…" or ""
-      if (slug && SLUG_RE.test(slug) && !RESERVED_SUBDOMAINS.has(slug)) {
+      // /r/[slug]/preview is a platform-only route (service-role token auth).
+      // Never redirect to the subdomain — the token must stay on the platform host.
+      const isPreviewPath = rest === "/preview" || rest.startsWith("/preview?") || rest.startsWith("/preview/");
+      if (slug && SLUG_RE.test(slug) && !RESERVED_SUBDOMAINS.has(slug) && !isPreviewPath) {
         const destination = `https://${slug}.${subBase}${rest || "/"}`;
         return NextResponse.redirect(destination, { status: 301 });
       }
