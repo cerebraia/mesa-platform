@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { createServerClient as createSsrClient } from "@supabase/ssr";
+import { processImage, type UploadType } from "@/lib/image-processing";
 
 function svc() {
   return createSsrClient(
@@ -145,21 +146,38 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  const ext = detectedType.split("/")[1].replace("jpeg", "jpg");
+  // ── Process: resize + convert to WebP ───────────────────────────────────
+  let processedBuffer: Buffer;
+  let contentType: string;
+  let ext: string;
+
+  try {
+    const result = await processImage(buffer, uploadType as UploadType);
+    processedBuffer = result.buffer;
+    contentType     = result.contentType;
+    ext             = result.ext;
+  } catch {
+    // If sharp fails (e.g. corrupted file), reject early with a clear error.
+    return NextResponse.json(
+      { error: "No se pudo procesar la imagen. Verifica que el archivo no esté dañado." },
+      { status: 400 },
+    );
+  }
+
   const uuid = crypto.randomUUID();
 
   let bucket: string;
-  let path: string;
+  let storagePath: string;
 
   if (uploadType === "logo" || uploadType === "cover" || uploadType === "seo_image") {
     bucket = "restaurant-assets";
-    path = `${restaurantId}/${uploadType}/${uuid}.${ext}`;
+    storagePath = `${restaurantId}/${uploadType}/${uuid}.${ext}`;
   } else if (uploadType === "product_thumb") {
     bucket = "product-images";
-    path = `${restaurantId}/thumb-${productId}-${uuid}.${ext}`;
+    storagePath = `${restaurantId}/thumb-${productId}-${uuid}.${ext}`;
   } else {
     bucket = "product-images";
-    path = `${restaurantId}/${productId}-${uuid}.${ext}`;
+    storagePath = `${restaurantId}/${productId}-${uuid}.${ext}`;
   }
 
   // platform_admin is not a restaurant member, so Storage RLS (which checks
@@ -167,8 +185,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const storageClient = adminRow ? svc() : supabase;
   const { error: uploadError } = await storageClient.storage
     .from(bucket)
-    .upload(path, buffer, {
-      contentType: detectedType,
+    .upload(storagePath, processedBuffer, {
+      contentType,
       upsert: false,
     });
 
@@ -179,5 +197,5 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  return NextResponse.json({ path, bucket });
+  return NextResponse.json({ path: storagePath, bucket });
 }
