@@ -2076,6 +2076,39 @@ function AddedToast({
   );
 }
 
+// ── Color helpers for SimpleVariantPicker ────────────────────────────────────
+
+const SVP_COLOR_HEX: Record<string, string> = {
+  "rosado": "#F9A8C9", "rosa": "#F9A8C9", "fucsia": "#EC4899", "coral": "#FB7185", "salmon": "#FCA5A5",
+  "menta": "#6EE7B7", "verde": "#10B981", "verde militar": "#4B5320", "verde-militar": "#4B5320",
+  "oliva": "#65A30D", "khaki": "#C4A45A",
+  "beige": "#D4B896", "crema": "#FEF3C7", "cafe": "#92400E", "marrón": "#7C4E2D", "marron": "#7C4E2D",
+  "morado": "#8B5CF6", "violeta": "#7C3AED", "lila": "#C084FC",
+  "borgoña": "#9F1239", "borgona": "#9F1239", "vino": "#7F1D1D",
+  "azul": "#3B82F6", "celeste": "#7DD3FC", "turquesa": "#14B8A6", "navy": "#1E3A5F", "marino": "#1E3A5F",
+  "negro": "#1F2937", "gris": "#9CA3AF", "gris oscuro": "#4B5563", "plateado": "#94A3B8",
+  "blanco": "#F8FAFC", "blanco roto": "#F5F0EB",
+  "rojo": "#EF4444", "naranja": "#F97316", "amarillo": "#FBBF24", "dorado": "#D97706",
+};
+
+function svpColorHex(name: string): string | null {
+  return SVP_COLOR_HEX[name.toLowerCase().trim()] ?? null;
+}
+
+function svpIsLight(hex: string): boolean {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+}
+
+function svpIsColorGroup(name: string): boolean {
+  const n = name.toLowerCase();
+  return n.includes("color") || n === "colores" || n === "colour";
+}
+
+// ── SimpleVariantPicker v2 ────────────────────────────────────────────────────
+
 function SimpleVariantPicker({
   product, imgBase, primaryColor, currency, showPrices, onAdd, onClose,
 }: {
@@ -2088,8 +2121,14 @@ function SimpleVariantPicker({
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [qty, setQty] = useState(1);
   const [validationErr, setValidationErr] = useState<string | null>(null);
+  const [imgIdx, setImgIdx] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const addingRef = useRef(false);
+
+  const images = useMemo(
+    () => [...(product.product_images ?? [])].sort((a, b) => a.position - b.position),
+    [product.product_images],
+  );
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -2098,13 +2137,30 @@ function SimpleVariantPicker({
     return () => { document.body.style.overflow = prev; dialogRef.current?.close(); };
   }, []);
 
-  const img = product.product_images?.[0];
+  const img    = images[imgIdx];
   const imgUrl = img ? `${imgBase}/${img.thumbnail_path ?? img.storage_path}` : null;
 
+  const allSamePrice = hasVariants &&
+    product.product_variants.every(v => v.price_cents === product.product_variants[0].price_cents);
+
+  const displayPrice = useMemo(() => {
+    const base = hasVariants
+      ? (product.product_variants.find(v => v.id === variantId)?.price_cents ?? product.base_price_cents)
+      : (product.promo_price_cents ?? product.base_price_cents);
+    const delta = product.option_groups.reduce((s, g) =>
+      s + (selected[g.id] ?? []).reduce((gs, oid) => {
+        return gs + (g.options.find(o => o.id === oid)?.price_delta_cents ?? 0);
+      }, 0), 0);
+    return base + delta;
+  }, [hasVariants, variantId, product, selected]);
+
+  const totalPrice = displayPrice * qty;
+
   function toggleOption(gid: string, oid: string, maxSel: number) {
-    setSelected((prev) => {
+    setValidationErr(null);
+    setSelected(prev => {
       const cur = prev[gid] ?? [];
-      if (cur.includes(oid)) return { ...prev, [gid]: cur.filter((id) => id !== oid) };
+      if (cur.includes(oid)) return { ...prev, [gid]: cur.filter(id => id !== oid) };
       if (maxSel === 1) return { ...prev, [gid]: [oid] };
       if (cur.length >= maxSel) return prev;
       return { ...prev, [gid]: [...cur, oid] };
@@ -2113,31 +2169,26 @@ function SimpleVariantPicker({
 
   function handleAdd() {
     if (addingRef.current) return;
-    // Validate required groups
     for (const g of product.option_groups) {
-      const sel = selected[g.id] ?? [];
-      if (sel.length < g.min_selections) {
+      if ((selected[g.id] ?? []).length < g.min_selections) {
         setValidationErr(`Selecciona al menos ${g.min_selections} opción en "${g.name}"`);
         return;
       }
     }
-    if (hasVariants && !variantId) {
-      setValidationErr("Selecciona una variante");
-      return;
-    }
+    if (hasVariants && !variantId) { setValidationErr("Selecciona una variante"); return; }
     addingRef.current = true;
-    const variant = product.product_variants.find((v) => v.id === variantId);
-    const opts: CartOption[] = product.option_groups.flatMap((g) =>
-      (selected[g.id] ?? []).map((id) => {
-        const opt = g.options.find((o) => o.id === id)!;
+    const variant = product.product_variants.find(v => v.id === variantId);
+    const opts: CartOption[] = product.option_groups.flatMap(g =>
+      (selected[g.id] ?? []).map(id => {
+        const opt = g.options.find(o => o.id === id)!;
         return { groupId: g.id, groupName: g.name, optionId: id, optionName: opt.name, priceDeltaCents: opt.price_delta_cents };
       }),
     );
     const priceCents = variant?.price_cents ?? product.promo_price_cents ?? product.base_price_cents;
-    const optsDelta = opts.reduce((s, o) => s + o.priceDeltaCents, 0);
-    const key = cartKey(product.id, variantId, opts);
+    const optsDelta  = opts.reduce((s, o) => s + o.priceDeltaCents, 0);
     onAdd({
-      key, productId: product.id, productName: product.name,
+      key: cartKey(product.id, variantId, opts),
+      productId: product.id, productName: product.name,
       variantId, variantName: variant?.name ?? null,
       unitPriceCents: priceCents + optsDelta,
       quantity: qty, options: opts,
@@ -2145,114 +2196,193 @@ function SimpleVariantPicker({
     onClose();
   }
 
-  const displayPrice = hasVariants
-    ? (product.product_variants.find((v) => v.id === variantId)?.price_cents ?? product.base_price_cents)
-    : (product.promo_price_cents ?? product.base_price_cents);
-
   return (
     <dialog
       ref={dialogRef}
       className="wsc-vpick"
-      onClick={(e) => { if (e.target === dialogRef.current) onClose(); }}
+      style={{ "--svp-primary": primaryColor } as React.CSSProperties}
+      onClick={e => { if (e.target === dialogRef.current) onClose(); }}
       onCancel={onClose}
     >
+      {/* ── Header ───────────────────────────────────────────────── */}
       <div className="wsc-vpick-header">
         <h2 className="wsc-vpick-title">{product.name}</h2>
         <button className="wsc-vpick-close" onClick={onClose} aria-label="Cerrar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
       </div>
 
+      {/* ── Gallery ──────────────────────────────────────────────── */}
+      {imgUrl && (
+        <div className="wsc-vpick-gallery">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imgUrl}
+            alt={img?.alt_text ?? product.name}
+            className="wsc-vpick-gallery-img"
+            style={{
+              objectFit:  product.image_fit === "contain" ? "contain" : "cover",
+              background: product.image_fit === "contain" ? "#fff" : undefined,
+            }}
+          />
+          {images.length > 1 && (
+            <>
+              <button type="button" className="wsc-vpick-nav wsc-vpick-nav--prev"
+                onClick={() => setImgIdx(i => Math.max(0, i - 1))}
+                disabled={imgIdx === 0} aria-label="Imagen anterior">‹</button>
+              <button type="button" className="wsc-vpick-nav wsc-vpick-nav--next"
+                onClick={() => setImgIdx(i => Math.min(images.length - 1, i + 1))}
+                disabled={imgIdx === images.length - 1} aria-label="Imagen siguiente">›</button>
+              <div className="wsc-vpick-dots" aria-hidden="true">
+                {images.map((_, i) => (
+                  <button key={i} type="button"
+                    className={`wsc-vpick-dot${i === imgIdx ? " wsc-vpick-dot--on" : ""}`}
+                    onClick={() => setImgIdx(i)} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── Scrollable body ──────────────────────────────────────── */}
       <div className="wsc-vpick-body">
-        {imgUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={imgUrl} alt={product.name}
-            style={{ width: "100%", height: 160, objectFit: product.image_fit === "contain" ? "contain" : "cover", background: product.image_fit === "contain" ? "#fff" : undefined, borderRadius: 10, marginBottom: 16 }} />
-        )}
+
+        {/* Price */}
         {showPrices && displayPrice > 0 && (
-          <p style={{ fontWeight: 700, fontSize: 18, color: primaryColor, marginBottom: 16 }}>
+          <p className="wsc-vpick-price" style={{ color: primaryColor }}>
             {money(displayPrice, currency)}
           </p>
         )}
 
-        {product.product_variants.length > 0 && (
-          <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-            <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Variante</legend>
-            {product.product_variants.map((v) => (
-              <label key={v.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", cursor: "pointer" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input type="radio" name="svp-variant" value={v.id}
-                    checked={variantId === v.id}
-                    onChange={() => setVariantId(v.id)}
-                    style={{ accentColor: primaryColor }} />
-                  {v.name}
-                </span>
-                {showPrices && v.price_cents > 0 && (
-                  <span style={{ fontSize: 13, color: primaryColor, fontWeight: 600 }}>
-                    {money(v.price_cents, currency)}
-                  </span>
-                )}
-              </label>
-            ))}
-          </fieldset>
+        {/* Tallas — chip buttons */}
+        {hasVariants && (
+          <div className="wsc-vpick-section">
+            <p className="wsc-vpick-section-label">
+              {variantId
+                ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
+                : "Selecciona tu talla"}
+            </p>
+            <div className="wsc-vpick-chips" role="radiogroup" aria-label="Talla">
+              {product.product_variants.map(v => {
+                const isOn = variantId === v.id;
+                return (
+                  <button key={v.id} type="button" role="radio" aria-checked={isOn}
+                    className={`wsc-vpick-chip${isOn ? " wsc-vpick-chip--on" : ""}`}
+                    onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
+                    {v.name}
+                    {!allSamePrice && showPrices && (
+                      <span className="wsc-vpick-chip-price">
+                        {money(v.price_cents, currency)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
 
-        {product.option_groups.map((g) => (
-          <fieldset key={g.id} style={{ border: "none", padding: 0, marginBottom: 16 }}>
-            <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
-              {g.name}
-              {g.min_selections > 0 && (
-                <span style={{ fontWeight: 400, color: "#ef4444", marginLeft: 4, fontSize: 11 }}>Requerido</span>
+        {/* Option groups */}
+        {product.option_groups.map(g => {
+          const isColor = svpIsColorGroup(g.name);
+          const isMulti = g.max_selections > 1;
+          const curSel  = selected[g.id] ?? [];
+          const selOpt  = g.options.find(o => curSel.includes(o.id));
+
+          return (
+            <div key={g.id} className="wsc-vpick-section">
+              <p className="wsc-vpick-section-label">
+                {isColor && selOpt ? `Color: ${selOpt.name}` : g.name}
+                {g.min_selections > 0 && (
+                  <span className="wsc-vpick-required">Requerido</span>
+                )}
+              </p>
+
+              {isColor ? (
+                <div className="wsc-vpick-colors" role={isMulti ? "group" : "radiogroup"} aria-label={g.name}>
+                  {g.options.map(opt => {
+                    const isSel = curSel.includes(opt.id);
+                    const hex   = svpColorHex(opt.name);
+                    if (!hex) {
+                      // Unknown color name → chip fallback
+                      return (
+                        <button key={opt.id} type="button" aria-pressed={isSel}
+                          className={`wsc-vpick-chip${isSel ? " wsc-vpick-chip--on" : ""}`}
+                          onClick={() => toggleOption(g.id, opt.id, g.max_selections)}>
+                          {opt.name}
+                        </button>
+                      );
+                    }
+                    const light = svpIsLight(hex);
+                    return (
+                      <button key={opt.id} type="button"
+                        className={`wsc-vpick-swatch${isSel ? " wsc-vpick-swatch--on" : ""}`}
+                        style={{
+                          background: hex,
+                          boxShadow: isSel ? `0 0 0 2px #fff, 0 0 0 4px ${primaryColor}` : "0 0 0 1px rgba(0,0,0,.1)",
+                        }}
+                        onClick={() => toggleOption(g.id, opt.id, g.max_selections)}
+                        aria-label={opt.name} aria-pressed={isSel} title={opt.name}>
+                        {isSel && (
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke={light ? "#1F2937" : "#fff"} strokeWidth="3.5"
+                            strokeLinecap="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"/>
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                // Non-color: chip buttons (single or multi)
+                <div className="wsc-vpick-chips" role={isMulti ? "group" : "radiogroup"} aria-label={g.name}>
+                  {g.options.map(opt => {
+                    const isSel = curSel.includes(opt.id);
+                    return (
+                      <button key={opt.id} type="button" aria-pressed={isSel}
+                        className={`wsc-vpick-chip${isSel ? " wsc-vpick-chip--on" : ""}`}
+                        onClick={() => toggleOption(g.id, opt.id, g.max_selections)}>
+                        {opt.name}
+                        {showPrices && opt.price_delta_cents > 0 && (
+                          <span className="wsc-vpick-chip-price">
+                            +{money(opt.price_delta_cents, currency)}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </legend>
-            {g.options.map((opt) => {
-              const isSel = (selected[g.id] ?? []).includes(opt.id);
-              return (
-                <label key={opt.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 0", cursor: "pointer" }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <input
-                      type={g.max_selections === 1 ? "radio" : "checkbox"}
-                      name={`svp-grp-${g.id}`}
-                      checked={isSel}
-                      onChange={() => toggleOption(g.id, opt.id, g.max_selections)}
-                      style={{ accentColor: primaryColor }}
-                    />
-                    {opt.name}
-                  </span>
-                  {showPrices && opt.price_delta_cents > 0 && (
-                    <span style={{ fontSize: 12, color: "#555" }}>+{money(opt.price_delta_cents, currency)}</span>
-                  )}
-                </label>
-              );
-            })}
-          </fieldset>
-        ))}
+            </div>
+          );
+        })}
+
+        {/* Quantity */}
+        <div className="wsc-vpick-qty-row">
+          <span className="wsc-vpick-qty-label">Cantidad</span>
+          <div className="wsc-vpick-qty">
+            <button type="button" onClick={() => setQty(q => Math.max(1, q - 1))}
+              disabled={qty <= 1} aria-label="Reducir cantidad">−</button>
+            <span aria-live="polite" aria-atomic="true">{qty}</span>
+            <button type="button" onClick={() => setQty(q => Math.min(20, q + 1))}
+              disabled={qty >= 20} aria-label="Aumentar cantidad">+</button>
+          </div>
+        </div>
 
         {validationErr && (
-          <p style={{ color: "#ef4444", fontSize: 13, marginBottom: 8 }}>{validationErr}</p>
+          <p className="wsc-vpick-err" role="alert">{validationErr}</p>
         )}
       </div>
 
+      {/* ── Footer / CTA ─────────────────────────────────────────── */}
       <div className="wsc-vpick-footer">
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 13, fontWeight: 600 }}>Cantidad</span>
-          <div className="wsc-vpick-qty">
-            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={qty <= 1} style={{ opacity: qty <= 1 ? .4 : 1 }}>−</button>
-            <span>{qty}</span>
-            <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))}
-              disabled={qty >= 20}>+</button>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleAdd}
-          style={{ background: primaryColor, color: "#fff", border: "none", borderRadius: 10, padding: "13px 20px", fontSize: 15, fontWeight: 700, cursor: "pointer", width: "100%" }}
-        >
-          Agregar al carrito
+        <button type="button" className="wsc-vpick-add-btn"
+          style={{ background: primaryColor }} onClick={handleAdd}>
+          Agregar al carrito{showPrices && totalPrice > 0 ? ` · ${money(totalPrice, currency)}` : ""}
         </button>
       </div>
     </dialog>
