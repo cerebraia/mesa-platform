@@ -719,9 +719,14 @@ summary{font-size:15px}
 }
 /* Hide arrows on mobile — touch-scroll is native and sufficient */
 @media(max-width:760px){.rm-catbar-arrow{display:none}}
+/* Mobile: fade-out indicator so long names (e.g. "Collares y correas") signal scroll */
+@media(max-width:760px){
+  .rm-catbar-scroller{position:relative}
+  .rm-catbar-scroller::after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(to right,transparent,var(--menu-bar-bg,#fff));pointer-events:none;z-index:1}
+}
 
-/* Tabs */
-.rm-cat-tab{background:none;border:0;border-bottom:2.5px solid transparent;color:var(--muted);padding:11px 14px;font-size:13px;white-space:nowrap;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent;transition:color .12s}
+/* Tabs — flex-shrink:0 prevents any browser from squeezing tab text */
+.rm-cat-tab{background:none;border:0;border-bottom:2.5px solid transparent;color:var(--muted);padding:11px 14px;font-size:13px;white-space:nowrap;flex-shrink:0;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent;transition:color .12s}
 .rm-cat-tab--on{color:var(--menu-primary,var(--purple));border-bottom-color:var(--menu-primary,var(--purple));font-weight:600}
 .rm-cat-tab:focus-visible{outline:2px solid var(--menu-primary,var(--purple));outline-offset:-2px;border-radius:3px}
 .rm-cat-count{font-size:11px;background:var(--border);color:var(--muted);border-radius:20px;padding:1px 6px;font-weight:600;line-height:1.6}

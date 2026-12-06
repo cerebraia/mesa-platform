@@ -2170,7 +2170,7 @@ function SimpleVariantPicker({
         {imgUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imgUrl} alt={product.name}
-            style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10, marginBottom: 16 }} />
+            style={{ width: "100%", height: 160, objectFit: product.image_fit === "contain" ? "contain" : "cover", background: product.image_fit === "contain" ? "#fff" : undefined, borderRadius: 10, marginBottom: 16 }} />
         )}
         {showPrices && displayPrice > 0 && (
           <p style={{ fontWeight: 700, fontSize: 18, color: primaryColor, marginBottom: 16 }}>

@@ -1,0 +1,159 @@
+{
+  "schema_note": "Manifiesto de referencia, no esquema de importación verificado.",
+  "tienda": {
+    "nombre": "Pimienta Pet Shop",
+    "slug": "pimientapetshop",
+    "subdominio_propuesto": "pimientapetshop.wacatalogo.com",
+    "whatsapp": "+584241399450",
+    "instagram": "https://www.instagram.com/pimientapetshop/",
+    "ubicacion": "Caracas",
+    "entregas": [
+      "Plaza Venezuela",
+      "Sambil La Candelaria"
+    ],
+    "delivery": true,
+    "plan_usd": 10,
+    "max_productos": 50,
+    "moneda": "USD",
+    "pago_bolivares": "tasa BCV",
+    "logo": "branding/logo-original.webp",
+    "colores_propuestos": {
+      "principal": "#329E9C",
+      "secundario": "#D88B94",
+      "fondo": "#DDF1EF",
+      "texto": "#263238"
+    },
+    "carrito": true
+  },
+  "categorias": [
+    "Pecheras",
+    "Combos",
+    "Collares y correas"
+  ],
+  "productos": [
+    {
+      "sku": "PIM-01",
+      "nombre": "Pechera Roxi",
+      "precio_usd": 27,
+      "categoria": "Pecheras",
+      "tallas": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "descripcion_propuesta": "Pechera ajustable con asa superior.",
+      "imagenes_revision": [
+        "productos/01-pechera-roxi/rosado.jpg",
+        "productos/01-pechera-roxi/menta.jpg",
+        "productos/01-pechera-roxi/beige.jpg",
+        "productos/01-pechera-roxi/morado.jpg",
+        "productos/01-pechera-roxi/azul.jpg",
+        "productos/01-pechera-roxi/negro.jpg"
+      ],
+      "colores_mostrados": [
+        "rosado",
+        "menta",
+        "beige",
+        "morado",
+        "azul",
+        "negro"
+      ],
+      "is_published": false,
+      "stock_confirmado": false
+    },
+    {
+      "sku": "PIM-02",
+      "nombre": "Combo pechera + correa Roxi",
+      "precio_usd": 32,
+      "categoria": "Combos",
+      "tallas": null,
+      "descripcion_propuesta": "Pechera Roxi y correa con mango acolchado.",
+      "imagenes_revision": [
+        "productos/02-combo-roxi/rosado.jpg",
+        "productos/02-combo-roxi/beige.jpg",
+        "productos/02-combo-roxi/negro.jpg",
+        "productos/02-combo-roxi/morado.jpg"
+      ],
+      "colores_mostrados": [
+        "rosado",
+        "beige",
+        "negro",
+        "morado"
+      ],
+      "is_published": false,
+      "stock_confirmado": false
+    },
+    {
+      "sku": "PIM-03",
+      "nombre": "Pechera táctica",
+      "precio_usd": 28,
+      "categoria": "Pecheras",
+      "tallas": [
+        "S",
+        "M",
+        "L"
+      ],
+      "descripcion_propuesta": "Pechera de estilo táctico con correas ajustables.",
+      "imagenes_revision": [
+        "productos/03-pechera-tactica/beige.jpg",
+        "productos/03-pechera-tactica/rosado.jpg",
+        "productos/03-pechera-tactica/verde-militar.jpg",
+        "productos/03-pechera-tactica/gris.jpg",
+        "productos/03-pechera-tactica/negro.jpg",
+        "productos/03-pechera-tactica/morado.jpg"
+      ],
+      "colores_mostrados": [
+        "beige",
+        "rosado",
+        "verde-militar",
+        "gris",
+        "negro",
+        "morado"
+      ],
+      "is_published": false,
+      "stock_confirmado": false
+    },
+    {
+      "sku": "PIM-04",
+      "nombre": "Combo pechera táctica + correa paseadora",
+      "precio_usd": 33,
+      "categoria": "Combos",
+      "tallas": null,
+      "descripcion_propuesta": "Pechera táctica y correa paseadora.",
+      "imagenes_revision": [
+        "productos/04-combo-tactico/rosado.jpg",
+        "productos/04-combo-tactico/beige.jpg",
+        "productos/04-combo-tactico/negro.jpg",
+        "productos/04-combo-tactico/morado.jpg"
+      ],
+      "colores_mostrados": [
+        "rosado",
+        "beige",
+        "negro",
+        "morado"
+      ],
+      "is_published": false,
+      "stock_confirmado": false
+    },
+    {
+      "sku": "PIM-05",
+      "nombre": "Conjunto collar y correa",
+      "precio_usd": 20,
+      "categoria": "Collares y correas",
+      "tallas": [
+        "S",
+        "M",
+        "L"
+      ],
+      "descripcion_propuesta": "Collar ajustable y correa trenzada con enganche metálico.",
+      "imagenes_revision": [
+        "productos/05-collar-correa/azul.jpg"
+      ],
+      "colores_mostrados": [
+        "azul"
+      ],
+      "is_published": false,
+      "stock_confirmado": false
+    }
+  ]
+}
