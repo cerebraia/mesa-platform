@@ -183,17 +183,17 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
 
       {/* Change plan or expansion */}
       <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16 }}>
-        {usage.plan_code === "acompanado" ? (
+        {(usage.plan_code === "premium" || usage.plan_code === "acompanado") ? (
           <>
             <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
               ¿Necesitas ampliar tu catálogo?
             </p>
             <p style={{ fontSize: 12, color: "#667085", marginBottom: 10 }}>
-              Estás en el plan Pro — el mayor disponible.
+              Estás en el plan más amplio disponible.
               Si necesitas más capacidad, escríbenos para consultar una solución personalizada.
             </p>
             <a
-              href={mesaWaHref("Hola, soy cliente del plan Pro de Wacatalog y necesito consultar una ampliación de capacidad para mi catálogo.")}
+              href={mesaWaHref("Hola, soy cliente de Wacatalog y necesito consultar una ampliación de capacidad para mi catálogo.")}
               target="_blank"
               rel="noopener noreferrer"
               style={{ fontSize: 13, color: "#703BE6", fontWeight: 600, textDecoration: "none" }}

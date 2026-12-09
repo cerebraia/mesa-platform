@@ -2930,6 +2930,10 @@ button.count-chip:focus-visible{outline:2px solid #703BE6;outline-offset:2px}
   margin:28px auto 0; max-width:520px
 }
 @media(max-width:960px) { .lp-plan-grid { gap:14px } }
+/* 2 columns between 760-920px so cards don't overflow on tablet */
+@media(max-width:920px) {
+  .lp-plan-grid { grid-template-columns:repeat(2,1fr) }
+}
 @media(max-width:760px) {
   .lp-plan-grid { grid-template-columns:1fr; max-width:480px }
 }

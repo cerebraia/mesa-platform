@@ -166,13 +166,16 @@ export async function restaurantCreationCore(
   } else {
     let resolvedPlanId = planId;
     if (!resolvedPlanId) {
-      const { data: inicioPlan } = await svc
+      // Try new default plan first ("esencial"), fall back to legacy "inicio"
+      const { data: defaultPlan } = await svc
         .from("plans")
         .select("id")
-        .eq("plan_code", "inicio")
+        .in("plan_code", ["esencial", "inicio"])
         .eq("is_active", true)
+        .order("price_cents", { ascending: false })
+        .limit(1)
         .maybeSingle();
-      resolvedPlanId = inicioPlan?.id ?? null;
+      resolvedPlanId = defaultPlan?.id ?? null;
     }
 
     if (resolvedPlanId) {
@@ -195,7 +198,7 @@ export async function restaurantCreationCore(
       }
     } else {
       pendingItems.push(
-        "No se encontró el plan Inicio. Ve al detalle del negocio para asignar un plan manualmente.",
+        "No se encontró el plan Esencial. Ve al detalle del negocio para asignar un plan manualmente.",
       );
     }
   }

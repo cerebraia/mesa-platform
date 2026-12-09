@@ -226,7 +226,7 @@ export default function Home() {
               Nosotros configuramos tu catálogo y cargamos tus productos.
               Tú recibes acceso para actualizarlo, con mantenimiento y soporte incluidos.
             </p>
-            <span className="lp-hero-price-line">Planes desde US$9.99 al mes</span>
+            <span className="lp-hero-price-line">Planes desde US$20 al mes</span>
             <div className="lp-hero-ctas">
               <a className="lp-hero-cta-primary" href={defaultHref}>
                 Contratar mi catálogo
@@ -418,7 +418,7 @@ export default function Home() {
           <div className="lp-plan-grid" data-stagger>
             {PLAN_CATALOG.map((plan) => {
               const featured = !!plan.badge;
-              const isPro    = plan.code === "acompanado";
+              const isPro    = plan.code === "premium";
               return (
                 <article
                   key={plan.code}

@@ -144,8 +144,8 @@ export function NewRestaurantWizard({ plans }: { plans: Plan[] }) {
   const [showPwd, setShowPwd]                   = useState(false);
   const [linkConfirmed, setLinkConfirmed]       = useState(false);
 
-  // Step 3 state — default to "inicio" (free plan) if available
-  const defaultPlanId = plans.find((p) => p.plan_code === "inicio")?.id ?? plans[0]?.id ?? "";
+  // Step 3 state — default to "esencial" (new standard); fall back to first active plan
+  const defaultPlanId = (plans.find((p) => p.plan_code === "esencial") ?? plans.find((p) => p.plan_code === "inicio") ?? plans[0])?.id ?? "";
   const [planId, setPlanId] = useState<string>(defaultPlanId);
 
   // Step 4 (success) state
@@ -565,12 +565,12 @@ export function NewRestaurantWizard({ plans }: { plans: Plan[] }) {
                       <option key={p.id} value={p.id}>
                         {p.name}
                         {p.price_cents === 0 ? " — Gratis" : ` — ${formatPrice(p.price_cents, p.currency)}/mes`}
-                        {p.plan_code === "inicio" ? " (predeterminado)" : ""}
+                        {p.plan_code === "esencial" ? " (predeterminado)" : ""}
                       </option>
                     ))}
                   </select>
                   <span className="caption" style={{ marginTop: 4 }}>
-                    Se asigna el plan Inicio (US$0) por defecto. Puedes cambiarlo después.
+                    Se asigna el plan Esencial por defecto. Puedes cambiarlo después.
                   </span>
                 </div>
 
