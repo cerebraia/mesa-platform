@@ -290,6 +290,8 @@ export interface PublicRestaurantConfig {
   show_prices: boolean;
   // Added in migration 050. 'full' (default) or 'whatsapp_simple'.
   checkout_mode?: string | null;
+  // Added in migration 052. Desktop grid columns (>1100 px). Null = default (4).
+  catalog_columns?: number | null;
 }
 
 export interface PublicBusinessHour {

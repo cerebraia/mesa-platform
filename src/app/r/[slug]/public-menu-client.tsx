@@ -2808,6 +2808,9 @@ export function PublicMenuClient({
       "--menu-bg":     config.background_color,
       "--menu-bar-bg": config.background_color,
     } : {}),
+    ...(config?.catalog_columns ? {
+      "--mc-grid-cols": String(config.catalog_columns),
+    } : {}),
   } as React.CSSProperties;
 
   const fontFamilyStyle = config?.font_family === "Nunito"

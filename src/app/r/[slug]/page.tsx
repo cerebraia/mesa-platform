@@ -206,7 +206,7 @@ export default async function PublicMenuPage({
         "phone, whatsapp, instagram_url, facebook_url, twitter_url, " +
         "address, pickup_enabled, pickup_address, pickup_notes, " +
         "delivery_enabled, is_temporarily_closed, closed_message, orders_enabled, " +
-        "header_gradient, show_prices, checkout_mode",
+        "header_gradient, show_prices, checkout_mode, catalog_columns",
       )
       .eq("restaurant_id", restaurant.id)
       .maybeSingle<PublicRestaurantConfig>(),

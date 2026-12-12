@@ -738,7 +738,7 @@ summary{font-size:15px}
 .mc-section-title{font-size:18px;font-weight:700;letter-spacing:-.4px;margin-bottom:16px;color:var(--ink)}
 
 /* ── Grid: 4 / 3 / 2 columnas ────────────────────────────── */
-.mc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mc-grid{display:grid;grid-template-columns:repeat(var(--mc-grid-cols,4),1fr);gap:16px}
 
 /* ── Tarjeta — imagen cuadrada arriba, texto + footer abajo ── */
 .mc-card{
