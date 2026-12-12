@@ -177,7 +177,7 @@ async function seedConfig(rid) {
 
   const { error } = await svc.from('restaurant_config').upsert({
     restaurant_id:         rid,
-    description:           'Accesorios para consentir a tu mascota. Pecheras, correas y collares. Entregas en Plaza Venezuela y Sambil La Candelaria. Contamos con delivery.',
+    description:           'Accesorios para consentir a tu mascota. Pecheras, correas y collares. Realizamos entregas en Plaza Venezuela y Sambil La Candelaria. También contamos con servicio de delivery.',
     primary_color:         PRIMARY_COLOR,
     secondary_color:       SECONDARY_COLOR,
     background_color:      BG_COLOR,
