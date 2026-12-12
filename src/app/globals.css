@@ -1076,12 +1076,40 @@ summary{font-size:15px}
 .pd-page-footer a{color:#703BE6;text-decoration:none}
 .pd-page-footer a:hover{text-decoration:underline}
 
+/* ── Size guide (Guía de tallas) ─────────────────────────── */
+.pd-size-guide{
+  margin-bottom:20px;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden
+}
+.pd-size-guide-trigger{
+  display:flex;align-items:center;gap:8px;
+  padding:11px 14px;cursor:pointer;
+  font-size:13px;font-weight:600;color:#202337;
+  list-style:none;user-select:none;
+  background:#F6F7FB;
+  -webkit-tap-highlight-color:transparent
+}
+.pd-size-guide-trigger::-webkit-details-marker{display:none}
+.pd-size-guide-trigger:hover{background:#EEF0F8}
+.pd-size-guide-chevron{
+  margin-left:auto;font-size:11px;color:#667085;
+  transition:transform .2s ease
+}
+.pd-size-guide[open] .pd-size-guide-chevron{transform:rotate(180deg)}
+.pd-size-guide-body{
+  padding:12px;background:#fff;
+  display:flex;justify-content:center
+}
+.pd-size-guide-img{
+  width:100%;max-width:480px;height:auto;border-radius:6px;display:block
+}
+
 @media(max-width:768px){
   .pd-page-layout{grid-template-columns:1fr}
   .pd-page-name{font-size:22px}
   .pd-page-header{padding:10px 16px}
   .pd-page-catalog-link{display:none}
   .pd-page-main{padding:16px 16px 40px}
+  .pd-size-guide-img{max-width:100%}
 }
 
 /* ── Footer ─────────────────────────────────────────────────── */

@@ -243,7 +243,14 @@ export default async function ProductPage({
     : null;
   const imgBase      = IMG_BASE(supabaseUrl);
 
-  const firstImg = product.images[0];
+  const sizeGuideImg = product.images.find(
+    (img) => img.alt_text?.toLowerCase().startsWith("guía de tallas"),
+  );
+  const galleryImages = product.images.filter(
+    (img) => img.alt_text?.toLowerCase().startsWith("guía de tallas") === false,
+  );
+
+  const firstImg = galleryImages[0] ?? product.images[0];
   const imgUrl   = firstImg ? `${imgBase}/${firstImg.storage_path}` : null;
 
   const waDigits = (restaurant.config?.whatsapp ?? "").replace(/\D/g, "");
@@ -364,9 +371,9 @@ export default async function ProductPage({
                   </svg>
                 </div>
               )}
-              {product.images.length > 1 && (
+              {galleryImages.length > 1 && (
                 <div className="pd-page-thumbs" aria-label="Galería">
-                  {product.images.map((img, i) => (
+                  {galleryImages.map((img, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       key={img.id}
@@ -442,6 +449,30 @@ export default async function ProductPage({
                     ))}
                   </ul>
                 </div>
+              )}
+
+              {/* Size guide */}
+              {sizeGuideImg && (
+                <details className="pd-size-guide">
+                  <summary className="pd-size-guide-trigger">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                      aria-hidden="true">
+                      <path d="M2 12h20M2 6l4 6-4 6M22 6l-4 6 4 6" />
+                    </svg>
+                    Guía de tallas
+                    <span className="pd-size-guide-chevron">▾</span>
+                  </summary>
+                  <div className="pd-size-guide-body">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`${imgBase}/${sizeGuideImg.storage_path}`}
+                      alt={sizeGuideImg.alt_text ?? "Guía de tallas"}
+                      className="pd-size-guide-img"
+                      loading="lazy"
+                    />
+                  </div>
+                </details>
               )}
 
               {/* CTA */}
