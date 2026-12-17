@@ -220,3 +220,86 @@ test("wsc-cart-clear-confirm overlay has position:absolute and inset:0", () => {
   assert.ok(confirmBlock.includes("inset:0"),
     "confirmation overlay must have inset:0 to fully cover the dialog");
 });
+
+// ── 4. Cart items visibility regression (flex-basis:0 bug) ────────────────
+//
+// Root cause (incident 2026-12-17, Bade Essence report):
+//   .wsc-cart-items had flex:1 (= flex-grow:1; flex-shrink:1; flex-basis:0%).
+//   The dialog uses max-height only (no explicit height). With flex-basis:0 the
+//   items container contributes 0 to the flex container's natural height, so the
+//   dialog settles at ~200px (header + toggle + footer). flex-grow then has 0 free
+//   space to distribute → items stays at height 0 → invisible even with 3 products.
+//
+// Fix: flex:1 1 auto (flex-basis:auto, starts at intrinsic height) + min-height:0
+//   (allows Safari to shrink below intrinsic when constrained).
+
+test("wsc-cart-items uses flex-basis:auto so items are not collapsed to zero height", () => {
+  const css = readFileSync(CSS, "utf8");
+  // Extract the CSS block for .wsc-cart-items (minified, single line or multi-line)
+  const itemsBlock = css.match(/\.wsc-cart-items\{[\s\S]*?\}/)?.[0] ?? "";
+
+  assert.ok(itemsBlock.length > 0, ".wsc-cart-items rule must exist in globals.css");
+
+  // flex-basis must NOT be 0% — that collapses items to zero height when the
+  // dialog has only max-height and free-space ends up being 0.
+  assert.ok(
+    !itemsBlock.includes("flex:1;") && !itemsBlock.includes("flex:1\n"),
+    "wsc-cart-items must NOT use shorthand flex:1 (= flex-basis:0%) — " +
+    "flex-basis:0 makes items invisible when dialog uses only max-height",
+  );
+
+  // flex-basis:auto is part of flex:1 1 auto
+  assert.ok(
+    itemsBlock.includes("flex:1 1 auto"),
+    "wsc-cart-items must use flex:1 1 auto so items start at their intrinsic height",
+  );
+
+  // min-height:0 is required so Safari can shrink below intrinsic height and
+  // activate overflow-y:auto scrolling in constrained layouts.
+  assert.ok(
+    itemsBlock.includes("min-height:0"),
+    "wsc-cart-items must have min-height:0 to allow shrinking in Safari flex columns",
+  );
+
+  assert.ok(
+    itemsBlock.includes("overflow-y:auto"),
+    "wsc-cart-items must have overflow-y:auto to scroll when items exceed visible space",
+  );
+});
+
+test("wsc-cart-details-toggle and wsc-cart-details-body have flex-shrink:0", () => {
+  const css = readFileSync(CSS, "utf8");
+
+  const toggleBlock = css.match(/\.wsc-cart-details-toggle\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(
+    toggleBlock.includes("flex-shrink:0"),
+    "wsc-cart-details-toggle must have flex-shrink:0 so it does not compete " +
+    "with the items area for available flex space",
+  );
+
+  const bodyBlock = css.match(/\.wsc-cart-details-body\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(
+    bodyBlock.includes("flex-shrink:0"),
+    "wsc-cart-details-body must have flex-shrink:0 so expanding it does not " +
+    "inadvertently shrink the items list",
+  );
+});
+
+test("cart-bar and cart-fab are hidden while the cart modal is open", () => {
+  const src = readFileSync(CLIENT, "utf8");
+
+  // Both cart-bar and cart-fab must check !cartOpen in their render condition.
+  // This prevents the sticky bottom bar from rendering under the open modal on
+  // mobile, and removes the floating FAB that would have no useful action.
+  const fabCondition = src.match(/cart-fab[\s\S]{0,120}cartOpen/)?.[0] ?? "";
+  assert.ok(
+    fabCondition.includes("!cartOpen") || src.match(/!cartOpen[\s\S]{0,120}cart-fab/),
+    "cart-fab must not render when cartOpen is true",
+  );
+
+  const barCondition = src.match(/cart-bar[\s\S]{0,120}cartOpen/)?.[0] ?? "";
+  assert.ok(
+    barCondition.includes("!cartOpen") || src.match(/!cartOpen[\s\S]{0,120}cart-bar/),
+    "cart-bar must not render when cartOpen is true",
+  );
+});

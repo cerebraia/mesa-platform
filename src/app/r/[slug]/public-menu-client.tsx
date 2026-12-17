@@ -3210,7 +3210,7 @@ export function PublicMenuClient({
       />
 
       {/* FAB carrito — escritorio (opens side panel or simple cart modal) */}
-      {!catalogOnly && cartCount > 0 && (
+      {!catalogOnly && cartCount > 0 && !cartOpen && (
         <button
           className="cart-fab"
           onClick={() => setCartOpen(true)}
@@ -3226,7 +3226,7 @@ export function PublicMenuClient({
       )}
 
       {/* Barra carrito — móvil (opens side panel or simple cart modal) */}
-      {!catalogOnly && cartCount > 0 && (
+      {!catalogOnly && cartCount > 0 && !cartOpen && (
         <div className="cart-bar" role="complementary"
           aria-label={isWaSimple ? "Resumen del carrito" : "Resumen del pedido"}>
           <span className="cart-bar-qty">
