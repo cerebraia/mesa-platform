@@ -1,0 +1,167 @@
+{
+  "_meta": {
+    "created_at": "2026-12-17T19:26:47.588Z",
+    "purpose": "Pre-maintenance backup before email change and test data cleanup",
+    "admin_email_change": "admin@test.mesa → hola@wacatalogo.com"
+  },
+  "platform_admins": [
+    {
+      "user_id": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "created_at": "2026-10-13T20:55:38.397535+00:00",
+      "created_by": null
+    },
+    {
+      "user_id": "1a7f68ce-27c4-412b-835d-7c8b019bde1a",
+      "created_at": "2026-11-11T16:49:18.405708+00:00",
+      "created_by": "c7047519-4ac3-4d96-83e4-d1323feb098b"
+    },
+    {
+      "user_id": "3e6b7286-372b-486d-88e9-0c002d744c75",
+      "created_at": "2026-11-13T01:56:44.794845+00:00",
+      "created_by": null
+    }
+  ],
+  "test_users": [
+    {
+      "id": "3e6b7286-372b-486d-88e9-0c002d744c75",
+      "email": "admin-new-1794535003234@t.inv",
+      "created_at": "2026-11-13T01:56:44.324086Z"
+    },
+    {
+      "id": "31ab886b-96d3-47b0-8ed7-6cab880e3715",
+      "email": "other-1794512338002@t.inv",
+      "created_at": "2026-11-12T19:38:59.322521Z"
+    },
+    {
+      "id": "5dc2a825-765e-423c-bd84-77f7b0ac82c2",
+      "email": "del-test-a@wacatalog.internal",
+      "created_at": "2026-11-12T13:55:01.488754Z"
+    },
+    {
+      "id": "89b5f465-b6fb-4328-a18a-b24cc49c81ee",
+      "email": "kitchen-alfa@test.mesa",
+      "created_at": "2026-10-13T20:55:36.612374Z"
+    },
+    {
+      "id": "38bef413-7370-4eee-a6c6-541ce63f42d1",
+      "email": "attention-alfa@test.mesa",
+      "created_at": "2026-10-13T20:55:34.637944Z"
+    },
+    {
+      "id": "f49fb1cb-996b-44d5-a79e-4ffbcd5c0a6f",
+      "email": "owner-beta@test.mesa",
+      "created_at": "2026-10-13T20:55:34.279351Z"
+    },
+    {
+      "id": "3dcc3fcf-bab9-4637-8dca-af95fe0f2652",
+      "email": "owner-alfa@test.mesa",
+      "created_at": "2026-10-13T20:55:34.007207Z"
+    }
+  ],
+  "test_restaurants": [
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000001",
+      "name": "Restaurante Alfa",
+      "slug": "restaurante-alfa",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-10-13T20:47:28.945464+00:00",
+      "updated_at": "2026-11-22T04:17:52.995073+00:00",
+      "deleted_at": "2026-11-12T19:23:47.054262+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "restaurant"
+    },
+    {
+      "id": "ec4d334a-e2a8-4753-bc52-3acd3dd13b11",
+      "name": "Del Test",
+      "slug": "del-test-1794491701970",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-11-12T13:55:02.141192+00:00",
+      "updated_at": "2026-11-12T19:23:26.466684+00:00",
+      "deleted_at": "2026-11-12T19:23:26.466684+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "restaurant"
+    },
+    {
+      "id": "57a2b1e1-2672-48fd-9dbd-116ff34c0ad5",
+      "name": "Test-LastOwner-tmp",
+      "slug": "test-lo-1794421639231",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-11-11T18:27:19.755308+00:00",
+      "updated_at": "2026-11-12T19:23:31.943745+00:00",
+      "deleted_at": "2026-11-12T19:23:31.943745+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "restaurant"
+    },
+    {
+      "id": "98e0239a-991d-42e0-aca9-eb649093e511",
+      "name": "Sexsite",
+      "slug": "sexsite",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-11-04T22:50:44.697448+00:00",
+      "updated_at": "2026-11-12T19:23:37.913916+00:00",
+      "deleted_at": "2026-11-12T19:23:37.913916+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "store"
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000002",
+      "name": "Restaurante Beta",
+      "slug": "restaurante-beta",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-10-13T20:47:28.945464+00:00",
+      "updated_at": "2026-11-12T19:23:43.343294+00:00",
+      "deleted_at": "2026-11-12T19:23:43.343294+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "restaurant"
+    },
+    {
+      "id": "26036c03-b8de-4265-bf19-39b5ad822464",
+      "name": "Demo Tech Store",
+      "slug": "demo-tech",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-10-22T19:46:03.698212+00:00",
+      "updated_at": "2026-11-12T19:23:51.16724+00:00",
+      "deleted_at": "2026-11-12T19:23:51.16724+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "restaurant"
+    },
+    {
+      "id": "cea88af9-2a0a-4310-9c76-cc3f55622390",
+      "name": "TEST OWNER OPS 1794512338002",
+      "slug": "test-oo-1794512338002",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-11-12T19:39:00.353831+00:00",
+      "updated_at": "2026-11-15T03:50:40.141436+00:00",
+      "deleted_at": "2026-11-15T03:50:40.141436+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "store"
+    },
+    {
+      "id": "037f2b97-ecd0-40f1-b93a-08375ab0467c",
+      "name": "Test New 1794535003234",
+      "slug": "test-new-rest-1794535003234",
+      "currency": "USD",
+      "timezone": "America/Caracas",
+      "status": "suspended",
+      "created_at": "2026-11-13T01:56:45.942394+00:00",
+      "updated_at": "2026-11-15T03:50:43.811335+00:00",
+      "deleted_at": "2026-11-15T03:50:43.811335+00:00",
+      "deleted_by": "c7047519-4ac3-4d96-83e4-d1323feb098b",
+      "business_type": "store"
+    }
+  ]
+}
