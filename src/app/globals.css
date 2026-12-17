@@ -3659,3 +3659,28 @@ details.lp-faq-item[open] .lp-faq-answer {
   .ccw-thumbgrid{grid-template-columns:repeat(3,1fr)}
   .ccw-steps{gap:4px}
 }
+
+/* ── ProductGallery interactive (pdg-*) ───────────────────── */
+.pdg-root{}
+.pdg-main-img{transition:opacity .15s ease}
+.pdg-thumb-btn{
+  background:none;border:2px solid var(--border);border-radius:7px;
+  padding:0;cursor:pointer;overflow:hidden;
+  width:52px;height:52px;flex-shrink:0;
+}
+.pdg-thumb-btn img{width:100%;height:100%;object-fit:contain;display:block}
+.pdg-thumb-btn:focus-visible{outline:2px solid var(--menu-primary,var(--purple));outline-offset:2px}
+.pdg-variants{margin-top:16px}
+.pdg-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pdg-chip{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:8px 14px;font-size:13px;font-weight:500;
+  background:#fff;cursor:pointer;color:var(--ink);
+  transition:border-color .12s,color .12s,background .12s;
+  min-height:40px
+}
+.pdg-chip:hover{border-color:var(--menu-primary,var(--purple))}
+.pdg-chip--on{font-weight:700}
+.pdg-chip:focus-visible{outline:2px solid var(--menu-primary,var(--purple));outline-offset:2px}
+.pdg-chip-price{font-size:11px;font-weight:400;opacity:.8}
+.pdg-selected-label{font-size:12px;color:var(--muted);margin-top:8px}

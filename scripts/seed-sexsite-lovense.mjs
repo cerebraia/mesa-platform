@@ -135,27 +135,29 @@ for (const prod of productos) {
   const nombre = prod.nombre;
   const sku    = prod.sku;
 
-  // Idempotency: primary guard by SKU embedded in description; fallback by name.
-  // Using SKU means renaming a product in the future won't create a duplicate.
-  const { data: existingBySku } = await svc.from('products')
-    .select('id,name').eq('restaurant_id', RESTAURANT_ID)
-    .ilike('description', `%[Referencia interna: ${sku}]%`)
-    .is('deleted_at', null).maybeSingle();
+  // Idempotency: primary guard via catalog_import_refs (restaurant_id + source_ref UNIQUE).
+  // This survives product renames and is not visible to end customers.
+  const { data: existingRef } = await svc.from('catalog_import_refs')
+    .select('product_id').eq('restaurant_id', RESTAURANT_ID).eq('source_ref', sku).maybeSingle();
 
-  const { data: existingByName } = !existingBySku ? await svc.from('products')
-    .select('id,name').eq('restaurant_id', RESTAURANT_ID)
-    .eq('name', nombre).is('deleted_at', null).maybeSingle()
-    : { data: null };
-
-  const existing = existingBySku ?? existingByName;
-
-  if (existing) {
-    skip(`${sku} "${nombre}" ya existe por ${existingBySku ? 'SKU' : 'nombre'} (${existing.id.slice(0,8)})`);
+  if (existingRef) {
+    skip(`${sku} "${nombre}" ya existe por referencia estable (${existingRef.product_id.slice(0,8)})`);
     results.skipped++;
     continue;
   }
 
-  // Build description — includes SKU for idempotency reference and pendientes
+  // Fallback: also check by name to avoid duplicates if refs table was reset
+  const { data: existingByName } = await svc.from('products')
+    .select('id,name').eq('restaurant_id', RESTAURANT_ID)
+    .eq('name', nombre).is('deleted_at', null).maybeSingle();
+
+  if (existingByName) {
+    skip(`${sku} "${nombre}" ya existe por nombre (${existingByName.id.slice(0,8)})`);
+    results.skipped++;
+    continue;
+  }
+
+  // Build description — customer-visible only; SKU goes in catalog_import_refs, not here
   let desc = prod.descripcion;
   if (prod.pendientes?.length) {
     desc += `\n\nPendiente: ${prod.pendientes.join(', ')}.`;
@@ -163,8 +165,6 @@ for (const prod of productos) {
   if (prod.notas?.length) {
     desc += `\n\n${prod.notas.join(' ')}`;
   }
-  // Append SKU as internal ref (used by idempotency check in future runs)
-  desc += `\n\n[Referencia interna: ${sku}]`;
 
   if (DRY_RUN) {
     const varLabel = prod.variantes?.length
@@ -197,6 +197,16 @@ for (const prod of productos) {
 
   const pid = newProd.id;
   ok(`${sku} "${nombre}" → ${pid.slice(0,8)}`);
+
+  // Register SKU in catalog_import_refs (structured, customer-invisible)
+  await svc.from('catalog_import_refs').insert({
+    restaurant_id: RESTAURANT_ID,
+    product_id:    pid,
+    source_ref:    sku,
+    batch_key:     'lovense-2026-12',
+  }).then(({ error }) => {
+    if (error) warn(`  Ref ${sku}: ${error.message}`);
+  });
 
   // Upload gallery images in order
   for (let i = 0; i < prod.galeria.length; i++) {

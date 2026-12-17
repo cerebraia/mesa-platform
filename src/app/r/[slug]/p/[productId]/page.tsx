@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient }  from "@supabase/supabase-js";
 import { getRestaurantCanonical, getProductCanonical } from "@/lib/canonical";
+import { ProductGallery } from "./product-gallery";
 
 function createServiceClient() {
   return createClient(
@@ -351,41 +352,17 @@ export default async function ProductPage({
           </nav>
 
           <div className="pd-page-layout">
-            {/* ── Gallery ── */}
-            <div className="pd-page-gallery">
-              {imgUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imgUrl}
-                  alt={firstImg?.alt_text ?? product.name}
-                  className={`pd-page-main-img${imgFit === "contain" ? " pd-page-img--contain" : ""}`}
-                  fetchPriority="high"
-                />
-              ) : (
-                <div className="pd-page-img-ph" aria-hidden="true">
-                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" strokeWidth="1" strokeLinecap="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <polyline points="21 15 16 10 5 21" />
-                  </svg>
-                </div>
-              )}
-              {galleryImages.length > 1 && (
-                <div className="pd-page-thumbs" aria-label="Galería">
-                  {galleryImages.map((img, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={img.id}
-                      src={`${imgBase}/${img.thumbnail_path ?? img.storage_path}`}
-                      alt={img.alt_text ?? `${product.name} imagen ${i + 1}`}
-                      className={`pd-page-thumb${i === 0 ? " pd-page-thumb--active" : ""}`}
-                      loading="lazy"
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* ── Interactive gallery + variant selector (client component) ── */}
+            <ProductGallery
+              images={galleryImages}
+              variants={product.variants}
+              imgBase={imgBase}
+              imgFit={imgFit}
+              productName={product.name}
+              primaryColor={primaryColor}
+              showPrices={showPrices}
+              currency={restaurant.currency}
+            />
 
             {/* ── Info ── */}
             <div className="pd-page-info">
@@ -432,24 +409,7 @@ export default async function ProductPage({
                 <p className="pd-page-desc">{product.description}</p>
               )}
 
-              {/* Variants */}
-              {product.variants.length > 0 && (
-                <div className="pd-page-variants">
-                  <p className="pd-page-variants-label">Variantes disponibles</p>
-                  <ul className="pd-page-variants-list">
-                    {product.variants.map((v) => (
-                      <li key={v.id} className="pd-page-variant-item">
-                        <span>{v.name}</span>
-                        {showPrices && v.price_cents > 0 && (
-                          <span className="pd-page-variant-price" style={{ color: primaryColor }}>
-                            {money(v.price_cents, restaurant.currency)}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {/* Variants are rendered by ProductGallery (left column) */}
 
               {/* Size guide */}
               {sizeGuideImg && (

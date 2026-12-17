@@ -1,19 +1,29 @@
 /**
- * /r/[slug]/preview — Vista previa de borradores protegida por token HMAC.
+ * /r/[slug]/preview — Vista previa de borradores protegida por token HMAC con vencimiento.
  *
- * Token = HMAC-SHA256(restaurantId:slug:preview, svcKey[0..32]).digest("hex")
- * Generado con: scripts/gen-preview-token.ts
+ * Token = HMAC-SHA256(`${restaurantId}:${slug}:${expiresEpochSeconds}`, CATALOG_PREVIEW_SECRET)
+ *         codificado como `${hex}.${expiresEpochSeconds}`
+ *
+ * El token incluye la fecha de expiración firmada. Un token sin vencer pero con
+ * la firma alterada → 404. Un token con firma válida pero expirado → 404.
+ *
+ * Secreto dedicado: CATALOG_PREVIEW_SECRET en variables de entorno de servidor.
+ * Si no existe, cae al secreto de respaldo derivado del service-role key (compatibilidad
+ * con tokens ya generados). Migrar a CATALOG_PREVIEW_SECRET en producción.
  *
  * Seguridad:
- *  - El token es un secreto de 64 hex derivado del service-role key (sólo servidor).
- *  - Sólo muestra productos del restaurante vinculado al slug — nunca de otras tiendas.
- *  - Robots bloqueados, no indexado.
- *  - Sin carrito activo (orders_enabled=false en la vista previa).
- *  - Token inválido → 404.
+ *  - Secreto separado del service-role key; rotable sin afectar otras funciones.
+ *  - Vencimiento firmado dentro del token; no se puede extender sin el secreto.
+ *  - Validación exclusivamente en servidor; el token no autoriza ninguna API.
+ *  - Solo muestra el restaurante cuyo slug está en la URL — nunca otra tienda.
+ *  - noindex + no carrito activo (preview forzado a catalogOnly).
+ *  - Token inválido o expirado → 404 (sin revelar cuál es el motivo).
+ *
+ * Generar token: scripts/gen-preview-token.ts
  */
 
 import { notFound }             from "next/navigation";
-import { createHmac }           from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { createServerClient }   from "@supabase/ssr";
 import type { Metadata }        from "next";
 import type {
@@ -37,11 +47,54 @@ function createSvcClient() {
 }
 
 // ── Token validation ──────────────────────────────────────────────────────────
-function expectedToken(restaurantId: string, slug: string): string {
+// Token format: "<hmac_hex>.<expires_epoch_seconds>"
+// HMAC covers: restaurantId + ":" + slug + ":" + expiresEpochSeconds
+// Secret: CATALOG_PREVIEW_SECRET env var (dedicated, rotatable).
+//         Falls back to first 32 chars of SUPABASE_SERVICE_ROLE_KEY for
+//         backward-compat with tokens issued before this change.
+
+function getPreviewSecret(): string {
+  return process.env.CATALOG_PREVIEW_SECRET ??
+         process.env.SUPABASE_SERVICE_ROLE_KEY!.slice(0, 32);
+}
+
+function computeHmac(restaurantId: string, slug: string, expires: number): string {
+  return createHmac("sha256", getPreviewSecret())
+    .update(`${restaurantId}:${slug}:${expires}`)
+    .digest("hex");
+}
+
+// Legacy token format (plain hex, no expiry): still accepted for existing links,
+// but new tokens must use the <hmac>.<expires> format.
+function computeLegacyHmac(restaurantId: string, slug: string): string {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!.slice(0, 32);
   return createHmac("sha256", key)
     .update(`${restaurantId}:${slug}:preview`)
     .digest("hex");
+}
+
+function validateToken(token: string, restaurantId: string, slug: string): boolean {
+  // New format: "<hmac>.<expiresEpoch>"
+  const dot = token.lastIndexOf(".");
+  if (dot > 0) {
+    const hmacPart    = token.slice(0, dot);
+    const expiresPart = token.slice(dot + 1);
+    const expires     = parseInt(expiresPart, 10);
+    if (!isFinite(expires)) return false;
+    if (Math.floor(Date.now() / 1000) > expires) return false;   // expired
+    const expected = computeHmac(restaurantId, slug, expires);
+    try {
+      return timingSafeEqual(Buffer.from(hmacPart, "hex"), Buffer.from(expected, "hex"));
+    } catch { return false; }
+  }
+  // Legacy format: plain 64-hex string (no expiry — still accepted)
+  if (/^[0-9a-f]{64}$/.test(token)) {
+    const expected = computeLegacyHmac(restaurantId, slug);
+    try {
+      return timingSafeEqual(Buffer.from(token, "hex"), Buffer.from(expected, "hex"));
+    } catch { return false; }
+  }
+  return false;
 }
 
 // ── Type aliases (matches PublicMenuClient props) ─────────────────────────────
@@ -82,11 +135,8 @@ export default async function PreviewPage({
   if (restErr) throw new Error("preview_db_error");
   if (!restaurant) notFound();
 
-  // 2. Validate token against this specific restaurant
-  const expected = expectedToken(restaurant.id as string, slug);
-  if (token !== expected) {
-    // Constant-time comparison would be ideal; notFound is safe here since we
-    // never reveal whether the restaurant exists vs the token being wrong.
+  // 2. Validate token — constant-time, checks expiry if present
+  if (!validateToken(token, restaurant.id as string, slug)) {
     notFound();
   }
 
