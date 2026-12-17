@@ -1,0 +1,69 @@
+{
+  "_instrucciones": {
+    "uso": "Completa precio_usd para cada producto. Deja null los desconocidos. No pongas 0 donde el precio es desconocido.",
+    "moneda": "USD (todos los productos de Sexsite CCS están en USD)",
+    "hush_2": "Hush 2 tiene 3 variantes. Cada variante puede tener precio distinto. Si todas tienen el mismo precio, repítelo en las tres.",
+    "accesorios": "Harness, cables, adaptador y lubricante son accesorios sin control remoto. Registrar precio si se confirma.",
+    "aplicar": "Cuando estén listos los precios, entregar este archivo para que el sistema actualice base_price_cents en la DB y se puedan publicar los productos revisados.",
+    "formato_precio": "USD por unidad, número decimal. Ej: 85.00. No incluir símbolo de moneda."
+  },
+  "equipos": [
+    { "sku": "SEX-LOV-001", "nombre": "Lovense Lush 3",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-002", "nombre": "Lovense Dolce",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-003", "nombre": "Lovense Flexer",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-004", "nombre": "Lovense Vulse",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-005", "nombre": "Lovense Lush 4",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-006", "nombre": "Lovense Domi 2",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-007", "nombre": "Lovense Edge 2",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-008", "nombre": "Lovense Diamo",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-009", "nombre": "Lovense Hush 2",
+      "precio_usd_base": null,
+      "variantes": [
+        { "talla": "XS", "diametro_mm": 25, "precio_usd": null },
+        { "talla": "S",  "diametro_mm": 38, "precio_usd": null },
+        { "talla": "L",  "diametro_mm": 57, "precio_usd": null }
+      ],
+      "notas": "Si todas las tallas tienen el mismo precio, repetir el valor en cada una. No inventar precios por tamaño."
+    },
+    { "sku": "SEX-LOV-010", "nombre": "Máquina Lovense",
+      "precio_usd": null,
+      "notas": "Nombre comercial exacto pendiente. Confirmar si acoples incluidos o se venden aparte."
+    },
+    { "sku": "SEX-LOV-011", "nombre": "Lovense Gravity",         "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-012", "nombre": "Lovense Gemini",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-013", "nombre": "Lovense Ridge",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-014", "nombre": "Lovense Lapis",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-015", "nombre": "Lovense Tenera 2",        "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-016", "nombre": "Lovense Mission 2",       "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-017", "nombre": "Lovense Osci 3",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-018", "nombre": "Lovense Lush Mini",       "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-020", "nombre": "Lovense Spinel",          "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-021", "nombre": "Lovense Velvo",           "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-022", "nombre": "Lovense Fizz",            "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-023", "nombre": "Lovense Ferri Reserve",   "precio_usd": null, "notas": "Portada: caja con nombre. Segunda imagen: vista con teléfono." },
+    { "sku": "SEX-LOV-024", "nombre": "Lovense Exomoon",         "precio_usd": null, "notas": "" },
+    { "sku": "SEX-LOV-025", "nombre": "Lovense Gush 2 Motion",   "precio_usd": null, "notas": "" }
+  ],
+  "accesorios": [
+    { "sku": "SEX-LOV-019", "nombre": "Lovense Harness",
+      "precio_usd": null,
+      "notas": "Accesorio sin control remoto. Las fotos de demostración no implican contenido incluido."
+    },
+    { "sku": "SEX-LOV-026", "nombre": "Lovense USB Bluetooth Adapter",
+      "precio_usd": null,
+      "notas": "Compatibilidad con modelos específicos pendiente. No tiene control remoto propio."
+    },
+    { "sku": "SEX-LOV-027", "nombre": "Cable de carga magnético Lovense",
+      "precio_usd": null,
+      "notas": "Nombre provisional. Compatibilidad y referencia exacta pendientes. No tiene control remoto."
+    },
+    { "sku": "SEX-LOV-028", "nombre": "Cable de carga con conector tipo pin Lovense",
+      "precio_usd": null,
+      "notas": "Nombre provisional. Compatibilidad y referencia exacta pendientes. No tiene control remoto."
+    },
+    { "sku": "SEX-LOV-029", "nombre": "Lovense Personal Lubricant Jelly",
+      "precio_usd": null,
+      "notas": "Presentación 4 oz (113 g) según etiqueta. No tiene control remoto."
+    }
+  ]
+}

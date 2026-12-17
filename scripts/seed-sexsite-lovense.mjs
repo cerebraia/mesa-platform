@@ -135,13 +135,22 @@ for (const prod of productos) {
   const nombre = prod.nombre;
   const sku    = prod.sku;
 
-  // Idempotency: check by name within this restaurant
-  const { data: existing } = await svc.from('products')
+  // Idempotency: primary guard by SKU embedded in description; fallback by name.
+  // Using SKU means renaming a product in the future won't create a duplicate.
+  const { data: existingBySku } = await svc.from('products')
     .select('id,name').eq('restaurant_id', RESTAURANT_ID)
-    .eq('name', nombre).is('deleted_at', null).maybeSingle();
+    .ilike('description', `%[Referencia interna: ${sku}]%`)
+    .is('deleted_at', null).maybeSingle();
+
+  const { data: existingByName } = !existingBySku ? await svc.from('products')
+    .select('id,name').eq('restaurant_id', RESTAURANT_ID)
+    .eq('name', nombre).is('deleted_at', null).maybeSingle()
+    : { data: null };
+
+  const existing = existingBySku ?? existingByName;
 
   if (existing) {
-    skip(`${sku} "${nombre}" ya existe (${existing.id.slice(0,8)})`);
+    skip(`${sku} "${nombre}" ya existe por ${existingBySku ? 'SKU' : 'nombre'} (${existing.id.slice(0,8)})`);
     results.skipped++;
     continue;
   }
