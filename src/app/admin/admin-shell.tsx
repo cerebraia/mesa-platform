@@ -12,6 +12,7 @@ import {
   LogOut,
   ShieldCheck,
   BarChart2,
+  Layers,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import Link from "next/link";
@@ -25,11 +26,12 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/admin/resumen",       label: "Resumen",      icon: <LayoutDashboard size={20} />, exact: true  },
-  { href: "/admin",               label: "Negocios",     icon: <Store            size={20} />, exact: false },
-  { href: "/admin/planes",        label: "Planes",       icon: <Package          size={20} />, exact: true  },
-  { href: "/admin/estadisticas",  label: "Estadísticas", icon: <BarChart2        size={20} />, exact: true  },
-  { href: "/admin/usuarios",      label: "Usuarios",     icon: <Users            size={20} />, exact: false },
+  { href: "/admin/resumen",        label: "Resumen",          icon: <LayoutDashboard size={20} />, exact: true  },
+  { href: "/admin",                label: "Negocios",         icon: <Store            size={20} />, exact: false },
+  { href: "/admin/planes",         label: "Planes",           icon: <Package          size={20} />, exact: true  },
+  { href: "/admin/estadisticas",   label: "Estadísticas",     icon: <BarChart2        size={20} />, exact: true  },
+  { href: "/admin/usuarios",       label: "Usuarios",         icon: <Users            size={20} />, exact: false },
+  { href: "/admin/catalogo-nuevo", label: "Crear catálogo",   icon: <Layers           size={20} />, exact: false },
 ];
 
 function isActive(href: string, pathname: string, exact?: boolean): boolean {
@@ -43,6 +45,7 @@ function getCurrentSection(pathname: string): string {
   if (pathname.startsWith("/admin/planes")) return "Planes";
   if (pathname.startsWith("/admin/restaurants")) return "Negocios";
   if (pathname.startsWith("/admin/usuarios")) return "Usuarios";
+  if (pathname.startsWith("/admin/catalogo-nuevo")) return "Crear catálogo";
   if (pathname === "/admin") return "Negocios";
   return "Administración";
 }

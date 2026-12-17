@@ -3570,3 +3570,92 @@ details.lp-faq-item[open] .lp-faq-answer {
 .wsc-cart-empty{flex:1 1 auto;padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .wsc-cart-empty-icon{font-size:36px;margin-bottom:12px}
 
+
+/* ── Catalog Creator Wizard (ccw-*) ─────────────────────── */
+.ccw-root{}
+.ccw-steps{display:flex;align-items:center;gap:0;margin-bottom:28px;flex-wrap:wrap;gap:4px}
+.ccw-step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:4px 0}
+.ccw-step-num{width:24px;height:24px;border-radius:50%;background:#E5E7EB;color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.ccw-step-label{font-weight:500}
+.ccw-step-sep{color:#D1D5DB;flex-shrink:0;margin:0 4px}
+.ccw-step--active .ccw-step-num{background:var(--purple);color:#fff}
+.ccw-step--active .ccw-step-label{color:var(--ink);font-weight:600}
+.ccw-step--done .ccw-step-num{background:#dcfce7;color:#15803d}
+.ccw-step--done .ccw-step-label{color:var(--muted)}
+/* Layout */
+.ccw-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.ccw-main{}
+.ccw-side{}
+/* Fields grid */
+.ccw-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ccw-field-full{grid-column:1/-1}
+/* Slug field */
+.ccw-slug-input{padding-right:140px}
+.ccw-slug-suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
+.ccw-slug-ok{border-color:#22c55e!important}
+.ccw-slug-err{border-color:#ef4444!important}
+.ccw-field-hint{font-size:11px;color:var(--muted);margin:4px 0 0}
+.ccw-hint-ok{color:#15803d}
+.ccw-hint-err{color:#dc2626}
+/* Plans */
+.ccw-plans{display:flex;flex-direction:column;gap:8px}
+.ccw-plan-option{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s}
+.ccw-plan-option:hover{border-color:var(--purple)}
+.ccw-plan-option--selected{border-color:var(--purple);background:#faf8ff}
+.ccw-plan-option input{accent-color:var(--purple);flex-shrink:0}
+.ccw-plan-info{display:flex;flex-direction:column;gap:2px}
+.ccw-plan-name{font-size:13px;font-weight:600;color:var(--ink)}
+.ccw-plan-meta{font-size:11px;color:var(--muted)}
+/* Drop zone */
+.ccw-dropzone{border:1.5px dashed #c4b5fd;border-radius:12px;background:#faf8ff;text-align:center;padding:28px 20px;cursor:pointer;transition:background .15s,border-color .15s}
+.ccw-dropzone:hover,.ccw-dropzone--over{background:#ede9fe;border-color:var(--purple)}
+.ccw-dz-icon{color:var(--purple);margin:0 auto 10px;display:block}
+.ccw-dz-title{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.ccw-dz-hint{font-size:11px;color:var(--muted);margin:0}
+/* Thumbnail grid */
+.ccw-thumbgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.ccw-thumb{position:relative;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#f8f7fc;cursor:grab}
+.ccw-thumb:active{cursor:grabbing}
+.ccw-thumb--error{border-color:#fca5a5}
+.ccw-thumb-img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.ccw-thumb-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.85);font-size:11px;color:var(--muted);padding:6px;text-align:center}
+.ccw-thumb-err-ov{color:#dc2626;background:rgba(254,242,242,.92)}
+.ccw-thumb-warn{position:absolute;top:4px;left:4px;background:#fef3c7;color:#92400e;font-size:11px;padding:2px 5px;border-radius:4px}
+.ccw-thumb-pos{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;line-height:1.2}
+.ccw-thumb-grip{position:absolute;top:4px;left:4px;color:rgba(255,255,255,.7)}
+.ccw-thumb-footer{display:flex;align-items:center;gap:4px;padding:5px 6px;background:#fff;border-top:1px solid var(--border)}
+.ccw-thumb-name{font-size:9px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccw-thumb-remove{background:none;border:none;cursor:pointer;color:#9CA3AF;padding:2px;border-radius:4px;display:grid;place-items:center;min-width:20px;min-height:20px}
+.ccw-thumb-remove:hover{color:#ef4444;background:#fef2f2}
+.ccw-thumb-retry{background:none;border:none;cursor:pointer;color:var(--purple);font-size:12px;padding:2px 4px;border-radius:4px}
+.ccw-thumb-retry:hover{background:#ede9fe}
+/* Spin animation */
+.ccw-spin{animation:ccw-spin 1s linear infinite}
+@keyframes ccw-spin{to{transform:rotate(360deg)}}
+/* Summary */
+.ccw-summary{display:flex;flex-direction:column;gap:0}
+.ccw-summary-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.ccw-summary-row span{color:var(--muted);flex-shrink:0}
+.ccw-summary-row strong{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+/* Session rows */
+.ccw-session-row{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;text-decoration:none;color:inherit;transition:border-color .15s}
+.ccw-session-row:hover{border-color:var(--purple)}
+.ccw-session-name{font-size:13px;font-weight:600;color:var(--ink)}
+.ccw-session-slug{font-size:11px;color:var(--muted)}
+.ccw-session-date{font-size:11px;color:var(--muted);white-space:nowrap}
+.ccw-session-imgs{font-size:11px;color:var(--muted);white-space:nowrap}
+/* Footer nav */
+.ccw-footer{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid var(--border);margin-top:8px}
+/* Save status */
+.ccw-save-status{font-size:11px;color:var(--muted)}
+/* Responsive */
+@media(max-width:900px){
+  .ccw-layout{grid-template-columns:1fr}
+  .ccw-side{order:-1}
+  .ccw-thumbgrid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:600px){
+  .ccw-fields{grid-template-columns:1fr}
+  .ccw-thumbgrid{grid-template-columns:repeat(3,1fr)}
+  .ccw-steps{gap:4px}
+}
