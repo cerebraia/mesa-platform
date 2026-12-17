@@ -1,0 +1,21 @@
+Integra el paquete Sexsite_LOVENSE en el proyecto real de Sexsite. Lee AGENTS.md, LEEME.md y datos/productos.json antes de modificar. Identifica la tienda correcta; no asumir que es PAU 18K ni modificar otras tiendas. Conserva su diseño, contactos, productos y configuración.
+
+Crear o reutilizar la categoría LOVENSE de forma idempotente. Este lote contiene 45 imágenes agrupadas en 29 fichas propuestas, incluyendo equipos y accesorios. Usar JSON como fuente principal; CSV es auxiliar. Los SKU son identificadores internos propuestos, no códigos oficiales.
+
+CARRUSELES: galeria es un array ordenado, imagen_principal es la primera. Importar cada array completo en la galería/carrusel real de UNA ficha; no crear un producto por fotografía. Reutilizar el visor existente con swipe móvil, flechas en escritorio, contador e imágenes completas con contain. Si el esquema no permite galerías, implementar soporte compatible sin perder imágenes ni afectar otros productos. No considerar suficiente importar solo la portada. Las rutas locales son relativas a la raíz del paquete.
+
+HUSH 2: un producto con variantes XS, S y L, con su imagen correspondiente. Diámetros transcritos de las cajas: XS 25 mm, S 38 mm, L 57 mm. No crear talla M. Conservar selección y foto de talla en ficha, carrito y mensaje de pedido. Precios de cada talla pendientes.
+
+Lush 3, Lush 4 y Lush Mini son modelos distintos: no fusionar. Ferri Reserve tiene como portada la caja con nombre visible y como segunda imagen la vista con teléfono. Fotografías de un mismo modelo son vistas del carrusel, no combos.
+
+FOTOS: versiones reales 1080x1080 WebP, ajuste proporcional sobre blanco, sin recortes ni recreaciones. No modificar producto, fondo original, etiquetas, logos ni empaques. No generar imágenes ni añadir precios dentro de ellas. Subir solo imagenes/, nunca originales/ ni el índice HTML. Conservar orden del manifiesto. No volver a recomprimir sin necesidad.
+
+CONTROL A DISTANCIA: el cliente solicita destacar esta función para los equipos. Validar con documentación oficial vigente los requisitos de cada modelo (aplicación, conexión y acceso remoto) antes de publicar afirmaciones técnicas; registrar fuentes. No prometer alcance ilimitado ni confundir Bluetooth local con conexión por internet. Accesorios como arnés, cables, adaptador USB y lubricante no tienen control remoto propio: no aplicarles la afirmación general. Mantener esta diferencia en descripción de categoría y fichas. control_a_distancia=null en equipos indica pendiente de validación técnica, no confirmado por este paquete.
+
+DATOS PENDIENTES: no se proporcionaron precios, moneda o stock. Mantener null, no $0 y no inventar. Crear borradores con imágenes y categoría; no publicar hasta completar precios o configurar de forma real y segura Consultar precio, sin pedidos gratuitos. No interpretar ausencia de stock como sin existencias ni como cantidad ilimitada sin revisar el mecanismo real.
+
+La máquina Lovense no tiene nombre exacto confirmado: conservar descriptivo provisional y dejarlo pendiente. Su tercera imagen muestra acoples, pero no se confirmó qué viene incluido o si se venden aparte. No crear combos ni prometer accesorios incluidos por verlos en fotos. Lo mismo aplica al arnés de demostración. Los cables tienen nombre visual descriptivo, compatibilidad y referencia exacta pendientes; no llamarlos universales.
+
+No eliminar productos existentes ni subir duplicados al repetir la ejecución. Usar tienda+SKU/origen estable y comparar con registros existentes antes de crear. Preparar reporte de creados, reutilizados, actualizados y pendientes. No enviar mensajes, correos ni pedidos reales durante las pruebas.
+
+Verificar todas las imágenes decodificadas, carruseles con orden completo, Hush2 por talla y aislamiento de la tienda. Probar móvil/escritorio y confirmar acceso a borradores desde preview privado. Entregar URL de revisión y pruebas realizadas, pendientes y estado real del despliegue. No declarar publicado si solo hubo push o build.

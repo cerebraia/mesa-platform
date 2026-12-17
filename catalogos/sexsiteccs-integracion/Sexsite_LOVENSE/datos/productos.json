@@ -1,0 +1,897 @@
+[
+  {
+    "sku": "SEX-LOV-001",
+    "slug_propuesto": "lush-3",
+    "nombre": "Lovense Lush 3",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/lush-3/01.webp",
+    "galeria": [
+      "imagenes/lush-3/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-002",
+    "slug_propuesto": "dolce",
+    "nombre": "Lovense Dolce",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/dolce/01.webp",
+    "galeria": [
+      "imagenes/dolce/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-003",
+    "slug_propuesto": "flexer",
+    "nombre": "Lovense Flexer",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/flexer/01.webp",
+    "galeria": [
+      "imagenes/flexer/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-004",
+    "slug_propuesto": "vulse",
+    "nombre": "Lovense Vulse",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/vulse/01.webp",
+    "galeria": [
+      "imagenes/vulse/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-005",
+    "slug_propuesto": "lush-4",
+    "nombre": "Lovense Lush 4",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/lush-4/01.webp",
+    "galeria": [
+      "imagenes/lush-4/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-006",
+    "slug_propuesto": "domi-2",
+    "nombre": "Lovense Domi 2",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/domi-2/01.webp",
+    "galeria": [
+      "imagenes/domi-2/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-007",
+    "slug_propuesto": "edge-2",
+    "nombre": "Lovense Edge 2",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/edge-2/01.webp",
+    "galeria": [
+      "imagenes/edge-2/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-008",
+    "slug_propuesto": "diamo",
+    "nombre": "Lovense Diamo",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/diamo/01.webp",
+    "galeria": [
+      "imagenes/diamo/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-009",
+    "slug_propuesto": "hush-2",
+    "nombre": "Lovense Hush 2",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/hush-2/01.webp",
+    "galeria": [
+      "imagenes/hush-2/01.webp",
+      "imagenes/hush-2/02.webp",
+      "imagenes/hush-2/03.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [
+      {
+        "talla": "XS",
+        "diametro_mm_segun_empaque": 25,
+        "imagen": "imagenes/hush-2/01.webp",
+        "precio": null,
+        "stock": null
+      },
+      {
+        "talla": "S",
+        "diametro_mm_segun_empaque": 38,
+        "imagen": "imagenes/hush-2/02.webp",
+        "precio": null,
+        "stock": null
+      },
+      {
+        "talla": "L",
+        "diametro_mm_segun_empaque": 57,
+        "imagen": "imagenes/hush-2/03.webp",
+        "precio": null,
+        "stock": null
+      }
+    ],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": [
+      "Un producto Hush 2, tres tallas; cada talla conserva su foto. No usar la diferencia de talla como duplicado ni inventar talla M."
+    ]
+  },
+  {
+    "sku": "SEX-LOV-010",
+    "slug_propuesto": "maquina",
+    "nombre": "Máquina Lovense",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/maquina/01.webp",
+    "galeria": [
+      "imagenes/maquina/01.webp",
+      "imagenes/maquina/02.webp",
+      "imagenes/maquina/03.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto",
+      "nombre comercial exacto",
+      "contenido incluido/acoples"
+    ],
+    "notas": [
+      "Nombre comercial exacto pendiente: la marca es visible, no el nombre del modelo.",
+      "La tercera foto muestra accesorios/acoples; no implica que estén incluidos ni que se vendan como conjunto. Confirmar contenido y venta por separado."
+    ]
+  },
+  {
+    "sku": "SEX-LOV-011",
+    "slug_propuesto": "gravity",
+    "nombre": "Lovense Gravity",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/gravity/01.webp",
+    "galeria": [
+      "imagenes/gravity/01.webp",
+      "imagenes/gravity/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-012",
+    "slug_propuesto": "gemini",
+    "nombre": "Lovense Gemini",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/gemini/01.webp",
+    "galeria": [
+      "imagenes/gemini/01.webp",
+      "imagenes/gemini/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-013",
+    "slug_propuesto": "ridge",
+    "nombre": "Lovense Ridge",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/ridge/01.webp",
+    "galeria": [
+      "imagenes/ridge/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-014",
+    "slug_propuesto": "lapis",
+    "nombre": "Lovense Lapis",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/lapis/01.webp",
+    "galeria": [
+      "imagenes/lapis/01.webp",
+      "imagenes/lapis/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-015",
+    "slug_propuesto": "tenera-2",
+    "nombre": "Lovense Tenera 2",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/tenera-2/01.webp",
+    "galeria": [
+      "imagenes/tenera-2/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-016",
+    "slug_propuesto": "mission-2",
+    "nombre": "Lovense Mission 2",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/mission-2/01.webp",
+    "galeria": [
+      "imagenes/mission-2/01.webp",
+      "imagenes/mission-2/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-017",
+    "slug_propuesto": "osci-3",
+    "nombre": "Lovense Osci 3",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/osci-3/01.webp",
+    "galeria": [
+      "imagenes/osci-3/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-018",
+    "slug_propuesto": "lush-mini",
+    "nombre": "Lovense Lush Mini",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/lush-mini/01.webp",
+    "galeria": [
+      "imagenes/lush-mini/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-019",
+    "slug_propuesto": "harness",
+    "nombre": "Lovense Harness",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "accesorio",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/harness/01.webp",
+    "galeria": [
+      "imagenes/harness/01.webp",
+      "imagenes/harness/02.webp",
+      "imagenes/harness/03.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": false,
+    "declaracion_cliente_control_a_distancia": false,
+    "descripcion": "Accesorio Lovense. Consulta compatibilidad y disponibilidad.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "compatibilidad"
+    ],
+    "notas": [
+      "Accesorio sin control remoto propio; las fotos de demostración no implican que el acople esté incluido."
+    ]
+  },
+  {
+    "sku": "SEX-LOV-020",
+    "slug_propuesto": "spinel",
+    "nombre": "Lovense Spinel",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/spinel/01.webp",
+    "galeria": [
+      "imagenes/spinel/01.webp",
+      "imagenes/spinel/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-021",
+    "slug_propuesto": "velvo",
+    "nombre": "Lovense Velvo",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/velvo/01.webp",
+    "galeria": [
+      "imagenes/velvo/01.webp",
+      "imagenes/velvo/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-022",
+    "slug_propuesto": "fizz",
+    "nombre": "Lovense Fizz",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/fizz/01.webp",
+    "galeria": [
+      "imagenes/fizz/01.webp",
+      "imagenes/fizz/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-023",
+    "slug_propuesto": "ferri-reserve",
+    "nombre": "Lovense Ferri Reserve",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/ferri-reserve/01.webp",
+    "galeria": [
+      "imagenes/ferri-reserve/01.webp",
+      "imagenes/ferri-reserve/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-024",
+    "slug_propuesto": "exomoon",
+    "nombre": "Lovense Exomoon",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/exomoon/01.webp",
+    "galeria": [
+      "imagenes/exomoon/01.webp",
+      "imagenes/exomoon/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-025",
+    "slug_propuesto": "gush-2-motion",
+    "nombre": "Lovense Gush 2 Motion",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "equipo",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/gush-2-motion/01.webp",
+    "galeria": [
+      "imagenes/gush-2-motion/01.webp",
+      "imagenes/gush-2-motion/02.webp"
+    ],
+    "usar_carrusel": true,
+    "control_a_distancia": null,
+    "declaracion_cliente_control_a_distancia": true,
+    "descripcion": "Modelo Lovense. Control a distancia mediante aplicación, sujeto a los requisitos y la compatibilidad del modelo.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "requisitos de control remoto"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-026",
+    "slug_propuesto": "adaptador-usb-bluetooth",
+    "nombre": "Lovense USB Bluetooth Adapter",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "accesorio",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/adaptador-usb-bluetooth/01.webp",
+    "galeria": [
+      "imagenes/adaptador-usb-bluetooth/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": false,
+    "declaracion_cliente_control_a_distancia": false,
+    "descripcion": "Accesorio Lovense. Consulta compatibilidad y disponibilidad.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "compatibilidad"
+    ],
+    "notas": []
+  },
+  {
+    "sku": "SEX-LOV-027",
+    "slug_propuesto": "cable-magnetico",
+    "nombre": "Cable de carga magnético Lovense",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "accesorio",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/cable-magnetico/01.webp",
+    "galeria": [
+      "imagenes/cable-magnetico/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": false,
+    "declaracion_cliente_control_a_distancia": false,
+    "descripcion": "Accesorio Lovense. Consulta compatibilidad y disponibilidad.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "compatibilidad",
+      "modelos compatibles y referencia exacta"
+    ],
+    "notas": [
+      "Nombre descriptivo provisional. No asumir compatibilidad universal, voltaje o conector de medida exacta."
+    ]
+  },
+  {
+    "sku": "SEX-LOV-028",
+    "slug_propuesto": "cable-pin",
+    "nombre": "Cable de carga con conector tipo pin Lovense",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "accesorio",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/cable-pin/01.webp",
+    "galeria": [
+      "imagenes/cable-pin/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": false,
+    "declaracion_cliente_control_a_distancia": false,
+    "descripcion": "Accesorio Lovense. Consulta compatibilidad y disponibilidad.",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "compatibilidad",
+      "modelos compatibles y referencia exacta"
+    ],
+    "notas": [
+      "Nombre descriptivo provisional. No asumir compatibilidad universal, voltaje o conector de medida exacta."
+    ]
+  },
+  {
+    "sku": "SEX-LOV-029",
+    "slug_propuesto": "lubricante",
+    "nombre": "Lovense Personal Lubricant Jelly",
+    "categoria": "LOVENSE",
+    "marca": "Lovense",
+    "tipo": "accesorio",
+    "precio": null,
+    "moneda": null,
+    "stock": null,
+    "publicado": false,
+    "imagen_principal": "imagenes/lubricante/01.webp",
+    "galeria": [
+      "imagenes/lubricante/01.webp"
+    ],
+    "usar_carrusel": false,
+    "control_a_distancia": false,
+    "declaracion_cliente_control_a_distancia": false,
+    "descripcion": "Lovense Personal Lubricant Jelly. Lubricante personal a base de agua, según etiqueta. Presentación 4 oz (113 g).",
+    "validacion_tecnica": "pendiente; no se verificaron especificaciones externas",
+    "variantes": [],
+    "pendientes": [
+      "precio",
+      "moneda",
+      "stock",
+      "compatibilidad"
+    ],
+    "notas": [],
+    "presentacion_segun_etiqueta": "4 oz (113 g)"
+  }
+]

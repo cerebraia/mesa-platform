@@ -1,0 +1,30 @@
+sku,nombre,categoria,tipo,precio,moneda,stock,imagen_principal,galeria,usar_carrusel
+SEX-LOV-001,Lovense Lush 3,LOVENSE,equipo,,,,imagenes/lush-3/01.webp,imagenes/lush-3/01.webp,False
+SEX-LOV-002,Lovense Dolce,LOVENSE,equipo,,,,imagenes/dolce/01.webp,imagenes/dolce/01.webp,False
+SEX-LOV-003,Lovense Flexer,LOVENSE,equipo,,,,imagenes/flexer/01.webp,imagenes/flexer/01.webp,False
+SEX-LOV-004,Lovense Vulse,LOVENSE,equipo,,,,imagenes/vulse/01.webp,imagenes/vulse/01.webp,False
+SEX-LOV-005,Lovense Lush 4,LOVENSE,equipo,,,,imagenes/lush-4/01.webp,imagenes/lush-4/01.webp,False
+SEX-LOV-006,Lovense Domi 2,LOVENSE,equipo,,,,imagenes/domi-2/01.webp,imagenes/domi-2/01.webp,False
+SEX-LOV-007,Lovense Edge 2,LOVENSE,equipo,,,,imagenes/edge-2/01.webp,imagenes/edge-2/01.webp,False
+SEX-LOV-008,Lovense Diamo,LOVENSE,equipo,,,,imagenes/diamo/01.webp,imagenes/diamo/01.webp,False
+SEX-LOV-009,Lovense Hush 2,LOVENSE,equipo,,,,imagenes/hush-2/01.webp,imagenes/hush-2/01.webp | imagenes/hush-2/02.webp | imagenes/hush-2/03.webp,True
+SEX-LOV-010,Máquina Lovense,LOVENSE,equipo,,,,imagenes/maquina/01.webp,imagenes/maquina/01.webp | imagenes/maquina/02.webp | imagenes/maquina/03.webp,True
+SEX-LOV-011,Lovense Gravity,LOVENSE,equipo,,,,imagenes/gravity/01.webp,imagenes/gravity/01.webp | imagenes/gravity/02.webp,True
+SEX-LOV-012,Lovense Gemini,LOVENSE,equipo,,,,imagenes/gemini/01.webp,imagenes/gemini/01.webp | imagenes/gemini/02.webp,True
+SEX-LOV-013,Lovense Ridge,LOVENSE,equipo,,,,imagenes/ridge/01.webp,imagenes/ridge/01.webp,False
+SEX-LOV-014,Lovense Lapis,LOVENSE,equipo,,,,imagenes/lapis/01.webp,imagenes/lapis/01.webp | imagenes/lapis/02.webp,True
+SEX-LOV-015,Lovense Tenera 2,LOVENSE,equipo,,,,imagenes/tenera-2/01.webp,imagenes/tenera-2/01.webp,False
+SEX-LOV-016,Lovense Mission 2,LOVENSE,equipo,,,,imagenes/mission-2/01.webp,imagenes/mission-2/01.webp | imagenes/mission-2/02.webp,True
+SEX-LOV-017,Lovense Osci 3,LOVENSE,equipo,,,,imagenes/osci-3/01.webp,imagenes/osci-3/01.webp,False
+SEX-LOV-018,Lovense Lush Mini,LOVENSE,equipo,,,,imagenes/lush-mini/01.webp,imagenes/lush-mini/01.webp,False
+SEX-LOV-019,Lovense Harness,LOVENSE,accesorio,,,,imagenes/harness/01.webp,imagenes/harness/01.webp | imagenes/harness/02.webp | imagenes/harness/03.webp,True
+SEX-LOV-020,Lovense Spinel,LOVENSE,equipo,,,,imagenes/spinel/01.webp,imagenes/spinel/01.webp | imagenes/spinel/02.webp,True
+SEX-LOV-021,Lovense Velvo,LOVENSE,equipo,,,,imagenes/velvo/01.webp,imagenes/velvo/01.webp | imagenes/velvo/02.webp,True
+SEX-LOV-022,Lovense Fizz,LOVENSE,equipo,,,,imagenes/fizz/01.webp,imagenes/fizz/01.webp | imagenes/fizz/02.webp,True
+SEX-LOV-023,Lovense Ferri Reserve,LOVENSE,equipo,,,,imagenes/ferri-reserve/01.webp,imagenes/ferri-reserve/01.webp | imagenes/ferri-reserve/02.webp,True
+SEX-LOV-024,Lovense Exomoon,LOVENSE,equipo,,,,imagenes/exomoon/01.webp,imagenes/exomoon/01.webp | imagenes/exomoon/02.webp,True
+SEX-LOV-025,Lovense Gush 2 Motion,LOVENSE,equipo,,,,imagenes/gush-2-motion/01.webp,imagenes/gush-2-motion/01.webp | imagenes/gush-2-motion/02.webp,True
+SEX-LOV-026,Lovense USB Bluetooth Adapter,LOVENSE,accesorio,,,,imagenes/adaptador-usb-bluetooth/01.webp,imagenes/adaptador-usb-bluetooth/01.webp,False
+SEX-LOV-027,Cable de carga magnético Lovense,LOVENSE,accesorio,,,,imagenes/cable-magnetico/01.webp,imagenes/cable-magnetico/01.webp,False
+SEX-LOV-028,Cable de carga con conector tipo pin Lovense,LOVENSE,accesorio,,,,imagenes/cable-pin/01.webp,imagenes/cable-pin/01.webp,False
+SEX-LOV-029,Lovense Personal Lubricant Jelly,LOVENSE,accesorio,,,,imagenes/lubricante/01.webp,imagenes/lubricante/01.webp,False

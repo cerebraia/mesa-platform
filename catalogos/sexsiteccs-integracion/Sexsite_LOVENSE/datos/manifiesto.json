@@ -1,0 +1,812 @@
+[
+  {
+    "numero_fuente": 1,
+    "original": "originales/image(20261217-165141).webp",
+    "fuente": "image(20261217-165141).webp",
+    "producto": "lush-3",
+    "orden_galeria": 1,
+    "salida": "imagenes/lush-3/01.webp",
+    "dimensiones_original": [
+      1062,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "c42c37aae55b6af11f0429398884db2beae7c967029f4be15628b7d12d4bbc5d",
+    "bytes_salida": 26740
+  },
+  {
+    "numero_fuente": 2,
+    "original": "originales/image(20261217-165150).webp",
+    "fuente": "image(20261217-165150).webp",
+    "producto": "dolce",
+    "orden_galeria": 1,
+    "salida": "imagenes/dolce/01.webp",
+    "dimensiones_original": [
+      1118,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "1ebdf517b6704f08a28a84c7344d4850b5438c35868d76b948607dd4cef9a3eb",
+    "bytes_salida": 27946
+  },
+  {
+    "numero_fuente": 3,
+    "original": "originales/image(20261217-165153).webp",
+    "fuente": "image(20261217-165153).webp",
+    "producto": "flexer",
+    "orden_galeria": 1,
+    "salida": "imagenes/flexer/01.webp",
+    "dimensiones_original": [
+      1040,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "2e1bcecd0ddcca43e1edde7e2cbdc3c4aee8448ea66f3e495d83c88b902c6dc2",
+    "bytes_salida": 26168
+  },
+  {
+    "numero_fuente": 4,
+    "original": "originales/image(20261217-165156).webp",
+    "fuente": "image(20261217-165156).webp",
+    "producto": "vulse",
+    "orden_galeria": 1,
+    "salida": "imagenes/vulse/01.webp",
+    "dimensiones_original": [
+      1042,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "6eba71aea9fde79751f2efe19a6a7c0319799649d2a21874e42dd18c15ecf93e",
+    "bytes_salida": 25452
+  },
+  {
+    "numero_fuente": 5,
+    "original": "originales/image(20261217-165219).webp",
+    "fuente": "image(20261217-165219).webp",
+    "producto": "lush-4",
+    "orden_galeria": 1,
+    "salida": "imagenes/lush-4/01.webp",
+    "dimensiones_original": [
+      1174,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "34c8731dfca41404b86782ed78e2836ffd4c2d219ef179059dc83268cc5d4bfc",
+    "bytes_salida": 28226
+  },
+  {
+    "numero_fuente": 6,
+    "original": "originales/image(20261217-165221).webp",
+    "fuente": "image(20261217-165221).webp",
+    "producto": "domi-2",
+    "orden_galeria": 1,
+    "salida": "imagenes/domi-2/01.webp",
+    "dimensiones_original": [
+      1148,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "6a9c5bf9914f9186fcccb6db939c9924137a0d1cd4e395088da35ee854dbd146",
+    "bytes_salida": 23598
+  },
+  {
+    "numero_fuente": 7,
+    "original": "originales/image(20261217-165223).webp",
+    "fuente": "image(20261217-165223).webp",
+    "producto": "edge-2",
+    "orden_galeria": 1,
+    "salida": "imagenes/edge-2/01.webp",
+    "dimensiones_original": [
+      1134,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "57100a22b7416fef4591b80a312dad9a7247fcb655dd057c04d9e331dea40635",
+    "bytes_salida": 29892
+  },
+  {
+    "numero_fuente": 8,
+    "original": "originales/image(20261217-165225).webp",
+    "fuente": "image(20261217-165225).webp",
+    "producto": "diamo",
+    "orden_galeria": 1,
+    "salida": "imagenes/diamo/01.webp",
+    "dimensiones_original": [
+      1194,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "59463e31faa2dcc7375deb6abee52c37d875bf0088dfe4c172c246dbdf170198",
+    "bytes_salida": 30836
+  },
+  {
+    "numero_fuente": 9,
+    "original": "originales/image(20261217-165227).webp",
+    "fuente": "image(20261217-165227).webp",
+    "producto": "hush-2",
+    "orden_galeria": 1,
+    "salida": "imagenes/hush-2/01.webp",
+    "dimensiones_original": [
+      1084,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "2fe265f21b7454f7c64e91443ac8375b2355575a2bf3129884a4238ec7ba5648",
+    "bytes_salida": 25634
+  },
+  {
+    "numero_fuente": 14,
+    "original": "originales/image(20261217-165242).webp",
+    "fuente": "image(20261217-165242).webp",
+    "producto": "hush-2",
+    "orden_galeria": 2,
+    "salida": "imagenes/hush-2/02.webp",
+    "dimensiones_original": [
+      1108,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "568c97028fe262d34d76d94c4f29df846dae2394ad1631b99813fee6f2d75599",
+    "bytes_salida": 28380
+  },
+  {
+    "numero_fuente": 10,
+    "original": "originales/image(20261217-165230).webp",
+    "fuente": "image(20261217-165230).webp",
+    "producto": "hush-2",
+    "orden_galeria": 3,
+    "salida": "imagenes/hush-2/03.webp",
+    "dimensiones_original": [
+      1078,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "e8a230f576333d0333b82fee164583946b5814b87ae174580b7d45c8b2f9bc28",
+    "bytes_salida": 25112
+  },
+  {
+    "numero_fuente": 11,
+    "original": "originales/image(20261217-165233).webp",
+    "fuente": "image(20261217-165233).webp",
+    "producto": "maquina",
+    "orden_galeria": 1,
+    "salida": "imagenes/maquina/01.webp",
+    "dimensiones_original": [
+      1070,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "e384a302f79a467d8f9b425d62bbc8040b0aa03bdc382e712c6c3ecfb6bd0f32",
+    "bytes_salida": 28814
+  },
+  {
+    "numero_fuente": 12,
+    "original": "originales/image(20261217-165237).webp",
+    "fuente": "image(20261217-165237).webp",
+    "producto": "maquina",
+    "orden_galeria": 2,
+    "salida": "imagenes/maquina/02.webp",
+    "dimensiones_original": [
+      1122,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "79e58f502c496c507af6e1f244896cf989d1775a3ab110240132f167a3151523",
+    "bytes_salida": 24456
+  },
+  {
+    "numero_fuente": 13,
+    "original": "originales/image(20261217-165239).webp",
+    "fuente": "image(20261217-165239).webp",
+    "producto": "maquina",
+    "orden_galeria": 3,
+    "salida": "imagenes/maquina/03.webp",
+    "dimensiones_original": [
+      1154,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "1f49508d58f992c661e55fabeeaaf32d8b0a69b9016ba1b1788c7988711e957f",
+    "bytes_salida": 18968
+  },
+  {
+    "numero_fuente": 15,
+    "original": "originales/image(20261217-165246).webp",
+    "fuente": "image(20261217-165246).webp",
+    "producto": "gravity",
+    "orden_galeria": 1,
+    "salida": "imagenes/gravity/01.webp",
+    "dimensiones_original": [
+      1176,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "2e457ca2aff2d0b10ddb47134e1fc023a49b608333a5c1ccdc2b0b9dbf916f06",
+    "bytes_salida": 28896
+  },
+  {
+    "numero_fuente": 16,
+    "original": "originales/image(20261217-165249).webp",
+    "fuente": "image(20261217-165249).webp",
+    "producto": "gravity",
+    "orden_galeria": 2,
+    "salida": "imagenes/gravity/02.webp",
+    "dimensiones_original": [
+      996,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "55a957b52b7ea557521feafe50013d5193c62749ac337c8bed91da6e2947459d",
+    "bytes_salida": 30820
+  },
+  {
+    "numero_fuente": 17,
+    "original": "originales/image(20261217-165252).webp",
+    "fuente": "image(20261217-165252).webp",
+    "producto": "gemini",
+    "orden_galeria": 1,
+    "salida": "imagenes/gemini/01.webp",
+    "dimensiones_original": [
+      1036,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "1df748e62ab2c52fcbe62f4d2fe3410ba7da7aa65256bf915cb5afd90bf58802",
+    "bytes_salida": 24284
+  },
+  {
+    "numero_fuente": 18,
+    "original": "originales/image(20261217-165254).webp",
+    "fuente": "image(20261217-165254).webp",
+    "producto": "gemini",
+    "orden_galeria": 2,
+    "salida": "imagenes/gemini/02.webp",
+    "dimensiones_original": [
+      1032,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "3cba61eb7a8a6447913bf9727bd780fc7aa25be6aed6ff15182ef3f72679b72a",
+    "bytes_salida": 10914
+  },
+  {
+    "numero_fuente": 19,
+    "original": "originales/image(20261217-165257).webp",
+    "fuente": "image(20261217-165257).webp",
+    "producto": "ridge",
+    "orden_galeria": 1,
+    "salida": "imagenes/ridge/01.webp",
+    "dimensiones_original": [
+      1024,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "be81870f8503b1d573b3072205e8e6b5c40517bf69919fc3c4183a2e752f6f6a",
+    "bytes_salida": 24834
+  },
+  {
+    "numero_fuente": 20,
+    "original": "originales/image(20261217-165300).webp",
+    "fuente": "image(20261217-165300).webp",
+    "producto": "lapis",
+    "orden_galeria": 1,
+    "salida": "imagenes/lapis/01.webp",
+    "dimensiones_original": [
+      1022,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "88cd6dee7aef12118588f650e028ed3e1c8c373740e470e5c84f89fa3e16bd11",
+    "bytes_salida": 26918
+  },
+  {
+    "numero_fuente": 21,
+    "original": "originales/image(20261217-165416).webp",
+    "fuente": "image(20261217-165416).webp",
+    "producto": "lapis",
+    "orden_galeria": 2,
+    "salida": "imagenes/lapis/02.webp",
+    "dimensiones_original": [
+      1042,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "1e202c3ff52e3017e406fae48bf0e1c3823cf6c73611661e3e014c6d5d8bbeeb",
+    "bytes_salida": 13718
+  },
+  {
+    "numero_fuente": 22,
+    "original": "originales/image(20261217-165421).webp",
+    "fuente": "image(20261217-165421).webp",
+    "producto": "tenera-2",
+    "orden_galeria": 1,
+    "salida": "imagenes/tenera-2/01.webp",
+    "dimensiones_original": [
+      1194,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "8e74f06e5b57c01add2a443b86215d8312459fcbc00950421d1a8a5478068012",
+    "bytes_salida": 30656
+  },
+  {
+    "numero_fuente": 23,
+    "original": "originales/image(20261217-165424).webp",
+    "fuente": "image(20261217-165424).webp",
+    "producto": "mission-2",
+    "orden_galeria": 1,
+    "salida": "imagenes/mission-2/01.webp",
+    "dimensiones_original": [
+      1068,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "31b23ef35f0fb4258768bc105020fac84e4bbd051950df50c1f35e4f6252a08a",
+    "bytes_salida": 23494
+  },
+  {
+    "numero_fuente": 24,
+    "original": "originales/image(20261217-165427).webp",
+    "fuente": "image(20261217-165427).webp",
+    "producto": "mission-2",
+    "orden_galeria": 2,
+    "salida": "imagenes/mission-2/02.webp",
+    "dimensiones_original": [
+      1092,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "dfbed0166bc006d7baf5ca55e7faa11af7142f4ab8629ab9f1c947985e681b82",
+    "bytes_salida": 18154
+  },
+  {
+    "numero_fuente": 25,
+    "original": "originales/image(20261217-165428).webp",
+    "fuente": "image(20261217-165428).webp",
+    "producto": "osci-3",
+    "orden_galeria": 1,
+    "salida": "imagenes/osci-3/01.webp",
+    "dimensiones_original": [
+      1114,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "bf13fa935bd7acea92ff3e7eeda842aa1192e67aeb15cf044e7ef1d603a769b8",
+    "bytes_salida": 22308
+  },
+  {
+    "numero_fuente": 26,
+    "original": "originales/image(20261217-165431).webp",
+    "fuente": "image(20261217-165431).webp",
+    "producto": "lush-mini",
+    "orden_galeria": 1,
+    "salida": "imagenes/lush-mini/01.webp",
+    "dimensiones_original": [
+      1004,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "f9987ae57aa4c5681459cfbbcb8d1d76d152d64a78fed28cb973b9d02abc4b55",
+    "bytes_salida": 30182
+  },
+  {
+    "numero_fuente": 27,
+    "original": "originales/image(20261217-165433).webp",
+    "fuente": "image(20261217-165433).webp",
+    "producto": "harness",
+    "orden_galeria": 1,
+    "salida": "imagenes/harness/01.webp",
+    "dimensiones_original": [
+      1092,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "6b8afd3d89f5109788bd1770ed585f30a5bc0a8013ee8baf10f20e5585969d9a",
+    "bytes_salida": 20972
+  },
+  {
+    "numero_fuente": 28,
+    "original": "originales/image(20261217-165435).webp",
+    "fuente": "image(20261217-165435).webp",
+    "producto": "harness",
+    "orden_galeria": 2,
+    "salida": "imagenes/harness/02.webp",
+    "dimensiones_original": [
+      1080,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "5fb9562ad338d52894b8ab146646bb25c58905bae62e3b0a3b13dc9e65c79771",
+    "bytes_salida": 24036
+  },
+  {
+    "numero_fuente": 29,
+    "original": "originales/image(20261217-165439).webp",
+    "fuente": "image(20261217-165439).webp",
+    "producto": "harness",
+    "orden_galeria": 3,
+    "salida": "imagenes/harness/03.webp",
+    "dimensiones_original": [
+      1280,
+      1248
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "ed4692b6c054253a6ec2c6fbcdf64a635c2ee1ce6a493896dd0594cff35ed5a2",
+    "bytes_salida": 31066
+  },
+  {
+    "numero_fuente": 30,
+    "original": "originales/image(20261217-165440).webp",
+    "fuente": "image(20261217-165440).webp",
+    "producto": "spinel",
+    "orden_galeria": 1,
+    "salida": "imagenes/spinel/01.webp",
+    "dimensiones_original": [
+      1280,
+      1210
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "7fc81f7188a368e2f7366abc74f2eb4e49ebf719aff6194437b40863be1c4801",
+    "bytes_salida": 33824
+  },
+  {
+    "numero_fuente": 31,
+    "original": "originales/image(20261217-165443).webp",
+    "fuente": "image(20261217-165443).webp",
+    "producto": "spinel",
+    "orden_galeria": 2,
+    "salida": "imagenes/spinel/02.webp",
+    "dimensiones_original": [
+      1258,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "1a5afb522c94368a2a91968d374cc0852b2beba8a1457bc01a2dc6a87f2e5a64",
+    "bytes_salida": 18776
+  },
+  {
+    "numero_fuente": 32,
+    "original": "originales/image(20261217-165445).webp",
+    "fuente": "image(20261217-165445).webp",
+    "producto": "velvo",
+    "orden_galeria": 1,
+    "salida": "imagenes/velvo/01.webp",
+    "dimensiones_original": [
+      1036,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "8f2b401dbf6b93d5058b385be2c821f1cc52093928c13256244061270183dc59",
+    "bytes_salida": 18124
+  },
+  {
+    "numero_fuente": 33,
+    "original": "originales/image(20261217-165450).webp",
+    "fuente": "image(20261217-165450).webp",
+    "producto": "velvo",
+    "orden_galeria": 2,
+    "salida": "imagenes/velvo/02.webp",
+    "dimensiones_original": [
+      1052,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "850503de1c19e58b01beed7d7e9baaf6e55161eb620e9308373ef77e6bf0523c",
+    "bytes_salida": 22910
+  },
+  {
+    "numero_fuente": 34,
+    "original": "originales/image(20261217-165453).webp",
+    "fuente": "image(20261217-165453).webp",
+    "producto": "fizz",
+    "orden_galeria": 1,
+    "salida": "imagenes/fizz/01.webp",
+    "dimensiones_original": [
+      1026,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "90d97a4ed774efbe4a967991a5f4ea11b03a04414420ed0d8fdda7b4af051255",
+    "bytes_salida": 27206
+  },
+  {
+    "numero_fuente": 35,
+    "original": "originales/image(20261217-165455).webp",
+    "fuente": "image(20261217-165455).webp",
+    "producto": "fizz",
+    "orden_galeria": 2,
+    "salida": "imagenes/fizz/02.webp",
+    "dimensiones_original": [
+      1020,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "d55e0cd89dba1c1ce0cb02a99be08e78c57e3aea040588112a69e817b13f7a43",
+    "bytes_salida": 21026
+  },
+  {
+    "numero_fuente": 37,
+    "original": "originales/image(20261217-165501).webp",
+    "fuente": "image(20261217-165501).webp",
+    "producto": "ferri-reserve",
+    "orden_galeria": 1,
+    "salida": "imagenes/ferri-reserve/01.webp",
+    "dimensiones_original": [
+      1062,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "03d4a0fb12d589ef60639f4d5e23946ceb9bda86a05d78fec707fdc23c4e9584",
+    "bytes_salida": 23710
+  },
+  {
+    "numero_fuente": 36,
+    "original": "originales/image(20261217-165459).webp",
+    "fuente": "image(20261217-165459).webp",
+    "producto": "ferri-reserve",
+    "orden_galeria": 2,
+    "salida": "imagenes/ferri-reserve/02.webp",
+    "dimensiones_original": [
+      1058,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "bdf12681bfe86e2c4688396ce3a5f4516d40c595a1381bcf04657be817dab806",
+    "bytes_salida": 31292
+  },
+  {
+    "numero_fuente": 38,
+    "original": "originales/image(20261217-165505).webp",
+    "fuente": "image(20261217-165505).webp",
+    "producto": "exomoon",
+    "orden_galeria": 1,
+    "salida": "imagenes/exomoon/01.webp",
+    "dimensiones_original": [
+      1026,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "5f7a515c1f0ecc96628bf8275b0a9544b527c565968337b8521a31b5ba792901",
+    "bytes_salida": 21632
+  },
+  {
+    "numero_fuente": 39,
+    "original": "originales/image(20261217-165507).webp",
+    "fuente": "image(20261217-165507).webp",
+    "producto": "exomoon",
+    "orden_galeria": 2,
+    "salida": "imagenes/exomoon/02.webp",
+    "dimensiones_original": [
+      1138,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "4f0a7e4fb7bb19418cefba7391e98a0db1b0e0e60132c22665fc7f78f3e69ab7",
+    "bytes_salida": 10168
+  },
+  {
+    "numero_fuente": 40,
+    "original": "originales/image(20261217-165510).webp",
+    "fuente": "image(20261217-165510).webp",
+    "producto": "gush-2-motion",
+    "orden_galeria": 1,
+    "salida": "imagenes/gush-2-motion/01.webp",
+    "dimensiones_original": [
+      1124,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "d9fdb44fec9262415ab445ebf712c0b0bce46b549fa984381d619ab373d0cb4d",
+    "bytes_salida": 30654
+  },
+  {
+    "numero_fuente": 41,
+    "original": "originales/image(20261217-165545).webp",
+    "fuente": "image(20261217-165545).webp",
+    "producto": "gush-2-motion",
+    "orden_galeria": 2,
+    "salida": "imagenes/gush-2-motion/02.webp",
+    "dimensiones_original": [
+      1088,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "6d63e61323903c6babf70b68ec9747709bf402be1e07d64520ecca59e8623e83",
+    "bytes_salida": 26098
+  },
+  {
+    "numero_fuente": 42,
+    "original": "originales/image(20261217-165547).webp",
+    "fuente": "image(20261217-165547).webp",
+    "producto": "adaptador-usb-bluetooth",
+    "orden_galeria": 1,
+    "salida": "imagenes/adaptador-usb-bluetooth/01.webp",
+    "dimensiones_original": [
+      1050,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "9f252a04cb0ada38ada5b06559236eed0421e48b3689bbaa705919ce362b101f",
+    "bytes_salida": 20700
+  },
+  {
+    "numero_fuente": 43,
+    "original": "originales/image(20261217-165549).webp",
+    "fuente": "image(20261217-165549).webp",
+    "producto": "cable-magnetico",
+    "orden_galeria": 1,
+    "salida": "imagenes/cable-magnetico/01.webp",
+    "dimensiones_original": [
+      1006,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "66f3bac400a474720741bea294fb3624a29e63bf1098eaf06f1f76320a0eb5e5",
+    "bytes_salida": 6714
+  },
+  {
+    "numero_fuente": 44,
+    "original": "originales/image(20261217-165552).webp",
+    "fuente": "image(20261217-165552).webp",
+    "producto": "cable-pin",
+    "orden_galeria": 1,
+    "salida": "imagenes/cable-pin/01.webp",
+    "dimensiones_original": [
+      1190,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "c43cdee3cf52ef98e29054f8a9b79f0150e3d6350130837fe71f46945a2f4534",
+    "bytes_salida": 9866
+  },
+  {
+    "numero_fuente": 45,
+    "original": "originales/image(20261217-165555).webp",
+    "fuente": "image(20261217-165555).webp",
+    "producto": "lubricante",
+    "orden_galeria": 1,
+    "salida": "imagenes/lubricante/01.webp",
+    "dimensiones_original": [
+      1012,
+      1280
+    ],
+    "dimensiones_salida": [
+      1080,
+      1080
+    ],
+    "sha256_original": "0a4b6240b87a2bf02aedabfb2f08f75cdc120baffb263fff10642d81f3dd6077",
+    "bytes_salida": 16378
+  }
+]
