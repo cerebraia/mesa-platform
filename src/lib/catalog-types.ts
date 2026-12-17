@@ -292,6 +292,13 @@ export interface PublicRestaurantConfig {
   checkout_mode?: string | null;
   // Added in migration 052. Desktop grid columns (>1100 px). Null = default (4).
   catalog_columns?: number | null;
+  // Added in migration 053. Optional informational section rendered after the product grid.
+  catalog_info_section?: {
+    title:     string;
+    body:      string;
+    wa_button: boolean;
+    guides?:   { title: string; path: string }[];
+  } | null;
 }
 
 export interface PublicBusinessHour {
