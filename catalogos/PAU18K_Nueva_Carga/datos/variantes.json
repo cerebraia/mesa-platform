@@ -1,0 +1,218 @@
+[
+  {
+    "sku_producto": "PAU-N01",
+    "sku_variante": "PAU-N01-BASE",
+    "balin_mm": null,
+    "referencias_balines": "",
+    "precio_usd": 15,
+    "precio_centavos": 1500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N02",
+    "sku_variante": "PAU-N02-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 10,
+    "precio_centavos": 1000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N02",
+    "sku_variante": "PAU-N02-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 15,
+    "precio_centavos": 1500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N03",
+    "sku_variante": "PAU-N03-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 10,
+    "precio_centavos": 1000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N03",
+    "sku_variante": "PAU-N03-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 15,
+    "precio_centavos": 1500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N04",
+    "sku_variante": "PAU-N04-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 85,
+    "precio_centavos": 8500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N05",
+    "sku_variante": "PAU-N05-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 20,
+    "precio_centavos": 2000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N05",
+    "sku_variante": "PAU-N05-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 30,
+    "precio_centavos": 3000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N06",
+    "sku_variante": "PAU-N06-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 10,
+    "precio_centavos": 1000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N06",
+    "sku_variante": "PAU-N06-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 15,
+    "precio_centavos": 1500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N07",
+    "sku_variante": "PAU-N07-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 20,
+    "precio_centavos": 2000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N07",
+    "sku_variante": "PAU-N07-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 30,
+    "precio_centavos": 3000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N08",
+    "sku_variante": "PAU-N08-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 20,
+    "precio_centavos": 2000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N08",
+    "sku_variante": "PAU-N08-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 30,
+    "precio_centavos": 3000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N09",
+    "sku_variante": "PAU-N09-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 40,
+    "precio_centavos": 4000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N09",
+    "sku_variante": "PAU-N09-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 60,
+    "precio_centavos": 6000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N10",
+    "sku_variante": "PAU-N10-3MM",
+    "balin_mm": 3,
+    "referencias_balines": "",
+    "precio_usd": 30,
+    "precio_centavos": 3000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N10",
+    "sku_variante": "PAU-N10-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 45,
+    "precio_centavos": 4500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N11",
+    "sku_variante": "PAU-N11-4MM",
+    "balin_mm": 4,
+    "referencias_balines": "",
+    "precio_usd": 120,
+    "precio_centavos": 12000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N12",
+    "sku_variante": "PAU-N12-BASE",
+    "balin_mm": null,
+    "referencias_balines": "#5, #3",
+    "precio_usd": 245,
+    "precio_centavos": 24500,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N13",
+    "sku_variante": "PAU-N13-BASE",
+    "balin_mm": null,
+    "referencias_balines": "#6, #4",
+    "precio_usd": 430,
+    "precio_centavos": 43000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N14",
+    "sku_variante": "PAU-N14-BASE",
+    "balin_mm": null,
+    "referencias_balines": "#4",
+    "precio_usd": null,
+    "precio_centavos": null,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N15",
+    "sku_variante": "PAU-N15-BASE",
+    "balin_mm": null,
+    "referencias_balines": "#4",
+    "precio_usd": 120,
+    "precio_centavos": 12000,
+    "stock": null
+  },
+  {
+    "sku_producto": "PAU-N16",
+    "sku_variante": "PAU-N16-BASE",
+    "balin_mm": null,
+    "referencias_balines": "#7, #6, #5, #3",
+    "precio_usd": 240,
+    "precio_centavos": 24000,
+    "stock": null
+  }
+]

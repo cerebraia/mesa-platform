@@ -1,0 +1,10 @@
+{
+  "marca": "PAU 18K",
+  "slug": "pau18k",
+  "restaurant_id_reportado": "a02823ae-a54d-4115-91c6-2cb7d02c8bde",
+  "whatsapp_confirmado_previamente": "584245163303",
+  "instagram_confirmado_previamente": "by.pau18k",
+  "accion": "Integrar nuevos productos; no reimportar el catálogo anterior; conservar configuración actual",
+  "correo": null,
+  "instruccion_datos_faltantes": "Mantener null/en blanco; nunca sustituir por cero ni inventar"
+}

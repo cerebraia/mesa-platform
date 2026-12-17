@@ -1,0 +1,28 @@
+Integra esta NUEVA carga de PAU 18K en el repositorio real de Wa Catalog. Lee AGENTS.md y LEEME.md del paquete antes de modificar.
+
+Identifica la tienda por slug pau18k y contrasta con el ID reportado a02823ae-a54d-4115-91c6-2cb7d02c8bde. Conserva su logo, identidad visual, dominio, contactos, propietario y configuración. No cambies otras tiendas ni recuperes los productos antiguos: el usuario pidió sustituirlos y reportó que la limpieza estaba lista. Verifica ese estado antes de importar. Si hay productos actuales, identifica cuáles pertenecen a esta nueva carga y evita borrarlos o duplicarlos indiscriminadamente.
+
+FUENTE DE DATOS
+Usa datos/productos.json como fuente principal. Hay 16 modelos y 24 filas de precios/variantes. Los SKU PAU-N01…PAU-N16 son identificadores internos nuevos y los nombres son descriptivos provisionales. Conserva precios exactos por variante en centavos, nunca como recargos sobre el mínimo por accidente. CSV es una vista auxiliar, no contiene por sí solo toda la estructura de opciones.
+
+MODELO 1
+Un producto de $15 con selección obligatoria de color y tejido. Foto-01 muestra colores; foto-02 y foto-03 son las dos referencias de tejido, no productos adicionales. Las combinaciones color/tejido no cambian el precio. Si el esquema requiere variantes combinadas, generar combinaciones sin inventar stock, sin generar fotos nuevas y conservando las referencias visuales. La foto que tiene dos pulseras no autoriza cobrar o enviar un par. Los nombres de color son descriptivos; no asumir códigos exactos ni equivalencia con stock.
+
+RESTO DE MODELOS
+Las medidas explícitas 3 mm y 4 mm generan variantes con sus respectivos precios. Las referencias #3, #4, #5, #6 y #7 se conservan literalmente; balin_mm queda null para ellas. No convertirlas a milímetros sin confirmación. Unidad de venta solo se confirmó expresamente como cada una en modelos 2 y 9; en los demás no inventar sets ni cantidades incluidas. Categoria, talla y stock desconocidos quedan en blanco. No publicar categorías Bebés/Adultos basándose en los datos de la carga anterior.
+
+MODELO 14 Y PENDIENTES
+Modelo 14 sin precio: conservar null. Si el sistema admite de forma comprobada “Consultar precio”, usarlo sin mostrar $0, sin permitir una compra gratuita y sin computar total definitivo; si no lo admite, dejar únicamente este producto en borrador y continuar con los demás. Fotos 19 y 20 están incluidas en datos/fotos_sin_producto.json para identificarlas después: no crear productos, asignar precio ni vincularlas a otro modelo.
+
+FOTOS ORIGINALES
+Usa exclusivamente imagenes_1080/. Son las 20 imágenes reales del cliente, adaptadas por proporción a 1080x1080 con margen blanco. No se ha eliminado el fondo, manos, tarjetas, logotipos ni textos. El cliente pidió conservar sus mismas fotos: NO usar IA, recrear, borrar precios, cambiar fondos, reconstruir balines ni retocar el producto. No usar ninguna imagen generada en paquetes previos. originales/ y el manifiesto permiten rastrear la fuente.
+
+Algunas fotos contienen precios/promociones antiguos (por ejemplo foto-18 dice REF 180$ y el modelo 16 tiene precio confirmado de $240). El precio estructurado más reciente del usuario es el válido. Conserva la foto por instrucción expresa, registra el conflicto en el informe y no copies textos promocionales antiguos a las fichas. No inventes garantías por el texto de las tarjetas.
+
+DESCRIPCION COMUN
+Incluye en todos los modelos la descripcion de personalización de productos.json: herrajes únicamente por encargo, sujetos a disponibilidad y cotización por WhatsApp. Esto no significa que todos los herrajes estén incluidos en el precio base.
+
+IMPLEMENTACION
+Revisa el esquema real y crea un importador idempotente por tienda+SKU con modo simulación, registro de cambios y posibilidad de reversión de esta carga. No expongas credenciales ni las añadas al paquete. Usa el pipeline existente; comprueba que no recorte las fotos y evita recomprimir sin necesidad. Muestra las fotos completas con contain. Mantén selección de variante/color/tejido en carrito y mensaje WhatsApp. No inventar stock: usa el mecanismo existente para productos sin inventario cuantificado.
+
+Carga los datos que tengan correspondencia clara y deja vacíos los faltantes; no frenes toda la importación por ellos. Verifica antes de publicar cualquier configuración que pudiera mostrar productos sin precio como gratuitos. No envíes mensajes reales ni pedidos de prueba a clientes. Entrega URL de revisión accesible, lista de modelos cargados, pendientes, SHA si hubo código y evidencias: BD, imágenes decodificadas, pruebas automatizadas y navegador móvil/escritorio. No afirmes publicación/despliegue solo por ejecutar push o build.
