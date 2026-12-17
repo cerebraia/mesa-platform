@@ -1,0 +1,9 @@
+item_lote,id_externo,nombre,precio_usd,precio_centavos,balin_mm,referencias_balines,imagenes,color_confirmado,estado_sugerido
+1,PAU-L2-01,"Pulsera — Lote 2, modelo 01",120,12000,,#4,imagenes_1080/foto-01.webp,,listo_para_integrar
+2,PAU-L2-02,"Pulsera — Lote 2, modelo 02",240,24000,,#7 | #6 | #5 | #3,imagenes_1080/foto-02.webp,,listo_para_integrar
+3,PAU-L2-03,"Pulsera — Lote 2, modelo 03",220,22000,,#4,imagenes_1080/foto-03.webp,,listo_para_integrar
+4,PAU-L2-04,"Pulsera — Lote 2, modelo 04",65,6500,4,,imagenes_1080/foto-04.webp,,listo_para_integrar
+5,PAU-L2-05,"Pulsera — Lote 2, modelo 05",35,3500,4,,imagenes_1080/foto-05.webp,,listo_para_integrar
+6,PAU-L2-06,"Pulsera — Lote 2, modelo 06",35,3500,4,,,,borrador_sin_imagen
+10,PAU-L2-10,"Pulsera — Lote 2, modelo 10",120,12000,4,,imagenes_1080/foto-10.webp,Vinotinto,listo_para_integrar
+11,PAU-L2-11,Pulsera de protección — Lote 2,60,6000,4,,imagenes_1080/foto-11.webp,,listo_para_integrar

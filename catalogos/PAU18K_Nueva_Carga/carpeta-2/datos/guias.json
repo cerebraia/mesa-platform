@@ -1,0 +1,46 @@
+{
+  "item_7": {
+    "tipo": "guia_personalizacion",
+    "precio": null,
+    "referencias_balines": [
+      "#3",
+      "#4",
+      "#5",
+      "#6",
+      "#7",
+      "#8"
+    ],
+    "imagen": "guias/tamanos-balines.webp",
+    "nota": "No es producto de $35. Archivos 06 y 07 son idénticos; falta foto del item 6."
+  },
+  "item_8": {
+    "tipo": "paleta_colores",
+    "colores": [
+      "Azul marino",
+      "Blanco perla",
+      "Azul eléctrico",
+      "Rosa pastel",
+      "Azul cielo",
+      "Rojo",
+      "Verde bosque",
+      "Beige arena",
+      "Negro",
+      "Chocolate",
+      "Vinotinto"
+    ],
+    "imagen": "guias/paleta-con-vinotinto.webp",
+    "origen": "Paleta editada con IA por solicitud; muestras ilustrativas, no fotos de stock."
+  },
+  "item_9": {
+    "tipo": "guia_dijes",
+    "imagen": "guias/variedad-dijes.webp",
+    "por_encargo": true,
+    "consultar_disponibilidad": true,
+    "precio": null
+  },
+  "aviso_personalizacion": {
+    "imagen": "guias/personaliza-tu-pulsera.webp",
+    "texto": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "origen": "Imagen informativa generada con IA; no es producto."
+  }
+}

@@ -1,0 +1,17 @@
+Integra únicamente carpeta-2 al catálogo existente PAU 18K (slug pau18k, ID reportado a02823ae-a54d-4115-91c6-2cb7d02c8bde). Lee AGENTS.md, LEEME.md, datos/productos.json y datos/guias.json. Conserva la identidad, configuración y todos los productos previos; no toques otras tiendas. No ejecutar la instrucción antigua de borrar todo.
+
+Revisa el esquema real y adapta los datos mediante importador idempotente por tienda y referencia de origen. Hay 8 fichas comerciales: ítems 1,2,3,4,5,6,10,11. Los ítems 7,8,9 son guías y no generan productos, variantes con precio ni entradas de carrito. El aviso de personalización debe verse como información de la tienda y/o galería de ayuda, nunca como producto gratuito.
+
+Ítems 1 y 2 resuelven las fotos 19 y 20 pendientes de la carga anterior. Vincula por imagen original/manifiesto, no solo por precio o similitud; no confundas el modelo previo de $120 con la misma ficha automáticamente. Si esos pendientes ya se integraron, actualiza los datos de esa ficha sin duplicarla; si no, crea una sola vez. No recrear los 16 productos anteriores.
+
+Ítem 6: $35 y 4 mm, sin foto confirmada. Déjalo en borrador sin imagen; no usar la guía de tamaños como su foto. Las fuentes 06 y 07 son duplicados idénticos de la guía. Continúa con el resto sin inventar lo faltante.
+
+Ítem 11: incorporar a Protección, $60 CADA UNA, 4 mm. Una foto con tres pulseras no implica un set de $60. Preservar la elección del modelo/color en carrito y WhatsApp mediante opciones existentes; no inventar nombres o cantidades de stock. No sobrescribir los precios de protección anteriores.
+
+Ítem 10: $120, 4 mm, color Vinotinto. Añadir Vinotinto a las opciones de color aplicables y usar guias/paleta-con-vinotinto.webp como guía informativa. La paleta tiene 11 colores, no garantiza stock de todas las combinaciones. Guía dijes: herrajes solo por encargo, consultar disponibilidad; no generar productos/precios individuales desde los pesos visibles.
+
+Descripción común: personalización a gusto y presupuesto; precio depende de cantidad y tamaño de balines y herrajes elegidos. Mantener precios base escritos para estos modelos; personalizaciones por cotización, sin fórmula o recargos inventados. Guardar # como referencia literal, no convertirlo a mm. Vacíos/null no son $0. Nunca publicar productos gratuitos por falta de datos.
+
+Usar fotos reales en imagenes_1080 sin retocarlas, recortarlas ni recrearlas; mostrar con contain. Las únicas imágenes generadas autorizadas son las dos guías en guias/. No subir originales ni índice. Precio escrito más reciente prevalece sobre promociones dentro de una foto (ítem 4: $65, aunque imagen diga desde $30). No copiar garantías automáticamente de las tarjetas.
+
+Verifica dimensiones y carga de imágenes, ausencia de duplicados, precios en centavos, aislamiento por tienda, flujo variante/carrito/WhatsApp y revisión móvil/escritorio. No enviar pedidos reales. Entrega URL de revisión y reporte de cargados, actualizados y pendientes. No afirmar publicación o despliegue sin verificarlo.

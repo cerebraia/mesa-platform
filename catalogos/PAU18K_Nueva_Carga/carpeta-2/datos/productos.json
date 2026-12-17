@@ -1,0 +1,201 @@
+[
+  {
+    "item_lote": 1,
+    "id_externo": "PAU-L2-01",
+    "nombre": "Pulsera — Lote 2, modelo 01",
+    "nombre_provisional": true,
+    "precio_usd": 120,
+    "precio_centavos": 12000,
+    "moneda": "USD",
+    "balin_mm": null,
+    "referencias_balines": [
+      "#4"
+    ],
+    "imagenes": [
+      "imagenes_1080/foto-01.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": {
+      "foto_pendiente": 19,
+      "accion": "Identificar el pendiente por contenido; completar sin duplicar"
+    },
+    "notas": []
+  },
+  {
+    "item_lote": 2,
+    "id_externo": "PAU-L2-02",
+    "nombre": "Pulsera — Lote 2, modelo 02",
+    "nombre_provisional": true,
+    "precio_usd": 240,
+    "precio_centavos": 24000,
+    "moneda": "USD",
+    "balin_mm": null,
+    "referencias_balines": [
+      "#7",
+      "#6",
+      "#5",
+      "#3"
+    ],
+    "imagenes": [
+      "imagenes_1080/foto-02.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": {
+      "foto_pendiente": 20,
+      "accion": "Identificar el pendiente por contenido; completar sin duplicar"
+    },
+    "notas": []
+  },
+  {
+    "item_lote": 3,
+    "id_externo": "PAU-L2-03",
+    "nombre": "Pulsera — Lote 2, modelo 03",
+    "nombre_provisional": true,
+    "precio_usd": 220,
+    "precio_centavos": 22000,
+    "moneda": "USD",
+    "balin_mm": null,
+    "referencias_balines": [
+      "#4"
+    ],
+    "imagenes": [
+      "imagenes_1080/foto-03.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": null,
+    "notas": []
+  },
+  {
+    "item_lote": 4,
+    "id_externo": "PAU-L2-04",
+    "nombre": "Pulsera — Lote 2, modelo 04",
+    "nombre_provisional": true,
+    "precio_usd": 65,
+    "precio_centavos": 6500,
+    "moneda": "USD",
+    "balin_mm": 4,
+    "referencias_balines": [],
+    "imagenes": [
+      "imagenes_1080/foto-04.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": null,
+    "notas": []
+  },
+  {
+    "item_lote": 5,
+    "id_externo": "PAU-L2-05",
+    "nombre": "Pulsera — Lote 2, modelo 05",
+    "nombre_provisional": true,
+    "precio_usd": 35,
+    "precio_centavos": 3500,
+    "moneda": "USD",
+    "balin_mm": 4,
+    "referencias_balines": [],
+    "imagenes": [
+      "imagenes_1080/foto-05.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": null,
+    "notas": []
+  },
+  {
+    "item_lote": 6,
+    "id_externo": "PAU-L2-06",
+    "nombre": "Pulsera — Lote 2, modelo 06",
+    "nombre_provisional": true,
+    "precio_usd": 35,
+    "precio_centavos": 3500,
+    "moneda": "USD",
+    "balin_mm": 4,
+    "referencias_balines": [],
+    "imagenes": [],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": null,
+    "grupo_sugerido": null,
+    "estado_sugerido": "borrador_sin_imagen",
+    "enlace_carga_anterior": null,
+    "notas": []
+  },
+  {
+    "item_lote": 10,
+    "id_externo": "PAU-L2-10",
+    "nombre": "Pulsera — Lote 2, modelo 10",
+    "nombre_provisional": true,
+    "precio_usd": 120,
+    "precio_centavos": 12000,
+    "moneda": "USD",
+    "balin_mm": 4,
+    "referencias_balines": [],
+    "imagenes": [
+      "imagenes_1080/foto-10.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": null,
+    "color_confirmado": "Vinotinto",
+    "grupo_sugerido": null,
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": null,
+    "notas": []
+  },
+  {
+    "item_lote": 11,
+    "id_externo": "PAU-L2-11",
+    "nombre": "Pulsera de protección — Lote 2",
+    "nombre_provisional": true,
+    "precio_usd": 60,
+    "precio_centavos": 6000,
+    "moneda": "USD",
+    "balin_mm": 4,
+    "referencias_balines": [],
+    "imagenes": [
+      "imagenes_1080/foto-11.webp"
+    ],
+    "descripcion": "Personaliza tu pulsera a tu gusto y presupuesto. El precio varía según la cantidad y el tamaño de los balines y los herrajes elegidos. Los herrajes se trabajan solo por encargo; consulta disponibilidad y cotización por WhatsApp.",
+    "stock": null,
+    "talla": null,
+    "unidad_venta": "cada una",
+    "color_confirmado": null,
+    "grupo_sugerido": "Protección",
+    "estado_sugerido": "listo_para_integrar",
+    "enlace_carga_anterior": null,
+    "notas": [
+      "Precio por pulsera individual, no por conjunto. Variantes visuales en la misma foto: identificar por selección, no crear 3 productos iguales."
+    ]
+  }
+]
