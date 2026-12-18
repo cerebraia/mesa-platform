@@ -1,0 +1,37 @@
+﻿source_ref,nombre,peso_g_proporcionado,codigo_cliente,precio_usd,moneda,imagen,is_published,pendientes
+CAR-001,Flor de Manzanilla Carmela,10,750606591646,0.52,USD,imagenes/productos/CAR-001-01.webp,false,
+CAR-002,Levadura instantánea Carmela,30,750606591640,0.80,USD,imagenes/productos/CAR-002-01.webp,false,
+CAR-003,Semillas de Chía,30,750606591682,1.28,USD,imagenes/productos/CAR-003-01.webp,false,Peso: lista 30 g; empaque visible 20 g. Confirmar antes de publicar.
+CAR-004,Orégano molido,30,750606591660,0.47,USD,imagenes/productos/CAR-004-01.webp,false,
+CAR-005,Orégano entero,10,75060659133,0.25,USD,imagenes/productos/CAR-005-01.webp,false,Código de lista 75060659133 difiere del empaque (lectura candidata 750606591635). Confirmar.
+CAR-006,Cebolla molida,30,750606591655,0.90,USD,imagenes/productos/CAR-006-01.webp,false,
+CAR-007,Pimienta negra molida,20,750606591638,0.72,USD,imagenes/productos/CAR-007-01.webp,false,
+CAR-008,Paprika dulce,30,750606591631,0.50,USD,imagenes/productos/CAR-008-01.webp,false,
+CAR-009,Carmencita,25,750606591680,0.35,USD,imagenes/productos/CAR-009-01.webp,false,
+CAR-010,Pimienta negra entera,15,750606591639,0.60,USD,imagenes/productos/CAR-010-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-011,Clavitos dulces,15,750606591641,1.15,USD,imagenes/productos/CAR-011-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-012,Adobo completo Carmela,30,750606591612,0.20,USD,imagenes/productos/CAR-012-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-013,Jengibre molido,30,750606591656,0.85,USD,imagenes/productos/CAR-013-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-014,Sana-Todo Carmela,10,750606591649,0.37,USD,imagenes/productos/CAR-014-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-015,Máx Ajo Importado,30,750606591663,0.82,USD,imagenes/productos/CAR-015-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-016,Sopita de pollo con fideos,60,750606591681,0.85,USD,imagenes/productos/CAR-016-01.webp,false,Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-017,Onoto en grano,30,750606591619,0.40,USD,imagenes/productos/CAR-017-01.webp,false,Peso: lista 30 g; empaque parece indicar 20 g. Confirmar con el cliente. | Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación.
+CAR-018,Comino molido,15,750606591637,0.61,USD,imagenes/productos/CAR-018-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-019,Curry molido,35,750606591644,0.43,USD,imagenes/productos/CAR-019-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-020,Ajo Mix,30,750606591634,0.67,USD,imagenes/productos/CAR-020-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-021,Caldo de pollo (Cubito),45,7506065916479,0.30,USD,imagenes/productos/CAR-021-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original. | Código aportado 7506065916479: comprobar contra etiqueta; no corregido automáticamente.
+CAR-022,Anís estrellado,10,750606591658,0.63,USD,imagenes/productos/CAR-022-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-023,Canela entera,15,750606591657,0.65,USD,imagenes/productos/CAR-023-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-024,Canela molida,15,750606591645,0.41,USD,imagenes/productos/CAR-024-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-025,AJI-NO-MOTO,30,750606591614,0.25,USD,imagenes/productos/CAR-025-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-026,Sabroseador,50,750606591628,0.65,USD,imagenes/productos/CAR-026-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-027,Polvo para hornear,60,750606591624,0.67,USD,imagenes/productos/CAR-027-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-028,Romero,10,750606591687,0.36,USD,imagenes/productos/CAR-028-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-029,Flor de Jamaica,10,750606591642,0.25,USD,imagenes/productos/CAR-029-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-030,Bicarbonato de sodio (SODA),30,750606591604,0.39,USD,imagenes/productos/CAR-030-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-031,Hojas de laurel,5,750606591654,0.20,USD,imagenes/productos/CAR-031-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-032,Comino en grano,15,750606591653,0.70,USD,imagenes/productos/CAR-032-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-033,Comino Completo,120,750606591613,0.73,USD,imagenes/productos/CAR-033-01.webp,false,"Edición de fondo con IA pendiente de revisión de fidelidad contra el original. | Cliente solicita conservar Comino Completo 120 g a $0,73; foto suministrada dice Sabroseador. Cliente corregirá después. No usar esta foto como identificación validada."
+CAR-034,Bicarbonato de sodio (SODA),120,750606591620,1.80,USD,imagenes/productos/CAR-034-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-035,Polvo para hornear,120,750606591623,1.90,USD,imagenes/productos/CAR-035-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.
+CAR-036,Aliño preparado,200,750606591688,1.30,USD,imagenes/productos/CAR-036-01.webp,false,Edición de fondo con IA pendiente de revisión de fidelidad contra el original.

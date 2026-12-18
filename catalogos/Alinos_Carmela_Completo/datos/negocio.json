@@ -1,0 +1,28 @@
+{
+  "nombre": "Aliños Carmela",
+  "slug_propuesto": "alinos-carmela",
+  "fabricante": "Emprendimiento Miguel Cammarata",
+  "rif": "J-506065916",
+  "permiso_sanitario_reportado": "FAL-TIPO 1-000742114",
+  "direccion": "Urb. Josefa Camejo, Calle 03, Qta. Carmela Nro. 32, Santa Ana de Coro, Estado Falcón, Venezuela",
+  "whatsapp": "+584241186360",
+  "email_propietario": "alimentoscarmela@gmail.com",
+  "instagram": "https://www.instagram.com/alimentos.carmela/",
+  "tiktok": "https://www.tiktok.com/@alinos_carmela_",
+  "plan_solicitado": "Plan Personalizado",
+  "condiciones_plan_reportadas": {
+    "precio_mensual_usd": 20,
+    "limite_productos": 100
+  },
+  "delivery": null,
+  "envios": null,
+  "horarios": null,
+  "metodos_pago": null,
+  "colores_propuestos": {
+    "fondo": "#FFF9EF",
+    "tarjetas": "#FFFFFF",
+    "primario": "#C90012",
+    "texto": "#242020"
+  },
+  "logo": "marca/logo.webp"
+}

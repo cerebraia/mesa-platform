@@ -1,0 +1,1017 @@
+[
+  {
+    "source_ref": "CAR-001",
+    "nombre": "Flor de Manzanilla Carmela",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "750606591646",
+    "codigo_confirmado": "750606591646",
+    "precio_usd": 0.52,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Flor de Manzanilla Carmela. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-001-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-002",
+    "nombre": "Levadura instantánea Carmela",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591640",
+    "codigo_confirmado": "750606591640",
+    "precio_usd": 0.8,
+    "moneda": "USD",
+    "categoria_propuesta": "Repostería",
+    "descripcion": "Levadura instantánea Carmela. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-002-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-003",
+    "nombre": "Semillas de Chía",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": null,
+    "codigo_cliente": "750606591682",
+    "codigo_confirmado": "750606591682",
+    "precio_usd": 1.28,
+    "moneda": "USD",
+    "categoria_propuesta": "Semillas",
+    "descripcion": "Semillas de Chía. Presentación pendiente de confirmar.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-003-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Peso: lista 30 g; empaque visible 20 g. Confirmar antes de publicar."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-004",
+    "nombre": "Orégano molido",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591660",
+    "codigo_confirmado": "750606591660",
+    "precio_usd": 0.47,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Orégano molido. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-004-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-005",
+    "nombre": "Orégano entero",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "75060659133",
+    "codigo_confirmado": null,
+    "precio_usd": 0.25,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Orégano entero. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-005-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Código de lista 75060659133 difiere del empaque (lectura candidata 750606591635). Confirmar."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-006",
+    "nombre": "Cebolla molida",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591655",
+    "codigo_confirmado": "750606591655",
+    "precio_usd": 0.9,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Cebolla molida. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-006-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-007",
+    "nombre": "Pimienta negra molida",
+    "peso_g_proporcionado": 20,
+    "peso_g_confirmado": 20,
+    "codigo_cliente": "750606591638",
+    "codigo_confirmado": "750606591638",
+    "precio_usd": 0.72,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Pimienta negra molida. Presentación de 20 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-007-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-008",
+    "nombre": "Paprika dulce",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591631",
+    "codigo_confirmado": "750606591631",
+    "precio_usd": 0.5,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Paprika dulce. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-008-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-009",
+    "nombre": "Carmencita",
+    "peso_g_proporcionado": 25,
+    "peso_g_confirmado": 25,
+    "codigo_cliente": "750606591680",
+    "codigo_confirmado": "750606591680",
+    "precio_usd": 0.35,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Carmencita. Presentación de 25 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-009-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": false,
+        "aprobada_publicacion": true
+      }
+    ],
+    "is_published": false,
+    "pendientes": [],
+    "estado": "borrador",
+    "pendiente_publicacion": false
+  },
+  {
+    "source_ref": "CAR-010",
+    "nombre": "Pimienta negra entera",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591639",
+    "codigo_confirmado": "750606591639",
+    "precio_usd": 0.6,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Pimienta negra entera. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-010-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021103).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-011",
+    "nombre": "Clavitos dulces",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591641",
+    "codigo_confirmado": "750606591641",
+    "precio_usd": 1.15,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Clavitos dulces. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-011-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021116).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-012",
+    "nombre": "Adobo completo Carmela",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591612",
+    "codigo_confirmado": "750606591612",
+    "precio_usd": 0.2,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Adobo completo Carmela. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-012-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021152).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-013",
+    "nombre": "Jengibre molido",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591656",
+    "codigo_confirmado": "750606591656",
+    "precio_usd": 0.85,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Jengibre molido. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-013-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021157).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-014",
+    "nombre": "Sana-Todo Carmela",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "750606591649",
+    "codigo_confirmado": "750606591649",
+    "precio_usd": 0.37,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Sana-Todo Carmela. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-014-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021220).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-015",
+    "nombre": "Máx Ajo Importado",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591663",
+    "codigo_confirmado": "750606591663",
+    "precio_usd": 0.82,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Máx Ajo Importado. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-015-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021232).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-016",
+    "nombre": "Sopita de pollo con fideos",
+    "peso_g_proporcionado": 60,
+    "peso_g_confirmado": 60,
+    "codigo_cliente": "750606591681",
+    "codigo_confirmado": "750606591681",
+    "precio_usd": 0.85,
+    "moneda": "USD",
+    "categoria_propuesta": "Sopas",
+    "descripcion": "Sopita de pollo con fideos. Presentación de 60 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-016-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021245).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-017",
+    "nombre": "Onoto en grano",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": null,
+    "codigo_cliente": "750606591619",
+    "codigo_confirmado": "750606591619",
+    "precio_usd": 0.4,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Onoto en grano. Presentación pendiente de confirmar.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-017-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-021259).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Peso: lista 30 g; empaque parece indicar 20 g. Confirmar con el cliente.",
+      "Imagen con edición de fondo por IA: revisar fidelidad de etiqueta y código contra original; no aprobada para publicación."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-018",
+    "nombre": "Comino molido",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591637",
+    "codigo_confirmado": "750606591637",
+    "precio_usd": 0.61,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Comino molido. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-018-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-022802).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-019",
+    "nombre": "Curry molido",
+    "peso_g_proporcionado": 35,
+    "peso_g_confirmado": 35,
+    "codigo_cliente": "750606591644",
+    "codigo_confirmado": "750606591644",
+    "precio_usd": 0.43,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Curry molido. Presentación de 35 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-019-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023239).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-020",
+    "nombre": "Ajo Mix",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591634",
+    "codigo_confirmado": "750606591634",
+    "precio_usd": 0.67,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Ajo Mix. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-020-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023255).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-021",
+    "nombre": "Caldo de pollo (Cubito)",
+    "peso_g_proporcionado": 45,
+    "peso_g_confirmado": 45,
+    "codigo_cliente": "7506065916479",
+    "codigo_confirmado": null,
+    "precio_usd": 0.3,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Caldo de pollo (Cubito). Presentación de 45 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-021-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023308).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original.",
+      "Código aportado 7506065916479: comprobar contra etiqueta; no corregido automáticamente."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-022",
+    "nombre": "Anís estrellado",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "750606591658",
+    "codigo_confirmado": "750606591658",
+    "precio_usd": 0.63,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Anís estrellado. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-022-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023457).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-023",
+    "nombre": "Canela entera",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591657",
+    "codigo_confirmado": "750606591657",
+    "precio_usd": 0.65,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Canela entera. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-023-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023508).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-024",
+    "nombre": "Canela molida",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591645",
+    "codigo_confirmado": "750606591645",
+    "precio_usd": 0.41,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Canela molida. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-024-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023518).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-025",
+    "nombre": "AJI-NO-MOTO",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591614",
+    "codigo_confirmado": "750606591614",
+    "precio_usd": 0.25,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "AJI-NO-MOTO. Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-025-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023605).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-026",
+    "nombre": "Sabroseador",
+    "peso_g_proporcionado": 50,
+    "peso_g_confirmado": 50,
+    "codigo_cliente": "750606591628",
+    "codigo_confirmado": "750606591628",
+    "precio_usd": 0.65,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Sabroseador. Presentación de 50 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-026-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023615).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-027",
+    "nombre": "Polvo para hornear",
+    "peso_g_proporcionado": 60,
+    "peso_g_confirmado": 60,
+    "codigo_cliente": "750606591624",
+    "codigo_confirmado": "750606591624",
+    "precio_usd": 0.67,
+    "moneda": "USD",
+    "categoria_propuesta": "Repostería",
+    "descripcion": "Polvo para hornear. Presentación de 60 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-027-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023946).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-028",
+    "nombre": "Romero",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "750606591687",
+    "codigo_confirmado": "750606591687",
+    "precio_usd": 0.36,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Romero. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-028-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-023958).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-029",
+    "nombre": "Flor de Jamaica",
+    "peso_g_proporcionado": 10,
+    "peso_g_confirmado": 10,
+    "codigo_cliente": "750606591642",
+    "codigo_confirmado": "750606591642",
+    "precio_usd": 0.25,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Flor de Jamaica. Presentación de 10 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-029-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024007).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-030",
+    "nombre": "Bicarbonato de sodio (SODA)",
+    "peso_g_proporcionado": 30,
+    "peso_g_confirmado": 30,
+    "codigo_cliente": "750606591604",
+    "codigo_confirmado": "750606591604",
+    "precio_usd": 0.39,
+    "moneda": "USD",
+    "categoria_propuesta": "Repostería",
+    "descripcion": "Bicarbonato de sodio (SODA). Presentación de 30 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-030-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024014).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-031",
+    "nombre": "Hojas de laurel",
+    "peso_g_proporcionado": 5,
+    "peso_g_confirmado": 5,
+    "codigo_cliente": "750606591654",
+    "codigo_confirmado": "750606591654",
+    "precio_usd": 0.2,
+    "moneda": "USD",
+    "categoria_propuesta": "Hierbas e infusiones",
+    "descripcion": "Hojas de laurel. Presentación de 5 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-031-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024025).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-032",
+    "nombre": "Comino en grano",
+    "peso_g_proporcionado": 15,
+    "peso_g_confirmado": 15,
+    "codigo_cliente": "750606591653",
+    "codigo_confirmado": "750606591653",
+    "precio_usd": 0.7,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Comino en grano. Presentación de 15 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-032-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024035).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-033",
+    "nombre": "Comino Completo",
+    "peso_g_proporcionado": 120,
+    "peso_g_confirmado": 120,
+    "codigo_cliente": "750606591613",
+    "codigo_confirmado": null,
+    "precio_usd": 0.73,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Comino Completo. Presentación de 120 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-033-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024047).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original.",
+      "Cliente solicita conservar Comino Completo 120 g a $0,73; foto suministrada dice Sabroseador. Cliente corregirá después. No usar esta foto como identificación validada."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-034",
+    "nombre": "Bicarbonato de sodio (SODA)",
+    "peso_g_proporcionado": 120,
+    "peso_g_confirmado": 120,
+    "codigo_cliente": "750606591620",
+    "codigo_confirmado": "750606591620",
+    "precio_usd": 1.8,
+    "moneda": "USD",
+    "categoria_propuesta": "Repostería",
+    "descripcion": "Bicarbonato de sodio (SODA). Presentación de 120 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-034-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024057).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-035",
+    "nombre": "Polvo para hornear",
+    "peso_g_proporcionado": 120,
+    "peso_g_confirmado": 120,
+    "codigo_cliente": "750606591623",
+    "codigo_confirmado": "750606591623",
+    "precio_usd": 1.9,
+    "moneda": "USD",
+    "categoria_propuesta": "Repostería",
+    "descripcion": "Polvo para hornear. Presentación de 120 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-035-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024106).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  },
+  {
+    "source_ref": "CAR-036",
+    "nombre": "Aliño preparado",
+    "peso_g_proporcionado": 200,
+    "peso_g_confirmado": 200,
+    "codigo_cliente": "750606591688",
+    "codigo_confirmado": "750606591688",
+    "precio_usd": 1.3,
+    "moneda": "USD",
+    "categoria_propuesta": "Especias y condimentos",
+    "descripcion": "Aliño preparado. Presentación de 200 g.",
+    "imagenes": [
+      {
+        "ruta": "imagenes/productos/CAR-036-01.webp",
+        "position": 0,
+        "image_fit": "contain",
+        "edicion_fondo": true,
+        "aprobada_publicacion": false,
+        "uso": "propuesta_fondo_blanco_requiere_revision",
+        "original": "originales/image(20261218-024118).webp"
+      }
+    ],
+    "is_published": false,
+    "pendientes": [
+      "Edición de fondo con IA pendiente de revisión de fidelidad contra el original."
+    ],
+    "estado": "borrador",
+    "pendiente_publicacion": true
+  }
+]
