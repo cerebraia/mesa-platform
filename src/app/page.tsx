@@ -401,24 +401,13 @@ export default function Home() {
         <section id="planes" className="lp-section container">
           <h2 className="lp-section-h2" data-animate>Planes.</h2>
           <p className="lp-plans-sub" data-animate>
-            Precios mensuales por negocio, en USD. Sin comisiones por producto ni por pedido.
+            Tres planes por negocio, en USD. Sin comisiones por producto ni por pedido.
           </p>
-
-          <div className="lp-plans-value" data-animate>
-            <p className="lp-plans-value-title">
-              Te entregamos tu catálogo configurado y con tus productos cargados.
-            </p>
-            <p className="lp-plans-value-body">
-              Tú nos envías las fotos, precios y datos. Nosotros hacemos la configuración inicial
-              y la carga de productos hasta el límite del plan. Después recibes acceso para actualizar
-              tu catálogo, con mantenimiento y soporte incluidos.
-            </p>
-          </div>
 
           <div className="lp-plan-grid" data-stagger>
             {PLAN_CATALOG.map((plan) => {
               const featured = !!plan.badge;
-              const isPro    = plan.code === "premium";
+              const isNegocio = plan.code === "wac-negocio";
               return (
                 <article
                   key={plan.code}
@@ -434,32 +423,36 @@ export default function Home() {
                   </div>
                   <div className="lp-plan-price-row">
                     <span className="lp-plan-price">
-                      {(plan.price_cents / 100).toFixed(2)}
+                      {(plan.price_cents / 100).toFixed(0)}
                     </span>
-                    <span className="lp-plan-currency">USD/mes</span>
+                    <span className="lp-plan-currency">USD</span>
                   </div>
-                  <p className="lp-plan-billing">por negocio · facturación mensual</p>
                   <div className="lp-plan-limits">
                     <span><strong>{plan.max_products}</strong> productos</span>
                     <span>·</span>
-                    <span>
-                      <strong>{plan.max_members}</strong>{" "}
-                      {plan.max_members === 1 ? "usuario" : "usuarios"}
-                    </span>
+                    <span><strong>{plan.max_images_per_product}</strong> fotos/prod</span>
+                    {plan.max_members > 1 && (
+                      <>
+                        <span>·</span>
+                        <span><strong>{plan.max_members}</strong> accesos</span>
+                      </>
+                    )}
                   </div>
                   <ul className="lp-plan-feats">
                     {plan.features.map((f) => (
                       <li key={f}><CheckIcon /><span>{f}</span></li>
                     ))}
                   </ul>
-                  <p className="lp-plan-initial-note">
-                    La carga inicial depende del material que nos entregues y del límite del plan.
-                  </p>
+                  {isNegocio && (
+                    <p className="lp-plan-initial-note">
+                      El registro y la renovación del dominio se cobran aparte con tu proveedor de DNS.
+                    </p>
+                  )}
                   <PlanCtaLink
                     href={mesaWaHref(plan.wa_message)}
                     planCode={plan.code}
                     featured={featured}
-                    isPro={isPro}
+                    isPro={isNegocio}
                   />
                   <p className="lp-plan-cta-note">
                     Consulta por WhatsApp · sin cargo inmediato
@@ -468,11 +461,6 @@ export default function Home() {
               );
             })}
           </div>
-
-          <p className="lp-plans-domain">
-            El dominio propio se compra y renueva aparte con tu proveedor de DNS.
-            Wa Catálogo configura la conexión una vez que el dominio esté activo.
-          </p>
         </section>
 
         {/* ── 8. FAQ ───────────────────────────────────────────────────────── */}

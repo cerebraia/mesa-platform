@@ -102,7 +102,7 @@ export function NewSubscriptionForm({
                 </span>
               </div>
               <div style={{ color: "#667085", fontSize: 12 }}>
-                Roles: {planDef.allowed_roles.join(", ")}
+                {planDef.allowed_roles && `Roles: ${planDef.allowed_roles.join(", ")}`}
               </div>
               <div style={{ color: "#667085", fontSize: 12 }}>{planDef.description_short}</div>
             </div>

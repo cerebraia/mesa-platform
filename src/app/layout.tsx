@@ -23,7 +23,7 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Wa Catálogo — Tu catálogo digital, listo para compartir",
-  description: "Nosotros configuramos tu catálogo y cargamos tus productos. Tú recibes acceso para actualizarlo, con mantenimiento y soporte incluidos. Planes desde US$20/mes.",
+  description: "Catálogo digital para tu negocio. Muestra productos, recibe consultas o pedidos organizados por WhatsApp. Planes Esencial, Ventas y Negocio.",
   icons: {
     icon:    [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut:[{ url: "/favicon.svg", type: "image/svg+xml" }],

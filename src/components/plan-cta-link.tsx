@@ -33,7 +33,7 @@ export function PlanCtaLink({
       className={`lp-plan-cta${featured ? " lp-plan-cta--featured" : ""}`}
       onClick={handleClick}
     >
-      {isPro ? "Consultar plan Pro" : "Contratar mi catálogo"}
+      {isPro ? "Consultar plan Negocio" : "Consultar por WhatsApp"}
     </a>
   );
 }

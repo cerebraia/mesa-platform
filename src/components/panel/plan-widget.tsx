@@ -104,8 +104,9 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
           {planDef && (
             <p style={{ fontSize: 13, color: "#667085" }}>
               {planDef.price_cents === 0
-                ? "Gratis · US$0/mes"
-                : `US$${(planDef.price_cents / 100).toFixed(2)}/mes · por negocio`}
+                ? "Sin cargo"
+                : `US$${(planDef.price_cents / 100).toFixed(0)}`}
+              {planDef.periodicity_note ? ` · ${planDef.periodicity_note}` : ""}
             </p>
           )}
           {!planDef && (
@@ -160,30 +161,48 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
         </div>
       )}
 
-      {/* Plan features summary */}
+      {/* Plan features and limits */}
       {planDef && (
-        <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16 }}>
-          <p style={{ fontSize: 12, fontWeight: 600, color: "#667085", textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 8 }}>
-            Tu plan incluye
-          </p>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            {planDef.features.map((f) => (
-              <li key={f} style={{ fontSize: 12, color: "#202337", display: "flex", alignItems: "flex-start", gap: 7 }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#703BE6"
-                  strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                  style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                {f}
-              </li>
+        <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          {/* Key limits */}
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {[
+              { label: "Productos activos", value: planDef.max_products },
+              { label: "Fotos por producto", value: planDef.max_images_per_product },
+              { label: "Accesos al panel", value: planDef.max_members },
+            ].map(({ label, value }) => (
+              <div key={label} style={{ background: "var(--soft)", borderRadius: 8, padding: "8px 12px", flex: "1 1 auto", minWidth: 100 }}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#202337" }}>{value}</div>
+                <div style={{ fontSize: 11, color: "#667085" }}>{label}</div>
+              </div>
             ))}
-          </ul>
+          </div>
+          {/* Feature flags */}
+          {planDef.features.length > 0 && (
+            <>
+              <p style={{ fontSize: 11, fontWeight: 600, color: "#667085", textTransform: "uppercase", letterSpacing: ".5px", margin: 0 }}>
+                Incluido
+              </p>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                {planDef.features.map((f) => (
+                  <li key={f} style={{ fontSize: 12, color: "#202337", display: "flex", alignItems: "flex-start", gap: 7 }}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#703BE6"
+                      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                      style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 
       {/* Change plan or expansion */}
       <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16 }}>
-        {(usage.plan_code === "premium" || usage.plan_code === "acompanado") ? (
+        {(usage.plan_code === "wac-negocio" || usage.plan_code === "premium" || usage.plan_code === "acompanado") ? (
           <>
             <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
               ¿Necesitas ampliar tu catálogo?

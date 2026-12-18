@@ -146,6 +146,33 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
   }
 
+  // Check image-per-product limit when uploading a product image (not logo/cover/seo).
+  // Platform admins bypass this check to allow maintenance operations.
+  if (!adminRow && uploadType === "product" && productId) {
+    const svClient = svc();
+    // Get plan limit via RPC
+    const { data: imgLimitRaw } = await svClient
+      .rpc("get_product_image_limit", { p_restaurant_id: restaurantId });
+    const imgLimit = typeof imgLimitRaw === "number" ? imgLimitRaw : 5;
+
+    // Count current images for this product
+    const { count: imgCount } = await svClient
+      .from("product_images")
+      .select("*", { count: "exact", head: true })
+      .eq("product_id", productId)
+      .eq("restaurant_id", restaurantId);
+
+    if (imgCount != null && imgCount >= imgLimit) {
+      return NextResponse.json(
+        {
+          error: `Tu plan permite hasta ${imgLimit} foto${imgLimit === 1 ? "" : "s"} por producto. Este producto ya tiene ${imgCount}. Para añadir más, consulta un cambio de plan.`,
+          hint: "IMAGE_LIMIT_REACHED",
+        },
+        { status: 409 },
+      );
+    }
+  }
+
   // ── Process: resize + convert to WebP ───────────────────────────────────
   let processedBuffer: Buffer;
   let contentType: string;
