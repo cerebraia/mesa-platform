@@ -3426,7 +3426,8 @@ details.lp-faq-item[open] .lp-faq-answer {
 .wsc-vpick-body{padding:16px 20px 4px;overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
 
 /* Price */
-.wsc-vpick-price{font-size:22px;font-weight:700;margin:0 0 16px;letter-spacing:-.5px}
+.wsc-vpick-price{font-size:22px;font-weight:700;margin:0 0 12px;letter-spacing:-.5px}
+.wsc-vpick-desc{font-size:13px;color:var(--muted,#717171);line-height:1.5;margin:0 0 14px}
 
 /* Section */
 .wsc-vpick-section{margin-bottom:18px}

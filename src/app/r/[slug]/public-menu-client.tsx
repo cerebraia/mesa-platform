@@ -2325,6 +2325,11 @@ function SimpleVariantPicker({
           </p>
         )}
 
+        {/* Description */}
+        {product.description && (
+          <p className="wsc-vpick-desc">{product.description}</p>
+        )}
+
         {/* Tallas — chip buttons */}
         {hasVariants && (
           <div className="wsc-vpick-section">
@@ -2773,9 +2778,6 @@ export function PublicMenuClient({
   const [dialogProduct, setDialogProduct] = useState<AnonProduct | null>(null);
   const [step, setStep] = useState<Step>("menu");
   const [cartOpen, setCartOpen] = useState(false);
-  // Set to true inside addToCart when cart transitions from empty → non-empty.
-  // Cleared by the auto-open effect once the product dialog has closed.
-  const shouldAutoOpenRef = useRef(false);
 
   // ── WhatsApp Simple Cart extra state ───────────────────────────────────────
   const [variantPickerProduct, setVariantPickerProduct] = useState<AnonProduct | null>(null);
@@ -2951,9 +2953,6 @@ export function PublicMenuClient({
 
   const addToCart = useCallback((entry: CartEntry) => {
     setCart((prev) => {
-      // Schedule cart auto-open when going from empty → non-empty.
-      // The effect below waits until dialogProduct is null before opening.
-      if (prev.length === 0) shouldAutoOpenRef.current = true;
       const idx = prev.findIndex((e) => e.key === entry.key);
       if (idx >= 0) {
         const updated = [...prev];
@@ -2977,16 +2976,6 @@ export function PublicMenuClient({
 
   const clearCart = useCallback(() => setCart([]), []);
 
-  // Auto-open the cart after the first product is added, but only once the
-  // product modal has closed (requirement: don't open over an open modal).
-  // In whatsapp_simple mode the toast handles this — no auto-open.
-  useEffect(() => {
-    if (isWaSimple) return;
-    if (shouldAutoOpenRef.current && !dialogProduct && !cartOpen) {
-      shouldAutoOpenRef.current = false;
-      setCartOpen(true);
-    }
-  }, [dialogProduct, cartOpen, isWaSimple]);
 
   // ── Quick-add helpers for whatsapp_simple mode ─────────────────────────────
 
@@ -3007,6 +2996,11 @@ export function PublicMenuClient({
   }
 
   function handleFromPicker(entry: CartEntry) {
+    addToCart(entry);
+    setAddedToast({ productName: entry.productName, qty: entry.quantity, priceCents: entry.unitPriceCents * entry.quantity });
+  }
+
+  function handleAddFull(entry: CartEntry) {
     addToCart(entry);
     setAddedToast({ productName: entry.productName, qty: entry.quantity, priceCents: entry.unitPriceCents * entry.quantity });
   }
@@ -3173,13 +3167,11 @@ export function PublicMenuClient({
                   showPrices={showPrices}
                   productUrl={buildProductUrl(catalogUrl, p.id)}
                   onOpen={() => {
-                    if (isWaSimple) {
-                      if (p.product_variants.length === 0 && p.option_groups.length === 0) {
-                        handleQuickAdd(p);
-                      } else {
-                        setVariantPickerProduct(p);
-                      }
+                    if (!catalogOnly && isWaSimple) {
+                      // Simple cart mode: always open product picker (never skip modal)
+                      setVariantPickerProduct(p);
                     } else {
+                      // Catalog-only or full checkout: open product detail dialog
                       setDialogProduct(p);
                     }
                   }}
@@ -3248,10 +3240,11 @@ export function PublicMenuClient({
           primaryColor={primaryColor}
           currency={cur}
           onClose={() => setDialogProduct(null)}
-          onAdd={addToCart}
+          onAdd={handleAddFull}
         />
       )}
-      {!isWaSimple && catalogOnly && dialogProduct && (
+      {/* CatalogProductDialog shown for catalog-only regardless of checkout_mode */}
+      {catalogOnly && dialogProduct && (
         <CatalogProductDialog
           product={dialogProduct}
           imgBase={imgBase}
@@ -3282,8 +3275,8 @@ export function PublicMenuClient({
         />
       )}
 
-      {/* WhatsApp Simple Cart — variant picker */}
-      {isWaSimple && variantPickerProduct && (
+      {/* WhatsApp Simple Cart — variant picker (only when cart is enabled) */}
+      {isWaSimple && !catalogOnly && variantPickerProduct && (
         <SimpleVariantPicker
           product={variantPickerProduct}
           imgBase={imgBase}
@@ -3313,8 +3306,8 @@ export function PublicMenuClient({
         />
       )}
 
-      {/* WhatsApp Simple Cart — added toast */}
-      {isWaSimple && addedToast && (
+      {/* Toast de confirmación — todos los modos con carrito habilitado */}
+      {!catalogOnly && addedToast && (
         <AddedToast
           productName={addedToast.productName}
           qty={addedToast.qty}
