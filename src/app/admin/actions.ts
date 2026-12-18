@@ -145,14 +145,22 @@ export async function updateRestaurant(
 
 // ── Set restaurant status ─────────────────────────────────────
 // Only suspends or reactivates; never deletes.
+// suspension_reason: internal classification, never shown to visitors or owners.
+// suspended_at: set on suspension, cleared on reactivation.
+
+export type SuspensionReason = "payment" | "policy" | "admin_hold" | "other";
 
 export async function setRestaurantStatus(
   restaurantId: string,
   newStatus: "onboarding" | "active" | "suspended",
   note: string,
+  suspensionReason?: SuspensionReason,
 ): Promise<AdminResult> {
   if (!note.trim() || note.trim().length < 3) {
     return { error: "Se requiere un motivo de al menos 3 caracteres." };
+  }
+  if (newStatus === "suspended" && !suspensionReason) {
+    return { error: "Se requiere indicar el motivo de suspensión." };
   }
 
   let adminUser: { id: string } | null = null;
@@ -165,21 +173,37 @@ export async function setRestaurantStatus(
     return { error: (e as Error).message };
   }
 
+  const now = new Date().toISOString();
+
   // Must use the authenticated session client: guard_restaurant_status (BEFORE UPDATE)
   // calls is_platform_admin() → auth.uid(). Service-role sets auth.uid()=NULL and the
   // trigger would raise "Solo los administradores de plataforma pueden cambiar el estado".
+  const updatePayload: Record<string, unknown> = { status: newStatus, updated_at: now };
+  if (newStatus === "suspended") {
+    updatePayload.suspension_reason = suspensionReason;
+    updatePayload.suspended_at = now;
+  } else {
+    // Reactivating: clear suspension metadata
+    updatePayload.suspension_reason = null;
+    updatePayload.suspended_at = null;
+  }
+
   const { error } = await supabase!.from("restaurants")
-    .update({ status: newStatus, updated_at: new Date().toISOString() })
+    .update(updatePayload)
     .eq("id", restaurantId);
 
   if (error) return { error: error.message };
 
   await logAudit(adminUser!.id, "set_status", "restaurant", restaurantId, {
-    new_status: newStatus, note,
+    new_status: newStatus,
+    suspension_reason: suspensionReason ?? null,
+    note,
   });
 
   revalidatePath("/admin");
   revalidatePath(`/admin/restaurants/${restaurantId}`);
+  // Revalidate public catalog so the suspended page appears immediately
+  revalidatePath("/r/[slug]", "page");
   return { error: null };
 }
 

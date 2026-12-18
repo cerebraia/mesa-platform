@@ -188,6 +188,33 @@ export default async function PublicMenuPage({
   // Only call notFound() when the query succeeded but returned no row.
   if (!restaurant) notFound();
 
+  // Suspended catalog: show neutral page — no business reason, no debt mention.
+  // The anon query already filters status='active', so a suspended store returns
+  // no row and would hit notFound(). But if the status column is readable by anon
+  // in the future, this guard handles it explicitly.
+  if (restaurant.status === "suspended") {
+    return (
+      <div style={{
+        minHeight: "100vh", display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        background: "#f7f7fa", padding: "32px 20px", textAlign: "center",
+      }}>
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+          stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"
+          style={{ marginBottom: 20 }} aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+        </svg>
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#374151", marginBottom: 8 }}>
+          Este catálogo no está disponible temporalmente
+        </h1>
+        <p style={{ fontSize: 14, color: "#6B7280", maxWidth: 360 }}>
+          Si eres el propietario, inicia sesión para más información.
+        </p>
+      </div>
+    );
+  }
+
   // Fetch public config and open/closed status in parallel.
   // Column grants (migration 012) restrict anon to non-internal fields only.
   // is_restaurant_open is a SECURITY DEFINER function accessible to anon.

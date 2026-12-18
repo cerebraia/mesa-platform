@@ -351,7 +351,11 @@ export default async function RestaurantDetailPage({
                   {STATUS_LABEL[restaurant.status] ?? restaurant.status}
                 </span>
               </div>
-              <StatusForm restaurantId={id} currentStatus={restaurant.status} />
+              <StatusForm
+                restaurantId={id}
+                restaurantName={restaurant.name}
+                currentStatus={restaurant.status}
+              />
             </section>
 
             {/* Info extra */}

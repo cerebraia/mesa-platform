@@ -490,6 +490,34 @@ export default async function PanelPage({
       />
 
       <div className="panel-content">
+        {/* Suspension notice — shown to all roles when restaurant is suspended.
+            Never reveals the reason; directs to admin contact. */}
+        {status === "suspended" && (
+          <div style={{
+            background: "#fef3c7", border: "1px solid #fcd34d", borderRadius: 12,
+            padding: "16px 20px", marginBottom: 20,
+            display: "flex", gap: 14, alignItems: "flex-start",
+          }} role="alert">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="#92400e" strokeWidth="2" strokeLinecap="round"
+              style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div>
+              <p style={{ fontWeight: 700, fontSize: 14, color: "#92400e", marginBottom: 4 }}>
+                Tu catálogo está suspendido temporalmente
+              </p>
+              <p style={{ fontSize: 13, color: "#78350f", lineHeight: 1.6, margin: 0 }}>
+                El catálogo público no está disponible. Para regularizar tu servicio, escríbenos a{" "}
+                <a href="mailto:hola@wacatalogo.com" style={{ color: "#92400e", fontWeight: 600 }}>
+                  hola@wacatalogo.com
+                </a>.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Catalog-only mode: show catalog summary instead of order metrics */}
         {catalogOnly && !isKitchen && (
           <CatalogDashboard
