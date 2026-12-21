@@ -244,7 +244,7 @@ export default async function PreviewPage({
         <span>
           <strong>VISTA PREVIA — BORRADOR</strong>
           {" · "}Todos los productos son borradores no publicados
-          {" · "}Imágenes recreadas con IA — revisar vs. catálogo PDF
+          {" · "}Revisar fotografías y datos comerciales contra la documentación del cliente
         </span>
         <span style={{ opacity: 0.7, fontSize: "11px" }}>
           No publicar hasta validar precios y datos comerciales
