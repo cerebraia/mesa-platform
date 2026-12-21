@@ -90,6 +90,13 @@ function generateIdempotencyKey(): string {
     .join("");
 }
 
+function extractWeightKg(variantName: string | null): number | null {
+  if (!variantName) return null;
+  const m = variantName.match(/^([\d,]+)\s*kg/i);
+  if (!m) return null;
+  return parseFloat(m[1].replace(",", "."));
+}
+
 function darkenHex(hex: string, amount: number): string {
   const r = Math.round(parseInt(hex.slice(1, 3), 16) * (1 - amount));
   const g = Math.round(parseInt(hex.slice(3, 5), 16) * (1 - amount));
@@ -2178,10 +2185,12 @@ function svpIsColorGroup(name: string): boolean {
 // ── SimpleVariantPicker v2 ────────────────────────────────────────────────────
 
 function SimpleVariantPicker({
-  product, imgBase, primaryColor, currency, showPrices, onAdd, onClose,
+  product, imgBase, primaryColor, currency, showPrices, whatsapp, restaurantName, onAdd, onClose,
 }: {
   product: AnonProduct; imgBase: string; primaryColor: string;
   currency: string; showPrices: boolean;
+  whatsapp: string | null;
+  restaurantName: string;
   onAdd: (entry: CartEntry) => void; onClose: () => void;
 }) {
   const hasVariants = product.product_variants.length > 0;
@@ -2192,6 +2201,8 @@ function SimpleVariantPicker({
   const [imgIdx, setImgIdx] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const addingRef = useRef(false);
+  const isWeightBased = product.product_variants.some(v => /^[\d,]+\s*kg/i.test(v.name));
+  const priceUnconfirmedNoBuy = !hasVariants && product.base_price_cents === 0;
 
   const images = useMemo(
     () => [...(product.product_images ?? [])].sort((a, b) => a.position - b.position),
@@ -2321,8 +2332,16 @@ function SimpleVariantPicker({
         {/* Price */}
         {showPrices && displayPrice > 0 && (
           <p className="wsc-vpick-price" style={{ color: primaryColor }}>
-            {money(displayPrice, currency)}
+            {isWeightBased
+              ? `${money(displayPrice, currency)}`
+              : money(displayPrice, currency)}
+            {!isWeightBased && !hasVariants && product.description?.includes("kilogramo") && (
+              <span style={{ fontSize: 13, fontWeight: 400, color: "var(--muted,#717171)", marginLeft: 4 }}>/kg</span>
+            )}
           </p>
+        )}
+        {showPrices && !hasVariants && product.base_price_cents === 0 && (
+          <p className="wsc-vpick-price-tbc">Precio por confirmar</p>
         )}
 
         {/* Description */}
@@ -2330,15 +2349,19 @@ function SimpleVariantPicker({
           <p className="wsc-vpick-desc">{product.description}</p>
         )}
 
-        {/* Tallas — chip buttons */}
+        {/* Presentación / Talla — chip buttons */}
         {hasVariants && (
           <div className="wsc-vpick-section">
             <p className="wsc-vpick-section-label">
-              {variantId
-                ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
-                : "Selecciona tu talla"}
+              {isWeightBased
+                ? (variantId
+                    ? `Presentación: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
+                    : "Selecciona presentación")
+                : (variantId
+                    ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
+                    : "Selecciona tu talla")}
             </p>
-            <div className="wsc-vpick-chips" role="radiogroup" aria-label="Talla">
+            <div className="wsc-vpick-chips" role="radiogroup" aria-label={isWeightBased ? "Presentación" : "Talla"}>
               {product.product_variants.map(v => {
                 const isOn = variantId === v.id;
                 return (
@@ -2346,7 +2369,7 @@ function SimpleVariantPicker({
                     className={`wsc-vpick-chip${isOn ? " wsc-vpick-chip--on" : ""}`}
                     onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
                     {v.name}
-                    {!allSamePrice && showPrices && (
+                    {!allSamePrice && showPrices && !isWeightBased && (
                       <span className="wsc-vpick-chip-price">
                         {money(v.price_cents, currency)}
                       </span>
@@ -2434,17 +2457,19 @@ function SimpleVariantPicker({
           );
         })}
 
-        {/* Quantity */}
-        <div className="wsc-vpick-qty-row">
-          <span className="wsc-vpick-qty-label">Cantidad</span>
-          <div className="wsc-vpick-qty">
-            <button type="button" onClick={() => setQty(q => Math.max(1, q - 1))}
-              disabled={qty <= 1} aria-label="Reducir cantidad">−</button>
-            <span aria-live="polite" aria-atomic="true">{qty}</span>
-            <button type="button" onClick={() => setQty(q => Math.min(20, q + 1))}
-              disabled={qty >= 20} aria-label="Aumentar cantidad">+</button>
+        {/* Quantity — hidden for weight-based products (weight is determined by variant) */}
+        {!isWeightBased && !priceUnconfirmedNoBuy && (
+          <div className="wsc-vpick-qty-row">
+            <span className="wsc-vpick-qty-label">Cantidad</span>
+            <div className="wsc-vpick-qty">
+              <button type="button" onClick={() => setQty(q => Math.max(1, q - 1))}
+                disabled={qty <= 1} aria-label="Reducir cantidad">−</button>
+              <span aria-live="polite" aria-atomic="true">{qty}</span>
+              <button type="button" onClick={() => setQty(q => Math.min(20, q + 1))}
+                disabled={qty >= 20} aria-label="Aumentar cantidad">+</button>
+            </div>
           </div>
-        </div>
+        )}
 
         {validationErr && (
           <p className="wsc-vpick-err" role="alert">{validationErr}</p>
@@ -2453,10 +2478,29 @@ function SimpleVariantPicker({
 
       {/* ── Footer / CTA ─────────────────────────────────────────── */}
       <div className="wsc-vpick-footer">
-        <button type="button" className="wsc-vpick-add-btn"
-          style={{ background: primaryColor }} onClick={handleAdd}>
-          Agregar al carrito{showPrices && totalPrice > 0 ? ` · ${money(totalPrice, currency)}` : ""}
-        </button>
+        {priceUnconfirmedNoBuy ? (
+          // Zero price + no variants → can't buy, offer WhatsApp consult
+          whatsapp ? (
+            <a
+              href={`https://wa.me/${whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(`Hola, me interesa el producto *${product.name}* de *${restaurantName}*. ¿Podrías darme más información sobre precio y disponibilidad?`)}`}
+              target="_blank" rel="noopener noreferrer"
+              className="wsc-vpick-add-btn"
+              style={{ background: "#25d366", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            >
+              <svg width="16" height="16" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+              Consultar por WhatsApp
+            </a>
+          ) : (
+            <p style={{ textAlign: "center", fontSize: 13, color: "var(--muted,#717171)", margin: 0 }}>
+              Sin precio confirmado — contacta al negocio para consultar.
+            </p>
+          )
+        ) : (
+          <button type="button" className="wsc-vpick-add-btn"
+            style={{ background: primaryColor }} onClick={handleAdd}>
+            Agregar al carrito{showPrices && totalPrice > 0 ? ` · ${money(totalPrice, currency)}` : ""}
+          </button>
+        )}
       </div>
     </dialog>
   );
@@ -2465,6 +2509,7 @@ function SimpleVariantPicker({
 function SimpleCartModal({
   cart, config, restaurant, showPrices, catalogUrl,
   productImageMap, primaryColor, currency,
+  deliveryZones, paymentMethods, pickupEnabled,
   onChangeQty, onRemove, onClearCart, onClose,
 }: {
   cart: CartEntry[];
@@ -2475,6 +2520,9 @@ function SimpleCartModal({
   productImageMap: Map<string, string>;
   primaryColor: string;
   currency: string;
+  deliveryZones: PublicDeliveryZone[];
+  paymentMethods: PublicPaymentMethod[];
+  pickupEnabled: boolean;
   onChangeQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
   onClearCart: () => void;
@@ -2482,8 +2530,17 @@ function SimpleCartModal({
 }) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+
+  const deliveryOk  = deliveryZones.length > 0;
+  const hasPayments = paymentMethods.length > 0;
+  const defaultMod  = pickupEnabled ? "pickup" : "delivery";
+  const [phone,     setPhone]    = useState("");
+  const [modality,  setModality] = useState<"delivery"|"pickup">(defaultMod as "delivery"|"pickup");
+  const [zoneId,    setZoneId]   = useState(deliveryZones[0]?.id ?? "");
+  const [address,   setAddress]  = useState("");
+  const [reference, setReference] = useState("");
+  const [paymentId, setPaymentId] = useState(paymentMethods[0]?.id ?? "");
   const confirmCancelRef = useRef<HTMLButtonElement>(null);
   const vaciarBtnRef     = useRef<HTMLButtonElement>(null);
   const dialogRef        = useRef<HTMLDialogElement>(null);
@@ -2534,24 +2591,85 @@ function SimpleCartModal({
   function buildWaUrl(): string | null {
     const digits = (config?.whatsapp ?? "").replace(/\D/g, "");
     if (digits.length < 7 || cart.length === 0) return null;
-    const lines: string[] = [`*Pedido para ${restaurant.name}*`, ""];
+
+    const lines: string[] = [`*Pedido — ${restaurant.name}*`, ""];
+
+    // ── Productos ──────────────────────────────────────────────
+    let hasVariableWeight = false;
     for (const item of cart) {
-      let line = `• ${item.productName}`;
-      if (item.variantName) line += ` (${item.variantName})`;
-      if (item.quantity > 1) line += ` ×${item.quantity}`;
-      if (showPrices) line += ` — ${money(item.unitPriceCents * item.quantity, currency)}`;
-      lines.push(line);
-      lines.push(`  ${buildProductUrl(catalogUrl, item.productId)}`);
-      for (const opt of item.options) {
-        const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, currency)})` : "";
-        lines.push(`  – ${opt.optionName}${delta}`);
+      const weightKg = extractWeightKg(item.variantName);
+      const lineTotal = item.unitPriceCents * item.quantity;
+
+      if (weightKg !== null) {
+        // Producto con variante de peso confirmada
+        const totalWeightKg = weightKg * item.quantity;
+        const pricePerKgCents = Math.round(item.unitPriceCents / weightKg);
+        const qtyLabel = item.quantity > 1
+          ? ` ×${item.quantity} = ${totalWeightKg.toLocaleString("es-VE", { maximumFractionDigits: 1 })} kg total`
+          : "";
+        lines.push(`• *${item.productName}*`);
+        lines.push(`  ${item.variantName}${qtyLabel}`);
+        if (showPrices) {
+          lines.push(`  Precio: ${money(pricePerKgCents, currency)}/kg`);
+          lines.push(`  Subtotal: ${money(lineTotal, currency)}`);
+        }
+      } else {
+        // Producto sin variante de peso — peso a confirmar
+        hasVariableWeight = true;
+        let line = `• *${item.productName}*`;
+        if (item.variantName) line += ` (${item.variantName})`;
+        if (item.quantity > 1) line += ` ×${item.quantity}`;
+        if (showPrices && item.unitPriceCents > 0) line += ` — ${money(lineTotal, currency)}`;
+        lines.push(line);
+        for (const opt of item.options) {
+          const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, currency)})` : "";
+          lines.push(`  – ${opt.optionName}${delta}`);
+        }
       }
     }
-    if (showPrices) {
-      lines.push("", `*Total: ${money(total, currency)}*`);
+
+    if (hasVariableWeight) {
+      lines.push("", "⚠️ _El peso y precio final de los productos sin presentación fija requieren confirmación del negocio._");
     }
-    if (name.trim()) lines.push("", `Nombre: ${name.trim()}`);
+
+    // ── Totales ────────────────────────────────────────────────
+    if (showPrices) {
+      const selectedZone = deliveryZones.find(z => z.id === zoneId);
+      const deliveryFee  = (deliveryOk && modality === "delivery" && selectedZone) ? selectedZone.fee_cents : 0;
+      const grandTotal   = total + deliveryFee;
+      lines.push("", `Subtotal: ${money(total, currency)}`);
+      if (deliveryOk && modality === "delivery") {
+        lines.push(`Delivery: ${money(deliveryFee, currency)}`);
+      }
+      lines.push(`*Total: ${money(grandTotal, currency)}*`);
+    }
+
+    // ── Datos de entrega y contacto ────────────────────────────
+    lines.push("", "─────────────────────");
+    if (name.trim())  lines.push(`Nombre: ${name.trim()}`);
+    if (phone.trim()) lines.push(`Teléfono: ${phone.trim()}`);
+
+    if (deliveryOk || pickupEnabled) {
+      if (modality === "delivery" && deliveryOk) {
+        const zone = deliveryZones.find(z => z.id === zoneId);
+        lines.push(`Modalidad: Delivery`);
+        if (zone) lines.push(`Zona: ${zone.name}`);
+        if (address.trim())   lines.push(`Dirección: ${address.trim()}`);
+        if (reference.trim()) lines.push(`Referencia: ${reference.trim()}`);
+        if (zone?.name.toLowerCase().includes("algunos")) {
+          lines.push("⚠️ _Cobertura en Barcelona sujeta a confirmación._");
+        }
+      } else if (modality === "pickup") {
+        lines.push(`Modalidad: Retiro en local`);
+      }
+    }
+
+    const payment = paymentMethods.find(pm => pm.id === paymentId);
+    if (payment) lines.push(`Método de pago: ${payment.name}`);
     if (note.trim()) lines.push(`Nota: ${note.trim()}`);
+
+    lines.push("", "_El pedido no equivale a pago confirmado. Despachos desde las 9:00 am._");
+
     return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
@@ -2694,63 +2812,140 @@ function SimpleCartModal({
         </div>
       )}
 
-      {/* Optional details (name + note) */}
+      {/* ── Checkout fields ────────────────────────────────── */}
       {cart.length > 0 && (
-        <>
-          <button
-            type="button"
-            className="wsc-cart-details-toggle"
-            onClick={() => setDetailsOpen((v) => !v)}
-            aria-expanded={detailsOpen}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"
-              style={{ transform: detailsOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-            Agregar datos al pedido (opcional)
-          </button>
-          {detailsOpen && (
-            <div className="wsc-cart-details-body">
-              <div className="field" style={{ marginBottom: 10 }}>
-                <label style={{ fontSize: 12 }}>Nombre</label>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-                  maxLength={80} placeholder="Tu nombre" style={{ fontSize: 13 }} />
-              </div>
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label style={{ fontSize: 12 }}>Nota</label>
-                <textarea value={note} onChange={(e) => setNote(e.target.value)}
-                  maxLength={300} rows={2} placeholder="Alguna indicación…"
-                  style={{ width: "100%", fontSize: 13, border: "1.5px solid var(--border)", borderRadius: 8, padding: "8px 10px", resize: "vertical", fontFamily: "inherit" }} />
+        <div className="wsc-cart-checkout">
+          <p className="wsc-cart-checkout-title">Datos del pedido</p>
+
+          <div className="field" style={{ marginBottom: 10 }}>
+            <label style={{ fontSize: 12 }}>Nombre *</label>
+            <input type="text" value={name} onChange={e => setName(e.target.value)}
+              maxLength={80} placeholder="Tu nombre completo" style={{ fontSize: 13 }} />
+          </div>
+
+          <div className="field" style={{ marginBottom: 10 }}>
+            <label style={{ fontSize: 12 }}>Teléfono *</label>
+            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
+              maxLength={30} placeholder="+58 412 000 0000" style={{ fontSize: 13 }} />
+          </div>
+
+          {(deliveryOk || pickupEnabled) && (
+            <div style={{ marginBottom: 10 }}>
+              <p style={{ fontSize: 12, fontWeight: 500, color: "var(--muted,#717171)", marginBottom: 6 }}>Modalidad</p>
+              <div style={{ display: "flex", gap: 12 }}>
+                {deliveryOk && (
+                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, cursor: "pointer" }}>
+                    <input type="radio" value="delivery" checked={modality === "delivery"}
+                      onChange={() => setModality("delivery")}
+                      style={{ accentColor: "var(--menu-primary, var(--purple))" }} />
+                    Delivery
+                  </label>
+                )}
+                {pickupEnabled && (
+                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, cursor: "pointer" }}>
+                    <input type="radio" value="pickup" checked={modality === "pickup"}
+                      onChange={() => setModality("pickup")}
+                      style={{ accentColor: "var(--menu-primary, var(--purple))" }} />
+                    Retiro en local
+                  </label>
+                )}
               </div>
             </div>
           )}
-        </>
+
+          {deliveryOk && modality === "delivery" && (
+            <>
+              <div className="field" style={{ marginBottom: 10 }}>
+                <label style={{ fontSize: 12 }}>Zona *</label>
+                <select value={zoneId} onChange={e => setZoneId(e.target.value)} style={{ fontSize: 13 }}>
+                  {deliveryZones.map(z => (
+                    <option key={z.id} value={z.id}>
+                      {z.name} — {money(z.fee_cents, currency)}
+                    </option>
+                  ))}
+                </select>
+                {deliveryZones.find(z => z.id === zoneId)?.name.toLowerCase().includes("algunos") && (
+                  <p style={{ fontSize: 11, color: "var(--muted,#717171)", marginTop: 4, marginBottom: 0 }}>
+                    Cobertura en esta zona sujeta a confirmación.
+                  </p>
+                )}
+              </div>
+              <div className="field" style={{ marginBottom: 10 }}>
+                <label style={{ fontSize: 12 }}>Dirección *</label>
+                <input type="text" value={address} onChange={e => setAddress(e.target.value)}
+                  maxLength={200} placeholder="Av., calle, sector, edificio, apto…" style={{ fontSize: 13 }} />
+              </div>
+              <div className="field" style={{ marginBottom: 10 }}>
+                <label style={{ fontSize: 12 }}>Referencia</label>
+                <input type="text" value={reference} onChange={e => setReference(e.target.value)}
+                  maxLength={200} placeholder="Punto de referencia cercano" style={{ fontSize: 13 }} />
+              </div>
+            </>
+          )}
+
+          {hasPayments && (
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label style={{ fontSize: 12 }}>Método de pago</label>
+              <select value={paymentId} onChange={e => setPaymentId(e.target.value)} style={{ fontSize: 13 }}>
+                {paymentMethods.map(pm => (
+                  <option key={pm.id} value={pm.id}>{pm.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="field" style={{ marginBottom: 0 }}>
+            <label style={{ fontSize: 12 }}>Nota (opcional)</label>
+            <textarea value={note} onChange={e => setNote(e.target.value)}
+              maxLength={300} rows={2} placeholder="Alguna indicación…"
+              style={{ width: "100%", fontSize: 13, border: "1.5px solid var(--border)", borderRadius: 8, padding: "8px 10px", resize: "vertical", fontFamily: "inherit" }} />
+          </div>
+        </div>
       )}
 
       {/* Footer */}
       <div className="wsc-cart-footer">
         {showPrices && cart.length > 0 && (
-          <div className="wsc-cart-total">
-            <span>Total</span>
-            <span style={{ color: primaryColor }}>{money(total, currency)}</span>
-          </div>
+          <>
+            <div className="wsc-cart-total">
+              <span>Subtotal</span>
+              <span style={{ color: primaryColor }}>{money(total, currency)}</span>
+            </div>
+            {deliveryOk && modality === "delivery" && (() => {
+              const fee = deliveryZones.find(z => z.id === zoneId)?.fee_cents ?? 0;
+              return fee > 0 ? (
+                <div className="wsc-cart-total" style={{ fontSize: 13, opacity: 0.8 }}>
+                  <span>Delivery</span>
+                  <span>{money(fee, currency)}</span>
+                </div>
+              ) : null;
+            })()}
+            <div className="wsc-cart-total" style={{ fontWeight: 700 }}>
+              <span>Total</span>
+              <span style={{ color: primaryColor }}>
+                {money(total + (deliveryOk && modality === "delivery" ? (deliveryZones.find(z => z.id === zoneId)?.fee_cents ?? 0) : 0), currency)}
+              </span>
+            </div>
+          </>
         )}
-        {cart.length > 0 && (
-          <a
-            href={waUrl ?? undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="wsc-cart-wa-btn"
-            aria-disabled={!waUrl}
-            style={!waUrl ? { opacity: .5, pointerEvents: "none" } : {}}
-          >
-            <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
-              <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
-            </svg>
-            Enviar pedido por WhatsApp
-          </a>
-        )}
+        {cart.length > 0 && (() => {
+          const canSend = cart.length > 0 && name.trim().length > 0 && phone.trim().length >= 7;
+          return (
+            <a
+              href={canSend ? (waUrl ?? undefined) : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wsc-cart-wa-btn"
+              aria-disabled={!canSend || !waUrl}
+              style={(!canSend || !waUrl) ? { opacity: .5, pointerEvents: "none" } : {}}
+            >
+              <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+                <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+              </svg>
+              Enviar pedido por WhatsApp
+            </a>
+          );
+        })()}
         {cart.length > 0 && (
           <button type="button" className="wsc-cart-keep-btn" onClick={onClose}>
             Seguir comprando
@@ -3283,6 +3478,8 @@ export function PublicMenuClient({
           primaryColor={primaryColor}
           currency={cur}
           showPrices={showPrices}
+          whatsapp={config?.whatsapp ?? null}
+          restaurantName={restaurant.name}
           onAdd={handleFromPicker}
           onClose={() => setVariantPickerProduct(null)}
         />
@@ -3299,6 +3496,9 @@ export function PublicMenuClient({
           productImageMap={productImageMap}
           primaryColor={primaryColor}
           currency={cur}
+          deliveryZones={deliveryZones}
+          paymentMethods={paymentMethods}
+          pickupEnabled={config?.pickup_enabled ?? false}
           onChangeQty={changeQty}
           onRemove={removeFromCart}
           onClearCart={clearCart}
