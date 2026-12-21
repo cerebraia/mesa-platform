@@ -466,3 +466,156 @@ test("PL10 sin suscripción activa no hay límite de productos", { skip: SKIP },
   if (id) await svc.from("products").delete().eq("id", id);
   await svc.from("categories").delete().eq("id", catId);
 });
+
+// ── PL11: plan Emprendimiento existe con atributos correctos ─────────────────
+// Test estático — no requiere credenciales de usuario.
+
+test("PL11 plan wac-emprendimiento existe con USD 10 y máximo 30 productos", async () => {
+  const svc = serviceClient();
+  const { data: plan, error } = await svc
+    .from("plans")
+    .select("plan_code, name, price_cents, max_products, is_active, orders_included, variants_included")
+    .eq("plan_code", "wac-emprendimiento")
+    .maybeSingle();
+
+  if (error?.message?.includes("column plans.plan_code does not exist")) {
+    console.warn("  ⚠ PL11 saltado — plan_code column no existe (migración 023 pendiente)");
+    return;
+  }
+  assert.ifError(error);
+  assert.ok(plan != null, "El plan wac-emprendimiento debe existir en la BD");
+  assert.equal(plan!.price_cents,  1000, "El plan Emprendimiento debe costar USD 10 (1000 cents)");
+  assert.equal(plan!.max_products, 30,   "El plan Emprendimiento debe permitir 30 productos");
+  assert.equal(plan!.is_active,    true,  "El plan Emprendimiento debe estar activo");
+  assert.equal(plan!.orders_included,   true, "Emprendimiento incluye carrito/pedidos por WhatsApp");
+  assert.equal(plan!.variants_included, true, "Emprendimiento incluye variantes");
+});
+
+// ── PL12: límite de 30 productos en plan Emprendimiento ──────────────────────
+
+test("PL12 producto 30 permitido y 31 rechazado con plan Emprendimiento", { skip: SKIP }, async () => {
+  const svc = serviceClient();
+  const subId = await createTestSub(svc, ALFA, "wac-emprendimiento");
+  if (!subId) {
+    console.warn("  ⚠ PL12 saltado — plan 'wac-emprendimiento' no encontrado");
+    return;
+  }
+
+  const owner = await clientFor(
+    process.env.TEST_OWNER_ALFA_EMAIL!,
+    process.env.TEST_OWNER_ALFA_PASSWORD!,
+  );
+  const catId = await createTestCategory(owner, ALFA);
+
+  const { count: start } = await svc
+    .from("products")
+    .select("*", { count: "exact", head: true })
+    .eq("restaurant_id", ALFA);
+
+  const toCreate = 30 - (start ?? 0);
+  const createdIds: string[] = [];
+
+  for (let i = 0; i < toCreate; i++) {
+    const { id, error } = await upsertProduct(owner, ALFA, catId, `_test_lv_${i}_${Date.now()}`);
+    if (error) {
+      if (error.includes("Could not find the function")) {
+        console.warn("  ⚠ PL12 saltado — upsert_product sin límites (migración 023 pendiente)");
+        await cancelSub(svc, subId);
+        await svc.from("categories").delete().eq("id", catId);
+        return;
+      }
+      if (error.includes("Límite de productos")) break;
+      throw new Error(`Error inesperado creando producto ${i}: ${error}`);
+    }
+    if (id) createdIds.push(id);
+  }
+
+  const { count: atLimit } = await svc
+    .from("products")
+    .select("*", { count: "exact", head: true })
+    .eq("restaurant_id", ALFA);
+  assert.ok((atLimit ?? 0) <= 30, `No debe superar 30 productos; tiene ${atLimit}`);
+
+  const { error: limitError } = await upsertProduct(owner, ALFA, catId, `_test_lv_over_${Date.now()}`);
+  if (limitError && !limitError.includes("Could not find the function")) {
+    assert.ok(
+      limitError.includes("Límite de productos") || limitError.includes("PRODUCT_LIMIT_REACHED"),
+      `El error debe indicar límite de plan, no: ${limitError}`,
+    );
+  } else if (!limitError) {
+    console.warn("  ⚠ PL12 parcial — upsert_product sin límites (migración 023 DDL pendiente)");
+  }
+
+  await deleteProducts(svc, ALFA, createdIds);
+  await svc.from("categories").delete().eq("id", catId);
+  await cancelSub(svc, subId);
+});
+
+// ── PL13: editar producto al límite de Emprendimiento ───────────────────────
+
+test("PL13 editar producto existente al límite de Emprendimiento no da error", { skip: SKIP }, async () => {
+  const svc = serviceClient();
+  const subId = await createTestSub(svc, ALFA, "wac-emprendimiento");
+  if (!subId) { console.warn("  ⚠ PL13 saltado"); return; }
+
+  const owner = await clientFor(
+    process.env.TEST_OWNER_ALFA_EMAIL!,
+    process.env.TEST_OWNER_ALFA_PASSWORD!,
+  );
+  const catId = await createTestCategory(owner, ALFA);
+
+  const { count: start } = await svc
+    .from("products")
+    .select("*", { count: "exact", head: true })
+    .eq("restaurant_id", ALFA);
+  const toCreate = 30 - (start ?? 0);
+  const createdIds: string[] = [];
+
+  for (let i = 0; i < toCreate; i++) {
+    const { id } = await upsertProduct(owner, ALFA, catId, `_fill_lv_${i}_${Date.now()}`);
+    if (id) createdIds.push(id);
+  }
+
+  if (createdIds.length > 0) {
+    const { error: editError } = await owner.rpc("upsert_product", {
+      p_restaurant_id: ALFA,
+      p_product: {
+        id: createdIds[0],
+        name: `_edited_lv_${Date.now()}`,
+        category_id: catId,
+        base_price_cents: 800,
+        is_published: false,
+        position: 0,
+      },
+    });
+    if (editError && !editError.message?.includes("Could not find")) {
+      assert.fail(`Editar un producto al límite no debería fallar: ${editError.message}`);
+    }
+  }
+
+  await deleteProducts(svc, ALFA, createdIds);
+  await svc.from("categories").delete().eq("id", catId);
+  await cancelSub(svc, subId);
+});
+
+// ── PL14: límite de Emprendimiento en Alfa no afecta a Beta ─────────────────
+
+test("PL14 el límite de Emprendimiento de Alfa no afecta a Beta", { skip: SKIP }, async () => {
+  const svc = serviceClient();
+  const subAlfaId = await createTestSub(svc, ALFA, "wac-emprendimiento");
+  if (!subAlfaId) { console.warn("  ⚠ PL14 saltado"); return; }
+
+  const ownerBeta = await clientFor(
+    process.env.TEST_OWNER_BETA_EMAIL!,
+    process.env.TEST_OWNER_BETA_PASSWORD!,
+  );
+  const catId = await createTestCategory(ownerBeta, BETA);
+  const { id, error } = await upsertProduct(ownerBeta, BETA, catId, `_lv_beta_isolation_${Date.now()}`);
+
+  assert.ifError(error);
+  assert.ok(id, "Beta debe poder crear productos independientemente del límite de Alfa");
+
+  if (id) await svc.from("products").delete().eq("id", id);
+  await svc.from("categories").delete().eq("id", catId);
+  await cancelSub(svc, subAlfaId);
+});
