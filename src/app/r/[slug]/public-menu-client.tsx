@@ -2185,15 +2185,16 @@ function svpIsColorGroup(name: string): boolean {
 // ── SimpleVariantPicker v2 ────────────────────────────────────────────────────
 
 function SimpleVariantPicker({
-  product, imgBase, primaryColor, currency, showPrices, whatsapp, restaurantName, onAdd, onClose,
+  product, imgBase, primaryColor, currency, showPrices, whatsapp, restaurantName, sellsByWeight, onAdd, onClose,
 }: {
   product: AnonProduct; imgBase: string; primaryColor: string;
-  currency: string; showPrices: boolean;
+  currency: string; showPrices: boolean; sellsByWeight: boolean;
   whatsapp: string | null;
   restaurantName: string;
   onAdd: (entry: CartEntry) => void; onClose: () => void;
 }) {
-  const hasVariants = product.product_variants.length > 0;
+  const hasVariants    = product.product_variants.length > 0;
+  const hasOptionGroups = product.option_groups.length > 0;
   const [variantId, setVariantId] = useState(hasVariants ? product.product_variants[0].id : null);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [qty, setQty] = useState(1);
@@ -2202,7 +2203,11 @@ function SimpleVariantPicker({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const addingRef = useRef(false);
   const isWeightBased = product.product_variants.some(v => /^[\d,]+\s*kg/i.test(v.name));
-  const priceUnconfirmedNoBuy = !hasVariants && product.base_price_cents === 0;
+  // No price confirmed → can't buy
+  const noPrice = !hasVariants && product.base_price_cents === 0;
+  // Per-kg store + product has no weight variants configured → can't buy until rules are set
+  const noWeightConfig = sellsByWeight && !hasVariants && !hasOptionGroups;
+  const priceUnconfirmedNoBuy = noPrice || noWeightConfig;
 
   const images = useMemo(
     () => [...(product.product_images ?? [])].sort((a, b) => a.position - b.position),
@@ -2929,8 +2934,13 @@ function SimpleCartModal({
           </>
         )}
         {cart.length > 0 && (() => {
-          const canSend = cart.length > 0 && name.trim().length > 0 && phone.trim().length >= 7;
+          const selectedZoneForSend = deliveryZones.find(z => z.id === zoneId);
+          const isPartialZone = deliveryOk && modality === "delivery" &&
+            (selectedZoneForSend?.name.toLowerCase().includes("algunos") ?? false);
+          const canSend = cart.length > 0 && name.trim().length > 0 &&
+            phone.trim().length >= 7 && !isPartialZone;
           return (
+            <>
             <a
               href={canSend ? (waUrl ?? undefined) : undefined}
               target="_blank"
@@ -2944,6 +2954,12 @@ function SimpleCartModal({
               </svg>
               Enviar pedido por WhatsApp
             </a>
+            {isPartialZone && (
+              <p style={{ fontSize: 11, color: "#c0392b", textAlign: "center", margin: "6px 0 0", lineHeight: 1.4 }}>
+                Esta zona requiere verificar cobertura antes de confirmar. Escríbenos primero por WhatsApp para confirmar que llegamos a tu dirección.
+              </p>
+            )}
+          </>
           );
         })()}
         {cart.length > 0 && (
@@ -3480,6 +3496,7 @@ export function PublicMenuClient({
           showPrices={showPrices}
           whatsapp={config?.whatsapp ?? null}
           restaurantName={restaurant.name}
+          sellsByWeight={config?.sells_by_weight ?? false}
           onAdd={handleFromPicker}
           onClose={() => setVariantPickerProduct(null)}
         />

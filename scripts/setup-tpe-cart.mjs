@@ -94,8 +94,8 @@ if (DRY_RUN) {
 // ── 2. Variantes de peso — definición ────────────────────────────
 step('2. Definiendo variantes de peso');
 
-// Mariscos empacados: pasos de 500 g, precio/kg × peso_en_kg
-const MARISCO_KG_STEPS = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+// Mariscos empacados: pasos de 500 g, hasta 6 kg (sin límite comercial autorizado)
+const MARISCO_KG_STEPS = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0];
 const MARISCO_NAMES = [
   '0,5 kg (1 paquete)',
   '1 kg (2 paquetes)',
@@ -103,11 +103,17 @@ const MARISCO_NAMES = [
   '2 kg (4 paquetes)',
   '2,5 kg (5 paquetes)',
   '3 kg (6 paquetes)',
+  '3,5 kg (7 paquetes)',
+  '4 kg (8 paquetes)',
+  '4,5 kg (9 paquetes)',
+  '5 kg (10 paquetes)',
+  '5,5 kg (11 paquetes)',
+  '6 kg (12 paquetes)',
 ];
 
-// Filetes empacados: pasos de 1 kg
-const FILETE_KG_STEPS = [1.0, 2.0, 3.0];
-const FILETE_NAMES    = ['1 kg', '2 kg', '3 kg'];
+// Filetes empacados: pasos de 1 kg, hasta 10 kg
+const FILETE_KG_STEPS = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
+const FILETE_NAMES    = ['1 kg', '2 kg', '3 kg', '4 kg', '5 kg', '6 kg', '7 kg', '8 kg', '9 kg', '10 kg'];
 
 const MARISCOS = [
   { source_ref: 'TPE-003', product_id: '98ee03bc-8197-450e-aa64-e90427cfea3d', price_per_kg_usd: 11.00 },

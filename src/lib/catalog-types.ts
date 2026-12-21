@@ -292,6 +292,9 @@ export interface PublicRestaurantConfig {
   checkout_mode?: string | null;
   // Added in migration 052. Desktop grid columns (>1100 px). Null = default (4).
   catalog_columns?: number | null;
+  // Added in migration 059. When true, products without weight variants show "Consultar",
+  // not "Agregar al carrito". Applies to per-kg stores (e.g. fish markets).
+  sells_by_weight?: boolean;
   // Added in migration 053. Optional informational section rendered after the product grid.
   catalog_info_section?: {
     title:     string;
