@@ -638,7 +638,7 @@ summary{font-size:15px}
 /* Logo box — white container, object-fit:contain preserves the full logo */
 .rm-bh-logo-box{
   width:88px;height:88px;border-radius:14px;
-  background:white;
+  background:transparent;
   display:grid;place-items:center;
   flex-shrink:0;overflow:hidden;
   box-shadow:0 3px 16px rgba(0,0,0,.35);
@@ -3533,16 +3533,15 @@ details.lp-faq-item[open] .lp-faq-answer {
 .wsc-cart-count{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
 .wsc-cart-close{background:none;border:none;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .wsc-cart-close:hover{background:var(--border)}
-.wsc-cart-items{
-  /* flex-basis:auto (not 0) so items start at intrinsic height; the dialog
-     has only max-height so flex-basis:0 would make available free-space=0 and
-     items would stay at zero height — invisible even with content. */
-  flex:1 1 auto;
-  /* min-height:0 lets the browser shrink below intrinsic height in Safari;
-     without it overflow-y:auto cannot activate on constrained layouts. */
-  min-height:0;
-  overflow-y:auto;overscroll-behavior:contain;padding:12px 0
+.wsc-cart-scroll-body{
+  /* Scroll container for items + checkout fields together.
+     flex-basis:auto so it starts at intrinsic height; flex-grow:1 fills the
+     remaining space in the flex-column dialog after header and footer.
+     min-height:0 lets Safari shrink below intrinsic height so overflow-y:auto
+     can activate on constrained layouts. */
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain
 }
+.wsc-cart-items{padding:12px 0}
 .wsc-cart-item{display:flex;gap:12px;padding:12px 20px;align-items:flex-start}
 .wsc-cart-item+.wsc-cart-item{border-top:1px solid var(--border)}
 .wsc-cart-img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--border)}
@@ -3570,7 +3569,7 @@ details.lp-faq-item[open] .lp-faq-answer {
 .wsc-cart-keep-btn:hover{background:#f5f5f5}
 .wsc-cart-empty{flex:1 1 auto;padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .wsc-cart-empty-icon{font-size:36px;margin-bottom:12px}
-.wsc-cart-checkout{padding:0 20px 16px;border-top:1px solid var(--border)}
+.wsc-cart-checkout{padding:0 20px 16px;border-top:1px solid var(--border);flex-shrink:0}
 .wsc-cart-checkout-title{font-size:13px;font-weight:600;color:var(--ink,#292234);margin:12px 0 10px}
 
 

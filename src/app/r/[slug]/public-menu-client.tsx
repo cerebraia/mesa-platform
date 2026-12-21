@@ -898,7 +898,7 @@ function CardImgPlaceholder() {
 
 function ProductCard({
   product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices,
-  productUrl, onOpen,
+  productUrl, sellsByWeight, onOpen,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -908,6 +908,7 @@ function ProductCard({
   showDesc: boolean;
   showPrices: boolean;
   productUrl: string;
+  sellsByWeight: boolean;
   onOpen: () => void;
 }) {
   const img = product.product_images?.[0];
@@ -925,6 +926,13 @@ function ProductCard({
   // If thumbnail_path exists the image is already 1:1; otherwise cover crops inline.
   // 'contain' override still available via image_fit field.
   const imgFit = product.image_fit === "contain" ? "contain" : "cover";
+  // Hide + button for products that require WhatsApp consultation instead of cart add:
+  // - null-price products (priceUnconfirmed already computed above)
+  // - per-kg store products without weight variants configured
+  const hasVariants = (product.product_variants?.length ?? 0) > 0;
+  const hasOptionGroups = (product.option_groups?.length ?? 0) > 0;
+  const needsConsult = priceUnconfirmed || (sellsByWeight && !hasVariants && !hasOptionGroups);
+  const showAddButton = ordersEnabled && !needsConsult;
 
   return (
     <div className="mc-card">
@@ -978,7 +986,7 @@ function ProductCard({
             </p>
           )}
         </div>
-        {ordersEnabled && (
+        {showAddButton && (
           <button
             className="mc-add-btn"
             aria-label={`Agregar ${product.name} al carrito`}
@@ -2761,6 +2769,7 @@ function SimpleCartModal({
           </button>
         </div>
       ) : (
+        <div className="wsc-cart-scroll-body">
         <div className="wsc-cart-items" role="list">
           {cart.map((item) => {
             const imgUrl = productImageMap.get(item.productId);
@@ -2815,11 +2824,9 @@ function SimpleCartModal({
             );
           })}
         </div>
-      )}
 
-      {/* ── Checkout fields ────────────────────────────────── */}
-      {cart.length > 0 && (
-        <div className="wsc-cart-checkout">
+      {/* ── Checkout fields — same scroll-body as items ── */}
+      <div className="wsc-cart-checkout">
           <p className="wsc-cart-checkout-title">Datos del pedido</p>
 
           <div className="field" style={{ marginBottom: 10 }}>
@@ -2905,6 +2912,7 @@ function SimpleCartModal({
               maxLength={300} rows={2} placeholder="Alguna indicación…"
               style={{ width: "100%", fontSize: 13, border: "1.5px solid var(--border)", borderRadius: 8, padding: "8px 10px", resize: "vertical", fontFamily: "inherit" }} />
           </div>
+        </div>
         </div>
       )}
 
@@ -3377,6 +3385,7 @@ export function PublicMenuClient({
                   showDesc={!catalogOnly}
                   showPrices={showPrices}
                   productUrl={buildProductUrl(catalogUrl, p.id)}
+                  sellsByWeight={config?.sells_by_weight ?? false}
                   onOpen={() => {
                     if (!catalogOnly && isWaSimple) {
                       // Simple cart mode: always open product picker (never skip modal)
