@@ -161,10 +161,30 @@ if (!existsSync(logoPath)) {
   }
 }
 
-// ── 4. Plan — OMITIDO ────────────────────────────────────────────
-step('4. Plan');
-warn('Plan pendiente: sin suscripción creada. Asignar manualmente desde el panel de administración.');
-warn('negocio.json.plan = null — no se asigna plan por inferencia ni se activa cobro.');
+// ── 4. Plan ──────────────────────────────────────────────────────
+step('4. Plan — Personalizado $20 / 100 productos');
+
+const { data: plan } = await svc.from('plans').select('id,name,price_cents,max_products')
+  .eq('plan_code', 'wac-personalizado').maybeSingle();
+if (!plan) { warn('Plan wac-personalizado no encontrado; asignar manualmente.'); }
+else {
+  const { data: existingSub } = await svc.from('subscriptions')
+    .select('id,plan_id').eq('restaurant_id', restaurantId).eq('status', 'active').maybeSingle();
+  if (existingSub) {
+    if (existingSub.plan_id === plan.id) skip(`Suscripción al plan ${plan.name} ya existe (${existingSub.id.slice(0,8)})`);
+    else warn('Tienda ya tiene suscripción a otro plan. Revisión manual requerida.');
+  } else if (DRY_RUN) {
+    dry(`Crearía suscripción al plan ${plan.name} ($${plan.price_cents/100}/mes · ${plan.max_products} productos)`);
+  } else {
+    const { error: subErr } = await svc.from('subscriptions').insert({
+      restaurant_id: restaurantId, plan_id: plan.id,
+      status: 'active', starts_at: new Date().toISOString(),
+      notes: 'Plan Personalizado $20/100 productos.',
+    });
+    if (subErr) warn(`Suscripción: ${subErr.message}`);
+    else ok(`Suscripción al plan ${plan.name} creada`);
+  }
+}
 
 // ── 5. Zonas de delivery ─────────────────────────────────────────
 step('5. Zonas de delivery');
