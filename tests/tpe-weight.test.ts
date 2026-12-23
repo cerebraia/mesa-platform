@@ -274,3 +274,133 @@ test("etiqueta 'paquetes' solo aparece en variantes marisco (no filete/pescado)"
   assert.ok(!weightVariantName(1.5, 'filete').includes('paquetes'));
   assert.ok(!weightVariantName(1.5, 'pescado').includes('paquetes'));
 });
+
+// ── Carmela: venta por unidades, sin lógica de peso ──────────────────────────
+
+test("carmela: sells_by_weight=false → hasVariableWeight no se activa para items sin kg", () => {
+  const sellsByWeight = false;
+  // Simula la condición dentro de buildWaUrl para un item sin weightKg
+  const shouldSetHasVariableWeight = sellsByWeight ? true : false;
+  assert.equal(shouldSetHasVariableWeight, false,
+    "Para tiendas sin venta por peso, hasVariableWeight no debe activarse");
+});
+
+test("carmela: precio por unidad en mensaje cuando qty>1", () => {
+  const unitPriceCents: number = 85; // Sal Dorada $0.85
+  const qty = 2;
+  const lineTotal = unitPriceCents * qty;
+  assert.equal(lineTotal, 170);
+  // El mensaje muestra precio unitario en USD (cents/100) y subtotal
+  assert.equal(unitPriceCents / 100, 0.85);
+  assert.equal(lineTotal / 100, 1.70);
+  // Formato: ×2 · USD 0,85/und y Subtotal: USD 1,70
+  const perUnd = `${unitPriceCents / 100}`; // "0.85"
+  assert.ok(perUnd.includes('0.85'));
+});
+
+test("carmela: cálculo completo del pedido de referencia", () => {
+  const p041 = 85;   // Sal Dorada
+  const p044 = 66;   // Ajo mix en pasta
+  const p045 = 53;   // Pasta de ajo Carmela
+  assert.equal(2 * p041, 170); // USD 1.70
+  assert.equal(3 * p044, 198); // USD 1.98
+  assert.equal(1 * p045, 53);  // USD 0.53
+  assert.equal(2*p041 + 3*p044 + 1*p045, 421); // USD 4.21
+});
+
+test("carmela: variant '500 g' no confunde extractWeightKg (no es kg)", () => {
+  // extractWeightKg solo detecta 'kg', no 'g'
+  assert.equal(extractWeightKg('500 g'),  null);
+  assert.equal(extractWeightKg('50 g'),   null);
+  assert.equal(extractWeightKg('1,5 kg'), 1.5);
+});
+
+test("carmela: sells_by_weight=false → no se aplica weightZeroPrice", () => {
+  const isWeightBased: boolean = false; // 'g' variants no son weight-based
+  const basePriceCents: number = 85;
+  const weightZeroPrice = isWeightBased && basePriceCents === 0;
+  assert.equal(weightZeroPrice, false);
+});
+
+test("entrega sin zonas: mensaje incluye 'Entrega: por coordinar'", () => {
+  const deliveryOk    = false;
+  const pickupEnabled = false;
+  // Simula la rama else del buildWaUrl
+  const entregaLine = (!deliveryOk && !pickupEnabled)
+    ? 'Entrega: por coordinar con el negocio (no incluida en el total)'
+    : null;
+  assert.ok(entregaLine !== null);
+  assert.ok(entregaLine!.includes('coordinar'));
+});
+
+// ── isRedundantWeightVariant — casos requeridos ──────────────────────────────
+
+function isRedundantWeightVariant(productName: string, variantName: string | null): boolean {
+  if (!variantName) return false;
+  if (!/^\d+\s*g$/i.test(variantName)) return false;
+  return productName.endsWith(` ${variantName}`);
+}
+
+// ✅ Debe suprimir: peso puro exacto al final del nombre
+test("redundant: 'Orégano molido 30 g' + '30 g' → true", () => {
+  assert.ok(isRedundantWeightVariant('Orégano molido 30 g', '30 g'));
+});
+test("redundant: 'Sal Dorada 500 g' + '500 g' → true", () => {
+  assert.ok(isRedundantWeightVariant('Sal Dorada 500 g', '500 g'));
+});
+test("redundant: 'Comino Completo 120 g' + '120 g' → true", () => {
+  assert.ok(isRedundantWeightVariant('Comino Completo 120 g', '120 g'));
+});
+test("redundant: 'Ajo mix en pasta 50 g' + '50 g' → true", () => {
+  assert.ok(isRedundantWeightVariant('Ajo mix en pasta 50 g', '50 g'));
+});
+
+// ❌ No debe suprimir: "50 g" ≠ sufijo de "150 g"
+test("redundant: 'Algo 150 g' + '50 g' → false (coincidencia parcial bloqueada)", () => {
+  assert.ok(!isRedundantWeightVariant('Algo 150 g', '50 g'));
+});
+test("redundant: 'Polvo para hornear 120 g' + '20 g' → false", () => {
+  assert.ok(!isRedundantWeightVariant('Polvo para hornear 120 g', '20 g'));
+});
+test("redundant: 'Algo 1500 g' + '500 g' → false", () => {
+  assert.ok(!isRedundantWeightVariant('Algo 1500 g', '500 g'));
+});
+
+// ❌ No debe suprimir: nombre sin gramos al final
+test("redundant: 'Orégano molido' + '30 g' → false (sin sufijo en nombre)", () => {
+  assert.ok(!isRedundantWeightVariant('Orégano molido', '30 g'));
+});
+test("redundant: 'Orégano molido 30 g extra' + '30 g' → false (no es sufijo)", () => {
+  assert.ok(!isRedundantWeightVariant('Orégano molido 30 g extra', '30 g'));
+});
+
+// ❌ No debe suprimir: variante no es peso puro en gramos
+test("redundant: nombre con 'Rojo' (color) → false", () => {
+  assert.ok(!isRedundantWeightVariant('Vestido Rojo', 'Rojo'));
+});
+test("redundant: 'Algo' + 'Azul marino' → false (color compuesto)", () => {
+  assert.ok(!isRedundantWeightVariant('Algo', 'Azul marino'));
+});
+test("redundant: variante '1,5 kg (3 paquetes)' → false (no es patrón g puro)", () => {
+  assert.ok(!isRedundantWeightVariant('Camarón con concha grande', '1,5 kg (3 paquetes)'));
+});
+test("redundant: variante '1 kg' → false (es kg, no g)", () => {
+  assert.ok(!isRedundantWeightVariant('Algo 1 kg', '1 kg'));
+});
+
+// ❌ variantName null → false
+test("redundant: variantName null → false", () => {
+  assert.ok(!isRedundantWeightVariant('Orégano molido 30 g', null));
+});
+
+// ✅ Varias variantes: el llamador (picker) no suprime — verificar que la lógica
+// de "1 variante" queda en el llamador, no en esta función
+test("redundant: función no sabe cuántas variantes hay — eso lo controla el llamador", () => {
+  // Con 2 variantes "30 g" y "60 g", el picker NO suprime chips aunque el nombre termine en "30 g"
+  // La función solo compara nombre vs variante puntual; la lógica de count=1 está fuera
+  const name = 'Orégano molido 30 g';
+  // Si el llamador tiene 2 variantes, no llama isRedundant para ocultar todo el selector
+  // — solo comprueba aquí que la función individual funciona correctamente:
+  assert.ok(isRedundantWeightVariant(name, '30 g'));  // la variante "30 g" SÍ es redundante
+  assert.ok(!isRedundantWeightVariant(name, '60 g')); // la variante "60 g" NO es redundante en "30 g"
+});

@@ -97,6 +97,22 @@ function extractWeightKg(variantName: string | null): number | null {
   return parseFloat(m[1].replace(",", "."));
 }
 
+// Devuelve true solo cuando la variante es una presentación pura en gramos
+// ("X g") y ya aparece como sufijo exacto en el nombre del producto.
+//
+// Reglas:
+//   · "50 g" NO coincide con "150 g": se compara el sufijo " 50 g" completo.
+//   · Solo aplica a variantes de peso (dígitos + "g"); nunca a colores u otras.
+//   · Si hay varias variantes, el llamador no debe aplicar esta función como
+//     criterio de ocultamiento (el selector sigue siendo necesario).
+function isRedundantWeightVariant(productName: string, variantName: string | null): boolean {
+  if (!variantName) return false;
+  // Solo variantes de peso puras: "30 g", "500 g", "120 g"…
+  if (!/^\d+\s*g$/i.test(variantName)) return false;
+  // Sufijo exacto — evita que "50 g" coincida dentro de "150 g"
+  return productName.endsWith(` ${variantName}`);
+}
+
 // ── Weight-rule helpers ───────────────────────────────────────────
 
 // Detecta tipo de producto de peso a partir de sus variantes
@@ -2595,33 +2611,48 @@ function SimpleVariantPicker({
           <p className="wsc-vpick-desc">{product.description}</p>
         )}
 
-        {/* Presentación / Talla — chip buttons (only for non-weight-based products) */}
-        {hasVariants && !isWeightBased && (
-          <div className="wsc-vpick-section">
-            <p className="wsc-vpick-section-label">
-              {variantId
-                ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
-                : "Selecciona tu talla"}
-            </p>
-            <div className="wsc-vpick-chips" role="radiogroup" aria-label="Talla">
-              {product.product_variants.map(v => {
-                const isOn = variantId === v.id;
-                return (
-                  <button key={v.id} type="button" role="radio" aria-checked={isOn}
-                    className={`wsc-vpick-chip${isOn ? " wsc-vpick-chip--on" : ""}`}
-                    onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
-                    {v.name}
-                    {!allSamePrice && showPrices && (
-                      <span className="wsc-vpick-chip-price">
-                        {money(v.price_cents, currency)}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+        {/* Presentación / Talla — chip buttons (only for non-weight-based products).
+            Suprimido cuando el nombre del producto ya contiene el nombre de la única
+            variante (ej. "Orégano molido 30 g" + variante "30 g") para evitar
+            repetir la información. La variante sigue pre-seleccionada internamente. */}
+        {hasVariants && !isWeightBased && (() => {
+          // Suprimir chips solo cuando hay exactamente una variante de peso y
+          // su gramaje ya está expresado como sufijo exacto en el título.
+          // "50 g" no suprime "150 g"; colores y otras opciones nunca se suprimen.
+          const singleVariant = product.product_variants.length === 1
+            ? product.product_variants[0]
+            : null;
+          const redundant = !!singleVariant &&
+            isRedundantWeightVariant(product.name, singleVariant.name ?? null);
+          if (redundant) return null;
+
+          return (
+            <div className="wsc-vpick-section">
+              <p className="wsc-vpick-section-label">
+                {variantId
+                  ? `Presentación: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
+                  : "Selecciona presentación"}
+              </p>
+              <div className="wsc-vpick-chips" role="radiogroup" aria-label="Presentación">
+                {product.product_variants.map(v => {
+                  const isOn = variantId === v.id;
+                  return (
+                    <button key={v.id} type="button" role="radio" aria-checked={isOn}
+                      className={`wsc-vpick-chip${isOn ? " wsc-vpick-chip--on" : ""}`}
+                      onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
+                      {v.name}
+                      {!allSamePrice && showPrices && (
+                        <span className="wsc-vpick-chip-price">
+                          {money(v.price_cents, currency)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Option groups */}
         {product.option_groups.map(g => {
@@ -2863,13 +2894,25 @@ function SimpleCartModal({
           lines.push(`  Subtotal: ${money(lineTotal, currency)}`);
         }
       } else {
-        // Producto sin variante de peso — peso a confirmar
-        hasVariableWeight = true;
-        let line = `• *${item.productName}*`;
-        if (item.variantName) line += ` (${item.variantName})`;
-        if (item.quantity > 1) line += ` ×${item.quantity}`;
-        if (showPrices && item.unitPriceCents > 0) line += ` — ${money(lineTotal, currency)}`;
-        lines.push(line);
+        // Producto por unidades (no es venta por peso).
+        // hasVariableWeight solo se activa en tiendas con sells_by_weight donde
+        // el producto no tiene presentación de peso configurada.
+        if (config?.sells_by_weight) hasVariableWeight = true;
+        lines.push(`• *${item.productName}*`);
+        // Suprimir línea de variante solo si es peso puro ya en el título (sufijo exacto)
+        if (item.variantName && !isRedundantWeightVariant(item.productName, item.variantName)) {
+          lines.push(`  ${item.variantName}`);
+        }
+        if (showPrices && item.unitPriceCents > 0) {
+          if (item.quantity > 1) {
+            lines.push(`  ×${item.quantity} · ${money(item.unitPriceCents, currency)}/und`);
+            lines.push(`  Subtotal: ${money(lineTotal, currency)}`);
+          } else {
+            lines.push(`  ${money(lineTotal, currency)}`);
+          }
+        } else if (item.quantity > 1) {
+          lines.push(`  ×${item.quantity}`);
+        }
         for (const opt of item.options) {
           const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, currency)})` : "";
           lines.push(`  – ${opt.optionName}${delta}`);
@@ -2911,6 +2954,10 @@ function SimpleCartModal({
       } else if (modality === "pickup") {
         lines.push(`Modalidad: Retiro en local`);
       }
+    } else {
+      // No hay zonas de delivery ni retiro configuradas.
+      // El total mostrado es solo de productos; el costo de envío se coordina aparte.
+      lines.push(`Entrega: por coordinar con el negocio (no incluida en el total)`);
     }
 
     const payment = paymentMethods.find(pm => pm.id === paymentId);
@@ -3037,6 +3084,10 @@ function SimpleCartModal({
                 <div className="wsc-cart-info">
                   <p className="wsc-cart-name">{item.productName}</p>
                   {item.variantName && (() => {
+                    // Suprimir solo si la variante es peso puro ya en el título (sufijo exacto).
+                    // "50 g" no suprime "150 g"; colores/otras variantes siempre se muestran.
+                    if (isRedundantWeightVariant(item.productName, item.variantName)) return null;
+
                     const itemKg = extractWeightKg(item.variantName);
                     const totalKgVal = itemKg !== null ? itemKg * item.quantity : null;
                     return (
@@ -3218,6 +3269,12 @@ function SimpleCartModal({
         {cutoffInfo && cart.length > 0 && (
           <p className="wsc-cart-delivery-note" style={{ fontSize: 11, color: 'var(--muted,#717171)', textAlign: 'center', margin: '0 0 8px', lineHeight: 1.5 }}>
             {cutoffInfo.cutoffNote}
+          </p>
+        )}
+        {/* Aviso de entrega cuando no hay zonas ni retiro configurados */}
+        {!deliveryOk && !pickupEnabled && cart.length > 0 && (
+          <p style={{ fontSize: 11, color: 'var(--muted,#717171)', textAlign: 'center', margin: '0 0 8px', lineHeight: 1.5 }}>
+            Entrega y costo por coordinar con el negocio. No incluida en el total.
           </p>
         )}
         {cart.length > 0 && (() => {
