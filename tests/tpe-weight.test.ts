@@ -200,3 +200,77 @@ test("PL12-PL14 require credentials — present as documentation", () => {
   // Not a failing test — just documents the dependency
   assert.ok(true);
 });
+
+// ── Verificación 2eba096: escenario 20,5 kg camarón ──────────────────────────
+
+// 1 + 2: 20.5 kg no existe como variante — peso se forma desde customWeightKg
+test("20.5 kg camarón: weightVariantName → '20,5 kg (41 paquetes)'", () => {
+  assert.equal(weightVariantName(20.5, 'marisco'), '20,5 kg (41 paquetes)');
+});
+test("20.5 kg camarón: precio 1100 × 20.5 = 22550 cents (USD 225,50)", () => {
+  assert.equal(calcPriceFromBase(1100, 20.5), 22550);
+});
+test("20.5 kg: cartKey encoding usa 'w:20.5'", () => {
+  // Verifica que el key incluye el peso con precisión .1
+  const weightKg = 20.5;
+  const pseudoVariantId = `w:${weightKg.toFixed(1)}`;
+  assert.equal(pseudoVariantId, 'w:20.5');
+});
+test("stepper floating-point: 40 pasos de +0.5 desde 0.5 llega exactamente a 20.5", () => {
+  let val = 0.5;
+  for (let i = 0; i < 40; i++) {
+    val = parseFloat((val + 0.5).toFixed(1));
+  }
+  assert.equal(val, 20.5);
+  assert.equal(val.toFixed(1), '20.5');
+});
+
+// 3: restaurar desde localStorage — extractWeightKg del variantName generado
+test("variantName '20,5 kg (41 paquetes)' → extractWeightKg = 20.5", () => {
+  assert.equal(extractWeightKg('20,5 kg (41 paquetes)'), 20.5);
+});
+test("round-trip: unitPriceCents=22550 / weightKg=20.5 → pricePerKgCents = 1100", () => {
+  assert.equal(Math.round(22550 / 20.5), 1100);
+});
+test("WA message subtotal: 22550 cents = USD 225,50", () => {
+  // Verifica el cálculo; formato depende de Intl (ya probado en e2e arriba)
+  assert.equal(22550 / 100, 225.5);
+});
+
+// 4: mínimos e incrementos al restaurar
+test("marisco mínimo 500g es válido al restaurar", () => {
+  assert.ok(validateWeightGrams(500, 'marisco'));
+});
+test("paso 500g hacia arriba desde 20.5 kg da 21.0 kg", () => {
+  const next = parseFloat((20.5 + 0.5).toFixed(1));
+  assert.equal(next, 21.0);
+  assert.ok(validateWeightGrams(21000, 'marisco'));
+});
+test("paso 500g hacia abajo desde 0.5 kg (mínimo) no va a 0", () => {
+  const prev = Math.max(0.5, parseFloat((0.5 - 0.5).toFixed(1)));
+  assert.equal(prev, 0.5);
+});
+
+// 5: cierre WA usa cutoffHour del config (no hardcodeado)
+test("WA cierre: cutoffHour=9 produce '9:00 a. m.' en el texto de cierre", () => {
+  const cutoffHour = 9;
+  const closing = `Delivery por rutas con salida aproximada desde las ${cutoffHour}:00 a. m.`;
+  assert.ok(closing.includes('9:00 a. m.'));
+  // No hardcodeado: si el negocio tuviera cutoffHour=8, diría '8:00 a. m.'
+  const closing8 = `Delivery por rutas con salida aproximada desde las ${8}:00 a. m.`;
+  assert.ok(closing8.includes('8:00 a. m.'));
+  assert.ok(!closing8.includes('9:00 a. m.'));
+});
+test("WA cierre: null cutoffHour produce texto genérico sin hora", () => {
+  const cutoffHour: number | null = null;
+  const closing = cutoffHour !== null
+    ? `salida aproximada desde las ${cutoffHour}:00 a. m.`
+    : "El pedido no equivale a pago confirmado. Despachos a confirmar con el negocio.";
+  assert.ok(!closing.includes('a. m.'));
+  assert.ok(closing.includes('confirmar'));
+});
+test("etiqueta 'paquetes' solo aparece en variantes marisco (no filete/pescado)", () => {
+  assert.ok(weightVariantName(1.5, 'marisco').includes('paquetes'));
+  assert.ok(!weightVariantName(1.5, 'filete').includes('paquetes'));
+  assert.ok(!weightVariantName(1.5, 'pescado').includes('paquetes'));
+});

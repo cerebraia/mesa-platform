@@ -2927,7 +2927,7 @@ function SimpleCartModal({
         lines.push('_(sujeta a confirmación de disponibilidad)_');
       }
       lines.push('', '─────────────────────');
-      lines.push('_El pedido y la fecha de entrega están sujetos a confirmación. El envío de este mensaje no confirma el pago. Delivery por rutas con salida aproximada desde las 9:00 a. m._');
+      lines.push(`_El pedido y la fecha de entrega están sujetos a confirmación. El envío de este mensaje no confirma el pago. Delivery por rutas con salida aproximada desde las ${cutoffHour}:00 a. m._`);
     } else {
       lines.push("", "_El pedido no equivale a pago confirmado. Despachos a confirmar con el negocio._");
     }
