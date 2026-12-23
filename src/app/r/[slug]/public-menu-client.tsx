@@ -97,6 +97,65 @@ function extractWeightKg(variantName: string | null): number | null {
   return parseFloat(m[1].replace(",", "."));
 }
 
+// ── Weight-rule helpers ───────────────────────────────────────────
+
+// Detecta tipo de producto de peso a partir de sus variantes
+type WeightRule = 'marisco' | 'filete' | 'pescado' | null;
+
+function detectWeightRule(variants: Array<{ name: string }>): WeightRule {
+  if (!variants || variants.length === 0) return null;
+  const weightedVars = variants
+    .map(v => ({ ...v, kg: extractWeightKg(v.name) }))
+    .filter(v => v.kg !== null)
+    .sort((a, b) => (a.kg ?? 0) - (b.kg ?? 0));
+  if (weightedVars.length === 0) return null;
+  if ((weightedVars[0].kg ?? 1) < 1) return 'marisco'; // min < 1 kg → 500g min
+  const hasHalf = weightedVars.some(v => v.kg !== null && v.kg % 1 !== 0);
+  return hasHalf ? 'pescado' : 'filete';
+}
+
+// Calcula precio/kg desde variantes de peso
+function pricePerKgCents(variants: Array<{ name: string; price_cents: number }>): number | null {
+  // Busca variante de 1 kg exacto
+  for (const v of variants) {
+    const kg = extractWeightKg(v.name);
+    if (kg !== null && Math.abs(kg - 1) < 0.001) return v.price_cents;
+  }
+  // Para mariscos: variante 0.5 kg × 2
+  for (const v of variants) {
+    const kg = extractWeightKg(v.name);
+    if (kg !== null && Math.abs(kg - 0.5) < 0.001) return Math.round(v.price_cents * 2);
+  }
+  return null;
+}
+
+// Corte horario Caracas: retorna si puede pedir para ruta del día
+// Corte estricto: antes de las 09:00 Caracas (09:00 ya es fuera)
+function caracasCutoffInfo(): { canOrderToday: boolean; dateLabel: string; cutoffNote: string } {
+  if (typeof Intl === 'undefined') {
+    return { canOrderToday: false, dateLabel: 'Próxima ruta, sujeta a confirmación', cutoffNote: '' };
+  }
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('es-VE', {
+    timeZone: 'America/Caracas',
+    hour: 'numeric', minute: 'numeric', hour12: false,
+  }).formatToParts(now);
+  const hour   = parseInt(parts.find(p => p.type === 'hour')?.value   ?? '12', 10);
+  // strictly before 09:00 → can order for today
+  const canOrderToday = hour < 9;
+  const todayStr = new Intl.DateTimeFormat('es-VE', {
+    timeZone: 'America/Caracas',
+    weekday: 'long', day: 'numeric', month: 'long',
+  }).format(now);
+  const dateLabel = canOrderToday
+    ? `Hoy, ${todayStr}`
+    : 'Próxima ruta, sujeta a confirmación';
+  const cutoffNote = canOrderToday
+    ? 'Para incluirte en la ruta del día, envía el pedido antes de las 9:00 a. m.'
+    : 'El horario de corte (9:00 a. m.) ya pasó. Tu pedido se atenderá en la próxima ruta disponible.';
+  return { canOrderToday, dateLabel, cutoffNote };
+}
+
 function darkenHex(hex: string, amount: number): string {
   const r = Math.round(parseInt(hex.slice(1, 3), 16) * (1 - amount));
   const g = Math.round(parseInt(hex.slice(3, 5), 16) * (1 - amount));
@@ -896,6 +955,35 @@ function CardImgPlaceholder() {
 
 // ── Product Card — imagen cuadrada arriba, texto abajo ────────
 
+// ── Info blocks TPE ──────────────────────────────────────────────
+
+// Bloque "Compra por peso"
+function WeightInfoBlock({ primaryColor }: { primaryColor: string }) {
+  return (
+    <div className="tpe-info-block">
+      <p className="tpe-info-title" style={{ color: primaryColor }}>Compra por peso</p>
+      <p className="tpe-info-body">
+        Todos los precios son por kilogramo. La marisquería se pide desde 500 g, en incrementos de 500 g;
+        los filetes vienen empacados al vacío de 1 kg; y los pescados y ruedas se piden desde 1 kg, en incrementos de 500 g.
+      </p>
+    </div>
+  );
+}
+
+// Bloque "Delivery por rutas"
+function DeliveryRouteBlock({ primaryColor }: { primaryColor: string }) {
+  return (
+    <div className="tpe-info-block">
+      <p className="tpe-info-title" style={{ color: primaryColor }}>Delivery por rutas</p>
+      <p className="tpe-info-body">
+        Haz tu pedido el día anterior o el mismo día antes de las 9:00 a. m.
+        Las rutas comienzan a salir aproximadamente a las 9:00 a. m.
+        El delivery se realiza por zonas y no es un viaje directo o inmediato.
+      </p>
+    </div>
+  );
+}
+
 function ProductCard({
   product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices,
   productUrl, sellsByWeight, onOpen,
@@ -966,16 +1054,39 @@ function ProductCard({
           {showPrices && (
             priceUnconfirmed ? (
               <p className="mc-card-price-tbc">Precio por confirmar</p>
-            ) : (
-              <p className="mc-card-price" style={{ color: primaryColor }}>
-                {hasPromo ? (
-                  <>
-                    <span className="mc-card-price-orig">{money(displayPrice, currency)}</span>
-                    {money(product.promo_price_cents!, currency)}
-                  </>
-                ) : money(displayPrice, currency)}
-              </p>
-            )
+            ) : (() => {
+              // Para productos con variantes de peso en tienda sells_by_weight, mostrar precio/kg
+              if (sellsByWeight && ordersEnabled && hasVariants) {
+                const pkgCents = pricePerKgCents(product.product_variants);
+                const sortedVars = [...product.product_variants]
+                  .map(v => ({ ...v, kg: extractWeightKg(v.name) }))
+                  .filter(v => v.kg !== null)
+                  .sort((a, b) => (a.kg ?? 0) - (b.kg ?? 0));
+                const minVar = sortedVars[0];
+                if (pkgCents && minVar) {
+                  return (
+                    <>
+                      <p className="mc-card-price" style={{ color: primaryColor }}>
+                        {money(pkgCents, currency)}<span style={{ fontSize: 11, fontWeight: 400, color: "var(--muted,#717171)", marginLeft: 2 }}>/kg</span>
+                      </p>
+                      <p style={{ fontSize: 11, color: "var(--muted,#717171)", margin: "1px 0 0" }}>
+                        Desde {minVar.name.split(' ').slice(0, 2).join(' ')} · {money(minVar.price_cents, currency)}
+                      </p>
+                    </>
+                  );
+                }
+              }
+              return (
+                <p className="mc-card-price" style={{ color: primaryColor }}>
+                  {hasPromo ? (
+                    <>
+                      <span className="mc-card-price-orig">{money(displayPrice, currency)}</span>
+                      {money(product.promo_price_cents!, currency)}
+                    </>
+                  ) : money(displayPrice, currency)}
+                </p>
+              );
+            })()
           )}
           {showPrices && isRefPrice && !priceUnconfirmed && (
             <p className="mc-card-price-ref">Precio de referencia</p>
@@ -2217,6 +2328,35 @@ function SimpleVariantPicker({
   const noWeightConfig = sellsByWeight && !hasVariants && !hasOptionGroups;
   const priceUnconfirmedNoBuy = noPrice || noWeightConfig;
 
+  // ── Weight stepper state (only used when isWeightBased && hasVariants) ────────
+  const sortedWeightVars = useMemo(() =>
+    [...product.product_variants]
+      .map(v => ({ ...v, weightKg: extractWeightKg(v.name) }))
+      .filter(v => v.weightKg !== null)
+      .sort((a, b) => (a.weightKg!) - (b.weightKg!)),
+    [product.product_variants],
+  );
+
+  const weightRule = useMemo(() => detectWeightRule(product.product_variants), [product.product_variants]);
+  const stepKg  = weightRule === 'filete' ? 1 : 0.5;
+  const minKg   = weightRule === 'marisco' ? 0.5 : 1;
+  const pkgCents = useMemo(() => pricePerKgCents(product.product_variants), [product.product_variants]);
+
+  // Current selected kg from variantId
+  const selectedWeightVar = sortedWeightVars.find(v => v.id === variantId);
+  const selectedKg  = selectedWeightVar?.weightKg ?? minKg;
+
+  function findVarAtKg(kg: number) {
+    return sortedWeightVars.find(v => Math.abs((v.weightKg ?? 0) - kg) < 0.001);
+  }
+
+  function changeWeight(deltaKg: number) {
+    const newKg = Math.max(minKg, parseFloat((selectedKg + deltaKg).toFixed(1)));
+    const v = findVarAtKg(newKg);
+    if (v) { setVariantId(v.id); setValidationErr(null); }
+  }
+
+
   const images = useMemo(
     () => [...(product.product_images ?? [])].sort((a, b) => a.position - b.position),
     [product.product_images],
@@ -2342,19 +2482,66 @@ function SimpleVariantPicker({
       {/* ── Scrollable body ──────────────────────────────────────── */}
       <div className="wsc-vpick-body">
 
-        {/* Price */}
-        {showPrices && displayPrice > 0 && (
-          <p className="wsc-vpick-price" style={{ color: primaryColor }}>
-            {isWeightBased
-              ? `${money(displayPrice, currency)}`
-              : money(displayPrice, currency)}
-            {!isWeightBased && !hasVariants && product.description?.includes("kilogramo") && (
-              <span style={{ fontSize: 13, fontWeight: 400, color: "var(--muted,#717171)", marginLeft: 4 }}>/kg</span>
+        {/* Price — weight-based: show price/kg; otherwise show unit price */}
+        {isWeightBased && hasVariants ? (
+          <>
+            {/* Price per kg */}
+            {showPrices && pkgCents && pkgCents > 0 && (
+              <p className="svp-pkg-price" style={{ color: primaryColor }}>
+                {money(pkgCents, currency)}<span className="svp-pkg-unit">/kg</span>
+              </p>
             )}
-          </p>
-        )}
-        {showPrices && !hasVariants && product.base_price_cents === 0 && (
-          <p className="wsc-vpick-price-tbc">Precio por confirmar</p>
+
+            {/* Weight stepper */}
+            <div className="svp-weight-ctrl" role="group" aria-label="Cantidad en kg">
+              <button type="button" className="svp-wbtn" onClick={() => changeWeight(-stepKg)}
+                disabled={selectedKg <= minKg} aria-label={`Reducir ${stepKg} kg`}>−</button>
+              <span className="svp-wval" aria-live="polite" aria-atomic="true">
+                {selectedWeightVar?.name ?? `${selectedKg.toLocaleString('es-VE')} kg`}
+              </span>
+              <button type="button" className="svp-wbtn" onClick={() => changeWeight(stepKg)}
+                aria-label={`Aumentar ${stepKg} kg`}>+</button>
+            </div>
+
+            {/* Subtotal */}
+            {showPrices && selectedWeightVar && (
+              <p className="svp-subtotal">
+                Subtotal: <strong style={{ color: primaryColor }}>{money(selectedWeightVar.price_cents * qty, currency)}</strong>
+              </p>
+            )}
+
+            {/* Note for pescados enteros */}
+            {weightRule === 'pescado' && (
+              <p className="svp-weight-note">
+                El peso final puede variar. Cualquier diferencia se confirma con el vendedor.
+              </p>
+            )}
+
+            {/* Quick chips — solo primeros 6 */}
+            <div className="wsc-vpick-chips svp-quick-chips" role="radiogroup" aria-label="Acceso rápido">
+              {sortedWeightVars.slice(0, 6).map(v => (
+                <button key={v.id} type="button" role="radio" aria-checked={variantId === v.id}
+                  className={`wsc-vpick-chip${variantId === v.id ? " wsc-vpick-chip--on" : ""}`}
+                  onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
+                  {v.weightKg?.toLocaleString('es-VE')} kg
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            {showPrices && displayPrice > 0 && (
+              <p className="wsc-vpick-price" style={{ color: primaryColor }}>
+                {money(displayPrice, currency)}
+                {!isWeightBased && !hasVariants && product.description?.includes("kilogramo") && (
+                  <span style={{ fontSize: 13, fontWeight: 400, color: "var(--muted,#717171)", marginLeft: 4 }}>/kg</span>
+                )}
+              </p>
+            )}
+            {showPrices && !hasVariants && product.base_price_cents === 0 && (
+              <p className="wsc-vpick-price-tbc">Precio por confirmar</p>
+            )}
+          </>
         )}
 
         {/* Description */}
@@ -2362,19 +2549,15 @@ function SimpleVariantPicker({
           <p className="wsc-vpick-desc">{product.description}</p>
         )}
 
-        {/* Presentación / Talla — chip buttons */}
-        {hasVariants && (
+        {/* Presentación / Talla — chip buttons (only for non-weight-based products) */}
+        {hasVariants && !isWeightBased && (
           <div className="wsc-vpick-section">
             <p className="wsc-vpick-section-label">
-              {isWeightBased
-                ? (variantId
-                    ? `Presentación: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
-                    : "Selecciona presentación")
-                : (variantId
-                    ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
-                    : "Selecciona tu talla")}
+              {variantId
+                ? `Talla: ${product.product_variants.find(v => v.id === variantId)?.name ?? ""}`
+                : "Selecciona tu talla"}
             </p>
-            <div className="wsc-vpick-chips" role="radiogroup" aria-label={isWeightBased ? "Presentación" : "Talla"}>
+            <div className="wsc-vpick-chips" role="radiogroup" aria-label="Talla">
               {product.product_variants.map(v => {
                 const isOn = variantId === v.id;
                 return (
@@ -2382,7 +2565,7 @@ function SimpleVariantPicker({
                     className={`wsc-vpick-chip${isOn ? " wsc-vpick-chip--on" : ""}`}
                     onClick={() => { setVariantId(v.id); setValidationErr(null); }}>
                     {v.name}
-                    {!allSamePrice && showPrices && !isWeightBased && (
+                    {!allSamePrice && showPrices && (
                       <span className="wsc-vpick-chip-price">
                         {money(v.price_cents, currency)}
                       </span>
@@ -2544,6 +2727,7 @@ function SimpleCartModal({
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
+  const [deliveryDate, setDeliveryDate] = useState<string>('');
 
   const deliveryOk  = deliveryZones.length > 0;
   const hasPayments = paymentMethods.length > 0;
@@ -2558,6 +2742,15 @@ function SimpleCartModal({
   const vaciarBtnRef     = useRef<HTMLButtonElement>(null);
   const dialogRef        = useRef<HTMLDialogElement>(null);
   const confirmAreaRef   = useRef<HTMLDivElement>(null);
+
+  // Calcular fecha de entrega al montar (solo para tiendas con venta por peso)
+  useEffect(() => {
+    if (config?.sells_by_weight) {
+      const info = caracasCutoffInfo();
+      setDeliveryDate(info.dateLabel);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -2681,7 +2874,19 @@ function SimpleCartModal({
     if (payment) lines.push(`Método de pago: ${payment.name}`);
     if (note.trim()) lines.push(`Nota: ${note.trim()}`);
 
-    lines.push("", "_El pedido no equivale a pago confirmado. Despachos desde las 9:00 am._");
+    // Fecha de entrega (solo para tiendas con venta por peso)
+    if (config?.sells_by_weight) {
+      const { dateLabel, canOrderToday } = caracasCutoffInfo();
+      lines.push('', `Fecha de entrega solicitada: ${dateLabel}`);
+      if (!canOrderToday) {
+        lines.push('_(sujeta a confirmación de disponibilidad)_');
+      }
+      // Cierre con disclaimer de peso
+      lines.push('', '─────────────────────');
+      lines.push('_El pedido y la fecha de entrega están sujetos a confirmación. El envío de este mensaje no confirma el pago. Delivery por rutas con salida aproximada desde las 9:00 a. m._');
+    } else {
+      lines.push("", "_El pedido no equivale a pago confirmado. Despachos desde las 9:00 am._");
+    }
 
     return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
@@ -2787,7 +2992,17 @@ function SimpleCartModal({
                 )}
                 <div className="wsc-cart-info">
                   <p className="wsc-cart-name">{item.productName}</p>
-                  {item.variantName && <p className="wsc-cart-variant">{item.variantName}</p>}
+                  {item.variantName && (() => {
+                    const itemKg = extractWeightKg(item.variantName);
+                    const totalKgVal = itemKg !== null ? itemKg * item.quantity : null;
+                    return (
+                      <p className="wsc-cart-variant">
+                        {totalKgVal !== null && item.quantity > 1
+                          ? `${item.variantName} × ${item.quantity} = ${totalKgVal.toLocaleString('es-VE', { maximumFractionDigits: 1 })} kg total`
+                          : item.variantName}
+                      </p>
+                    );
+                  })()}
                   {item.options.length > 0 && (
                     <p className="wsc-cart-opts">
                       {item.options.map((o) => o.optionName).join(", ")}
@@ -2840,6 +3055,19 @@ function SimpleCartModal({
             <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
               maxLength={30} placeholder="+58 412 000 0000" style={{ fontSize: 13 }} />
           </div>
+
+          {/* Fecha de entrega solicitada — solo para tiendas con venta por peso */}
+          {config?.sells_by_weight && (
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label style={{ fontSize: 12 }}>Fecha de entrega solicitada</label>
+              <div style={{ padding: '8px 10px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 13, background: '#fafafa', color: 'var(--ink, #292234)' }}>
+                {deliveryDate || 'Calculando…'}
+              </div>
+              <p style={{ fontSize: 11, color: 'var(--muted,#717171)', margin: '4px 0 0' }}>
+                {caracasCutoffInfo().cutoffNote}
+              </p>
+            </div>
+          )}
 
           {(deliveryOk || pickupEnabled) && (
             <div style={{ marginBottom: 10 }}>
@@ -2940,6 +3168,13 @@ function SimpleCartModal({
               </span>
             </div>
           </>
+        )}
+        {/* Aviso de delivery para tiendas con venta por peso */}
+        {config?.sells_by_weight && cart.length > 0 && (
+          <p className="wsc-cart-delivery-note" style={{ fontSize: 11, color: 'var(--muted,#717171)', textAlign: 'center', margin: '0 0 8px', lineHeight: 1.5 }}>
+            Delivery por rutas · salida aproximada 9:00 a. m.
+            Para la ruta del día, envía el pedido antes de las 9:00 a. m.
+          </p>
         )}
         {cart.length > 0 && (() => {
           const selectedZoneForSend = deliveryZones.find(z => z.id === zoneId);
@@ -3316,6 +3551,14 @@ export function PublicMenuClient({
       {closedMessage && (
         <div role="alert" className="rm-closed-notice">
           {closedMessage}
+        </div>
+      )}
+
+      {/* Bloques informativos — solo para tiendas con venta por peso */}
+      {config?.sells_by_weight && (
+        <div className="container" style={{ paddingTop: 12, paddingBottom: 0 }}>
+          <WeightInfoBlock primaryColor={primaryColor} />
+          <DeliveryRouteBlock primaryColor={primaryColor} />
         </div>
       )}
 

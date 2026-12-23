@@ -3686,3 +3686,23 @@ details.lp-faq-item[open] .lp-faq-answer {
 .pdg-chip:focus-visible{outline:2px solid var(--menu-primary,var(--purple));outline-offset:2px}
 .pdg-chip-price{font-size:11px;font-weight:400;opacity:.8}
 .pdg-selected-label{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ── Info blocks TPE (tpe-info-block) ───────────────────────────── */
+.tpe-info-block{background:#f8f9fa;border-radius:10px;padding:12px 16px;margin:0 0 12px}
+.tpe-info-title{font-size:13px;font-weight:700;margin:0 0 4px;letter-spacing:-.2px}
+.tpe-info-body{font-size:12px;color:var(--muted,#717171);margin:0;line-height:1.6}
+/* responsive: dentro del container */
+@media(min-width:768px){.tpe-info-block{display:inline-block;width:calc(50% - 8px);vertical-align:top;margin-right:8px}
+.tpe-info-block+.tpe-info-block{margin-right:0}}
+
+/* ── Weight stepper (svp-weight-ctrl) ────────────────────────────── */
+.svp-pkg-price{font-size:22px;font-weight:700;margin:0 0 12px;letter-spacing:-.5px}
+.svp-pkg-unit{font-size:14px;font-weight:400;color:var(--muted,#717171);margin-left:2px}
+.svp-weight-ctrl{display:flex;align-items:center;gap:0;margin:0 0 8px;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content}
+.svp-wbtn{width:44px;height:44px;border:none;background:#f5f5f7;cursor:pointer;font-size:22px;font-weight:300;color:var(--ink,#292234);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.svp-wbtn:hover:not(:disabled){background:#e8e8ea}
+.svp-wbtn:disabled{opacity:.35;cursor:not-allowed}
+.svp-wval{min-width:120px;text-align:center;font-size:16px;font-weight:600;color:var(--ink,#292234);padding:0 8px;line-height:44px}
+.svp-subtotal{font-size:14px;color:var(--muted,#717171);margin:0 0 12px}
+.svp-quick-chips{margin-top:6px}
+.svp-weight-note{font-size:11px;color:var(--muted,#717171);margin:4px 0 8px;line-height:1.5}
