@@ -295,6 +295,14 @@ export interface PublicRestaurantConfig {
   // Added in migration 059. When true, products without weight variants show "Consultar",
   // not "Agregar al carrito". Applies to per-kg stores (e.g. fish markets).
   sells_by_weight?: boolean;
+  // Added in migration 061. Per-business text for the "Compra por peso" info block.
+  // NULL (default) = block hidden; prevents TPE-specific wording appearing in other stores.
+  weight_rules_note?: string | null;
+  // Added in migration 061. Per-business text for the "Delivery por rutas" info block.
+  delivery_schedule_note?: string | null;
+  // Added in migration 061. Hour (0-23, Caracas time) for the same-day order cutoff.
+  // NULL = no cutoff logic applied for this store.
+  delivery_cutoff_hour?: number | null;
   // Added in migration 053. Optional informational section rendered after the product grid.
   catalog_info_section?: {
     title:     string;

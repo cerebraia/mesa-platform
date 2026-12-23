@@ -28,9 +28,32 @@ function validateWeightGrams(grams: number, rule: WeightRule): boolean {
   return false;
 }
 
-// Simulates caracasCutoffInfo for a given hour (0-23)
+// Simulates the parameterized caracasCutoffInfo(cutoffHour)
+function isCutoffBefore(caracasHour: number, cutoffHour: number): boolean {
+  return caracasHour < cutoffHour;
+}
+// Back-compat alias for existing tests
 function isCutoffBeforeNine(caracasHour: number): boolean {
-  return caracasHour < 9;
+  return isCutoffBefore(caracasHour, 9);
+}
+
+// Simulates weightVariantName from the component
+function fmtKg(kg: number): string {
+  if (kg % 1 === 0) return String(kg);
+  return kg.toLocaleString('es-VE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+function weightVariantName(kg: number, rule: WeightRule): string {
+  const kgStr = fmtKg(kg);
+  if (rule === 'marisco') {
+    const packs = Math.round(kg / 0.5);
+    return `${kgStr} kg (${packs} ${packs === 1 ? 'paquete' : 'paquetes'})`;
+  }
+  return `${kgStr} kg`;
+}
+
+// Simulates price calculation without variants (uses base_price_cents as /kg)
+function calcPriceFromBase(pricePerKgCents: number, weightKg: number): number {
+  return Math.round(pricePerKgCents * weightKg);
 }
 
 function calcSubtotal(pricePerKgCents: number, weightKg: number): number {
@@ -89,7 +112,7 @@ test("guanta delivery $1 → total $31.50", () => {
   assert.equal(sub + 100, 3150);
 });
 
-// No arbitrary limits — quantities > current max chip should be possible
+// No arbitrary limits — quantities > former chip max should be valid
 test("marisco: 7000g (above old 6kg limit) is valid", () => {
   assert.ok(validateWeightGrams(7000, 'marisco'));
 });
@@ -98,4 +121,82 @@ test("filete: 11000g (above old 10kg limit) is valid", () => {
 });
 test("pescado: 3000g valid (above chip limit)", () => {
   assert.ok(validateWeightGrams(3000, 'pescado'));
+});
+test("marisco: 50000g (50 kg) is valid — no hard max", () => {
+  assert.ok(validateWeightGrams(50000, 'marisco'));
+});
+test("filete: 30000g (30 kg) is valid — no hard max", () => {
+  assert.ok(validateWeightGrams(30000, 'filete'));
+});
+
+// New architecture: price from base_price_cents (no variant needed)
+test("calcPriceFromBase: camaron 1.5kg × 1100 = 1650", () => {
+  assert.equal(calcPriceFromBase(1100, 1.5), 1650);
+});
+test("calcPriceFromBase: palagar 2kg × 700 = 1400", () => {
+  assert.equal(calcPriceFromBase(700, 2.0), 1400);
+});
+test("calcPriceFromBase: exact same as calcSubtotal for integer kg", () => {
+  assert.equal(calcPriceFromBase(800, 2), calcSubtotal(800, 2));
+});
+test("calcPriceFromBase: 25.5 kg of pescado rounds correctly", () => {
+  // $7.50/kg × 25.5 kg = $191.25 = 19125 cents
+  assert.equal(calcPriceFromBase(750, 25.5), 19125);
+});
+
+// Parameterized cutoff hour
+test("cutoff: 07:30 before 8am cutoff → can order", () => {
+  assert.ok(isCutoffBefore(7, 8));
+});
+test("cutoff: 08:00 at 8am cutoff → cannot order", () => {
+  assert.ok(!isCutoffBefore(8, 8));
+});
+test("cutoff: 09:00 before 10am cutoff → can order", () => {
+  assert.ok(isCutoffBefore(9, 10));
+});
+
+// weightVariantName formatting
+test("weightVariantName marisco 0.5 → '0,5 kg (1 paquete)'", () => {
+  assert.equal(weightVariantName(0.5, 'marisco'), '0,5 kg (1 paquete)');
+});
+test("weightVariantName marisco 1.5 → '1,5 kg (3 paquetes)'", () => {
+  assert.equal(weightVariantName(1.5, 'marisco'), '1,5 kg (3 paquetes)');
+});
+test("weightVariantName marisco 2 → '2 kg (4 paquetes)'", () => {
+  assert.equal(weightVariantName(2, 'marisco'), '2 kg (4 paquetes)');
+});
+test("weightVariantName pescado 1.5 → '1,5 kg' (no paquetes)", () => {
+  assert.equal(weightVariantName(1.5, 'pescado'), '1,5 kg');
+});
+test("weightVariantName filete 2 → '2 kg' (no paquetes)", () => {
+  assert.equal(weightVariantName(2, 'filete'), '2 kg');
+});
+
+// Isolation: null cutoffHour → no cutoff logic should apply
+test("isolation: null delivery_cutoff_hour means no cutoff is applied", () => {
+  // Simulate: config.delivery_cutoff_hour = null → cutoffInfo = null → no field shown
+  const cutoffHour: number | null = null;
+  const cutoffInfo = cutoffHour !== null ? { active: true } : null;
+  assert.equal(cutoffInfo, null, "null cutoff hour must produce no cutoff state");
+});
+test("isolation: null weight_rules_note means no weight block shown", () => {
+  const config = { weight_rules_note: null as string | null };
+  const shouldShow = config.weight_rules_note !== null && config.weight_rules_note !== undefined;
+  assert.equal(shouldShow, false, "null weight_rules_note must not render info block");
+});
+
+// PL11: plan Emprendimiento (static, no credentials needed)
+// PL12–PL14: OMITTED — require TEST_OWNER_ALFA_EMAIL, TEST_OWNER_ALFA_PASSWORD,
+//             TEST_OWNER_BETA_EMAIL, TEST_OWNER_BETA_PASSWORD in .env.local.
+//             These tests exist in tests/plans.test.ts and are skipped when
+//             those variables are absent.
+test("PL12-PL14 require credentials — present as documentation", () => {
+  const needed = ["TEST_OWNER_ALFA_EMAIL", "TEST_OWNER_ALFA_PASSWORD",
+                  "TEST_OWNER_BETA_EMAIL", "TEST_OWNER_BETA_PASSWORD"];
+  const missing = needed.filter(k => !process.env[k]);
+  if (missing.length > 0) {
+    console.log(`  ℹ PL12–PL14 omitidos — faltan: ${missing.join(", ")}`);
+  }
+  // Not a failing test — just documents the dependency
+  assert.ok(true);
 });

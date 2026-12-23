@@ -94,16 +94,24 @@ if (DRY_RUN) {
 // ── 2. Variantes de peso — definición ────────────────────────────
 step('2. Definiendo variantes de peso');
 
-// ── Generadores de rangos ─────────────────────────────────────────
+// ── Generadores de rangos de referencia ──────────────────────────
+//
+// A partir de la refactorización (migración 061), el picker usa
+// base_price_cents como precio/kg y no necesita una variante por cada
+// peso posible. Los rangos aquí definen solo las variantes de REFERENCIA
+// visibles como chips rápidos (máx. 6 se muestran en UI).
+//
+// La UI ya no tiene límite de máximo — el stepper incrementa sin tope.
+// NO generar cientos de variantes para representar cantidades.
 
 /**
- * Genera nombres y pasos para mariscos empacados:
- * 0.5 → 20 kg en pasos de 0.5 kg (40 variantes total).
+ * Variantes de referencia para mariscos empacados:
+ * 0.5 → 6 kg en pasos de 0.5 kg (12 variantes — suficientes para 6 chips rápidos).
  */
 function buildMariscoRange() {
   const steps = [];
   const names = [];
-  for (let i = 1; i <= 40; i++) {
+  for (let i = 1; i <= 12; i++) {
     const kg = i * 0.5;
     steps.push(kg);
     // Formato numérico con coma decimal (es-VE)
@@ -114,13 +122,13 @@ function buildMariscoRange() {
 }
 
 /**
- * Genera nombres y pasos para filetes empacados:
- * 1 → 20 kg en pasos de 1 kg (20 variantes total).
+ * Variantes de referencia para filetes empacados:
+ * 1 → 6 kg en pasos de 1 kg (6 variantes — 6 chips rápidos).
  */
 function buildFileteRange() {
   const steps = [];
   const names = [];
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 6; i++) {
     steps.push(i);
     names.push(`${i} kg`);
   }
@@ -132,10 +140,15 @@ function buildFileteRange() {
  * 1.0 → 20.0 kg en pasos de 0.5 kg (39 variantes total).
  * Sin "paquetes" — pescados no son empaque fijo.
  */
+/**
+ * Variantes de referencia para pescados enteros / ruedas:
+ * 1 → 6 kg en pasos de 0.5 kg (11 variantes — 6 chips rápidos).
+ * Sin "paquetes" — no son empaques de peso fijo.
+ */
 function buildPescadoRange() {
   const steps = [];
   const names = [];
-  for (let i = 2; i <= 40; i++) {
+  for (let i = 2; i <= 12; i++) {
     const kg = i * 0.5;
     steps.push(kg);
     const kgStr = Number.isInteger(kg) ? `${kg}` : `${kg.toString().replace('.', ',')}`;
@@ -148,9 +161,9 @@ const { steps: MARISCO_STEPS, names: MARISCO_NAMES } = buildMariscoRange();
 const { steps: FILETE_STEPS,  names: FILETE_NAMES  } = buildFileteRange();
 const { steps: PESCADO_STEPS, names: PESCADO_NAMES } = buildPescadoRange();
 
-log(`  Mariscos:  ${MARISCO_STEPS.length} variantes (0,5–20 kg, paso 0,5 kg)`);
-log(`  Filetes:   ${FILETE_STEPS.length} variantes (1–20 kg, paso 1 kg)`);
-log(`  Pescados:  ${PESCADO_STEPS.length} variantes (1–20 kg, paso 0,5 kg)`);
+log(`  Mariscos:  ${MARISCO_STEPS.length} variantes (0,5–6 kg, chips rápidos)`);
+log(`  Filetes:   ${FILETE_STEPS.length} variantes (1–6 kg, chips rápidos)`);
+log(`  Pescados:  ${PESCADO_STEPS.length} variantes (1–6 kg, chips rápidos)`);
 
 // ── Productos con product_id conocido ─────────────────────────────
 
