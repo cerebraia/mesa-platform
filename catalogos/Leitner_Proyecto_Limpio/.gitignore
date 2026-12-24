@@ -1,0 +1,11 @@
+# Maestros PNG — excluidos explícitamente por instrucciones del cliente
+maestros_png/
+
+# Fichas JPEG extraídas del PDF — solo para cotejo interno, no para publicar
+originales_referencia/
+
+# Vista previa HTML local — no necesaria para reproducir la importación
+index.html
+
+# QR de Instagram — no es el logo del catálogo
+marca/instagram-qr-original.webp

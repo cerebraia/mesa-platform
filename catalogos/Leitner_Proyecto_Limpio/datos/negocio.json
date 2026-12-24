@@ -1,0 +1,17 @@
+{
+  "name": "Leitner Bienestar & Estética Integral",
+  "whatsapp": "584143260545",
+  "owner_email": "leitner.esteticaintegral@gmail.com",
+  "instagram": "https://www.instagram.com/leitner.bienestar.integral/",
+  "instagram_source": "Usuario visible en imagen QR aportada; QR no decodificado",
+  "slug_proposed": "leitner",
+  "plan": null,
+  "delivery": null,
+  "payment_methods": null,
+  "theme_proposal": {
+    "background": "#FAF6ED",
+    "gold": "#957344",
+    "text": "#3B3329"
+  },
+  "publication_status": "draft"
+}

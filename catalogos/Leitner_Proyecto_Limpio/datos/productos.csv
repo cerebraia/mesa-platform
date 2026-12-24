@@ -1,0 +1,101 @@
+ref,source_page,name,brand,category,image,price,published
+LEI-P003,3,Bandas de cera,Waxkiss,Cuidado corporal y depilación,imagenes/LEI-P003.webp,,False
+LEI-P004,4,Gel de ducha de rosas,Bioaqua,Cuidado corporal y depilación,imagenes/LEI-P004.webp,,False
+LEI-P007,7,Crema corporal de colágeno,Kormesic,Cuidado corporal y depilación,imagenes/LEI-P007.webp,,False
+LEI-P008,8,Crema corporal de bótox colágeno,Kormesic,Cuidado corporal y depilación,imagenes/LEI-P008.webp,,False
+LEI-P009,9,Loción corporal de aguacate y malvavisco,Sadoer,Cuidado corporal y depilación,imagenes/LEI-P009.webp,,False
+LEI-P010,10,Loción corporal de naranja y malvavisco,Sadoer,Cuidado corporal y depilación,imagenes/LEI-P010.webp,,False
+LEI-P012,12,Mantequilla corporal de uva,Sadoer,Cuidado corporal y depilación,imagenes/LEI-P012.webp,,False
+LEI-P013,13,Mantequilla corporal de arándanos,Sadoer,Cuidado corporal y depilación,imagenes/LEI-P013.webp,,False
+LEI-P015,15,Aceite corporal vitamina C,Disaar,Cuidado corporal y depilación,imagenes/LEI-P015.webp,,False
+LEI-P016,16,Crema para manos y pies con aceite de caballo,Cindynal,Cuidado corporal y depilación,imagenes/LEI-P016.webp,,False
+LEI-P017,17,Crema para manos y pies de colágeno,Sadoer,Cuidado corporal y depilación,imagenes/LEI-P017.webp,,False
+LEI-P018,18,Crema aclarante facial y corporal,Aichun Beauty,Cuidado corporal y depilación,imagenes/LEI-P018.webp,,False
+LEI-P019,19,Crema aclarante zona íntima,Aichun Beauty,Cuidado corporal y depilación,imagenes/LEI-P019.webp,,False
+LEI-P021,21,Bálsamo desmaquillante de aguacate,Kormesic,Limpieza facial,imagenes/LEI-P021.webp,,False
+LEI-P022,22,Agua micelar vitamina C,Sadoer,Limpieza facial,imagenes/LEI-P022.webp,,False
+LEI-P023,23,Jabón facial con ácido hialurónico y ceramida,Disaar,Limpieza facial,imagenes/LEI-P023.webp,,False
+LEI-P024,24,Jabón facial antiacné con ácido salicílico,Disaar,Limpieza facial,imagenes/LEI-P024.webp,,False
+LEI-P026,26,Espuma limpiadora con vitamina C,Mooyam,Limpieza facial,imagenes/LEI-P026.webp,,False
+LEI-P027,27,Espuma limpiadora aloe vera,Mooyam,Limpieza facial,imagenes/LEI-P027.webp,,False
+LEI-P028,28,Espuma limpiadora facial de vitamina B5,Sadoer,Limpieza facial,imagenes/LEI-P028.webp,,False
+LEI-P029,29,Espuma limpiadora facial de ácido hialurónico,Sadoer,Limpieza facial,imagenes/LEI-P029.webp,,False
+LEI-P030,30,Jabón facial de centella asiática,Bioaqua,Limpieza facial,imagenes/LEI-P030.webp,,False
+LEI-P031,31,Jabón facial con ácido hialurónico,Bioaqua,Limpieza facial,imagenes/LEI-P031.webp,,False
+LEI-P032,32,Jabón facial de niacinamida,Bioaqua,Limpieza facial,imagenes/LEI-P032.webp,,False
+LEI-P033,33,Jabón facial de ácido hialurónico con rosa,Bioaqua,Limpieza facial,imagenes/LEI-P033.webp,,False
+LEI-P034,34,Jabón facial de baba de caracol,Bioaqua,Limpieza facial,imagenes/LEI-P034.webp,,False
+LEI-P036,36,Tónico facial de ácido hialurónico,Bioaqua,Tónicos,imagenes/LEI-P036.webp,,False
+LEI-P037,37,Tónico facial de vitamina C,Kormesic,Tónicos,imagenes/LEI-P037.webp,,False
+LEI-P038,38,Tónico facial colágeno y ácido hialurónico,Kormesic,Tónicos,imagenes/LEI-P038.webp,,False
+LEI-P039,39,Tónico facial de pulpa de arroz,Bioaqua,Tónicos,imagenes/LEI-P039.webp,,False
+LEI-P040,40,Tónico ácido glicólico,Mooyam,Tónicos,imagenes/LEI-P040.webp,,False
+LEI-P041,41,Sérum ácido salicílico,Bioaqua,Sérums,imagenes/LEI-P041.webp,,False
+LEI-P042,42,Sérum ácido hialurónico,Bioaqua,Sérums,imagenes/LEI-P042.webp,,False
+LEI-P043,43,Sérum niacinamida,Bioaqua,Sérums,imagenes/LEI-P043.webp,,False
+LEI-P044,44,Sérum vitamina C,Bioaqua,Sérums,imagenes/LEI-P044.webp,,False
+LEI-P045,45,Sérum retinol,Bioaqua,Sérums,imagenes/LEI-P045.webp,,False
+LEI-P046,46,Sérum de polipéptidos,Bioaqua,Sérums,imagenes/LEI-P046.webp,,False
+LEI-P048,48,Sérum vitamina C,Mooyam,Sérums,imagenes/LEI-P048.webp,,False
+LEI-P049,49,Sérum retinol,Mooyam,Sérums,imagenes/LEI-P049.webp,,False
+LEI-P050,50,Sérum arbutina,Mooyam,Sérums,imagenes/LEI-P050.webp,,False
+LEI-P051,51,Sérum de PDRN y ADN de salmón,Mooyam,Sérums,imagenes/LEI-P051.webp,,False
+LEI-P052,52,Sérum de ácido salicílico 2%,Mooyam,Sérums,imagenes/LEI-P052.webp,,False
+LEI-P053,53,Sérum de ácido kójico,Mooyam,Sérums,imagenes/LEI-P053.webp,,False
+LEI-P054,54,Sérum de ácido láctico 5%,Mooyam,Sérums,imagenes/LEI-P054.webp,,False
+LEI-P055,55,Sérum contorno de ojos con ácido hialurónico,Bioaqua,Ojos y pestañas,imagenes/LEI-P055.webp,,False
+LEI-P056,56,Crema contorno de ojos con baba de caracol y ginseng,Bioaqua,Ojos y pestañas,imagenes/LEI-P056.webp,,False
+LEI-P057,57,Crema contorno de ojos con ácido hialurónico,Bioaqua,Ojos y pestañas,imagenes/LEI-P057.webp,,False
+LEI-P058,58,Crema contorno de ojos con retinol,Bioaqua,Ojos y pestañas,imagenes/LEI-P058.webp,,False
+LEI-P059,59,Sérum de pestañas,Bioaqua,Ojos y pestañas,imagenes/LEI-P059.webp,,False
+LEI-P060,60,Crema para el acné,Bioaqua,Cremas e hidratantes faciales,imagenes/LEI-P060.webp,,False
+LEI-P061,61,Crema antimanchas de nicotinamida,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P061.webp,,False
+LEI-P062,62,Rutina completa vitamina C y niacinamida,Sadoer,Rutinas y kits,imagenes/LEI-P062.webp,,False
+LEI-P066,66,Rutina completa centella asiática,Bioaqua,Rutinas y kits,imagenes/LEI-P066.webp,,False
+LEI-P067,67,Gel facial hidratante vitamina C,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P067.webp,,False
+LEI-P068,68,Gel facial hidratante reafirmante de colágeno,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P068.webp,,False
+LEI-P069,69,Gel facial hidratante aloe vera,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P069.webp,,False
+LEI-P070,70,Crema iluminadora y aclarante,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P070.webp,,False
+LEI-P071,71,Crema reparadora renovadora,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P071.webp,,False
+LEI-P072,72,Crema antiedad reafirmante,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P072.webp,,False
+LEI-P073,73,Crema facial para controlar acné,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P073.webp,,False
+LEI-P074,74,Crema facial de centella asiática,Bioaqua,Cremas e hidratantes faciales,imagenes/LEI-P074.webp,,False
+LEI-P075,75,Crema facial de niacinamida,Bioaqua,Cremas e hidratantes faciales,imagenes/LEI-P075.webp,,False
+LEI-P076,76,Crema facial polipéptidos de perilla,Bioaqua,Cremas e hidratantes faciales,imagenes/LEI-P076.webp,,False
+LEI-P078,78,Retinol crema reafirmante antiedad,Sadoer,Cremas e hidratantes faciales,imagenes/LEI-P078.webp,,False
+LEI-P079,79,Crema facial ácido hialurónico,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P079.webp,,False
+LEI-P080,80,Crema facial vitamina C,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P080.webp,,False
+LEI-P081,81,Crema facial antiedad,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P081.webp,,False
+LEI-P082,82,Crema facial antiacné,Disaar,Cremas e hidratantes faciales,imagenes/LEI-P082.webp,,False
+LEI-P083,83,Crema antioxidante astaxantina,Mooyam,Cremas e hidratantes faciales,imagenes/LEI-P083.webp,,False
+LEI-P084,84,Crema facial vitamina C,Mooyam,Cremas e hidratantes faciales,imagenes/LEI-P084.webp,,False
+LEI-P085,85,Crema facial niacinamida,Mooyam,Cremas e hidratantes faciales,imagenes/LEI-P085.webp,,False
+LEI-P086,86,Crema facial colágeno rosa,Mooyam,Cremas e hidratantes faciales,imagenes/LEI-P086.webp,,False
+LEI-P087,87,Crema facial Deep Vita C,Mooyam,Cremas e hidratantes faciales,imagenes/LEI-P087.webp,,False
+LEI-P088,88,Loción facial con pulpa de arroz,Bioaqua,Cremas e hidratantes faciales,imagenes/LEI-P088.webp,,False
+LEI-P089,89,Mascarilla para ojos vitamina C,Sadoer,Ojos y pestañas,imagenes/LEI-P089.webp,,False
+LEI-P090,90,Parches de hidrogel péptido,Bioaqua,Ojos y pestañas,imagenes/LEI-P090.webp,,False
+LEI-P091,91,Parches de hidrogel oro,Bioaqua,Ojos y pestañas,imagenes/LEI-P091.webp,,False
+LEI-P098,98,Exfoliante labial,Kormesic,Cuidado labial,imagenes/LEI-P098.webp,,False
+LEI-P099,99,Sérum labial de cereza FPS 45,Disaar,Cuidado labial,imagenes/LEI-P099.webp,,False
+LEI-P100,100,Protector solar antiedad,Disaar,Protección solar,imagenes/LEI-P100.webp,,False
+LEI-P101,101,Protector solar piel grasa,Disaar,Protección solar,imagenes/LEI-P101.webp,,False
+LEI-P102,102,Protector solar con color +50,Disaar,Protección solar,imagenes/LEI-P102.webp,,False
+LEI-P103,103,Protector solar con color +90,Disaar,Protección solar,imagenes/LEI-P103.webp,,False
+LEI-P105,105,Protector solar +60,Bioaqua,Protección solar,imagenes/LEI-P105.webp,,False
+LEI-P106,106,Protector solar +70 blanqueador,Disaar,Protección solar,imagenes/LEI-P106.webp,,False
+LEI-P107,107,Protector solar +90 anti fotoedad,Disaar,Protección solar,imagenes/LEI-P107.webp,,False
+LEI-P108,108,Protector solar corporal en spray +60,Sadoer,Protección solar,imagenes/LEI-P108.webp,,False
+LEI-P109,109,Protector solar corporal en spray +60,Bioaqua,Protección solar,imagenes/LEI-P109.webp,,False
+LEI-P110,110,Prebase triple color,Bioaqua,Prebases,imagenes/LEI-P110.webp,,False
+LEI-P111,111,Parches para el acné,Mooyam,Parches faciales,imagenes/LEI-P111.webp,,False
+LEI-P112,112,Mascarilla facial,Kormesic,Mascarillas,imagenes/LEI-P112.webp,,False
+LEI-P113,113,Mascarilla facial,Bioaqua,Mascarillas,imagenes/LEI-P113.webp,,False
+LEI-P115,115,Mascarilla facial ácido salicílico,Bioaqua,Mascarillas,imagenes/LEI-P115.webp,,False
+LEI-P116,116,Mascarilla biocolágeno,Mooyam,Mascarillas,imagenes/LEI-P116.webp,,False
+LEI-P117,117,Mascarilla desprendible bambú y rosas,Sadoer,Mascarillas,imagenes/LEI-P117.webp,,False
+LEI-P119,119,Mascarilla facial de barro,Bioaqua,Mascarillas,imagenes/LEI-P119.webp,,False
+LEI-P121,121,Medias hidratantes de lavanda,Kormesic,Cuidado de pies,imagenes/LEI-P121.webp,,False
+LEI-P122,122,Medias desechables mascarilla para los pies,Bioaqua,Cuidado de pies,imagenes/LEI-P122.webp,,False
+LEI-P125,125,Gel exfoliante facial de melocotón,Bioaqua,Exfoliantes,imagenes/LEI-P125.webp,,False
+LEI-P126,126,Exfoliante corporal de aguacate,Bioaqua,Exfoliantes,imagenes/LEI-P126.webp,,False
