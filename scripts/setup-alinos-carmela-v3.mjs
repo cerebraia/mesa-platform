@@ -139,7 +139,7 @@ if (pid046) {
         base_price_cents: 130,
         is_available:     true,
         is_published:     false,
-        image_fit:        'cover',
+        image_fit:        'contain',
       },
       p_variants:      [{ name: '90 g', price_cents: 130, is_available: true, position: 0 }],
       p_option_groups: [],
@@ -159,26 +159,32 @@ if (pid046) {
   }
 }
 
-// Imagen de Ahumado
-const imgAhumado    = join(IMGS_DIR, 'CAR-046-01.jpeg');
-const storeAhumado  = `${RID}/car-046/alino-ahumado-carmela-01.jpeg`;
+// Imagen de Ahumado — WebP 1080×1080 sobre fondo blanco (actualizado dic-26)
+const imgAhumado    = join(IMGS_DIR, 'CAR-046-02.webp');
+const storeAhumado  = `${RID}/car-046/alino-ahumado-carmela-02.webp`;
 
 if (!existsSync(imgAhumado)) {
   warn(`Imagen no encontrada: ${imgAhumado}`);
 } else {
   const { data: existImg } = await svc.from('product_images')
-    .select('id').eq('product_id', pid046).eq('position', 0).maybeSingle();
+    .select('id, storage_path').eq('product_id', pid046).eq('position', 0).maybeSingle();
 
-  if (existImg) {
-    skip(`Imagen CAR-046 ya registrada en product_images`);
+  if (existImg?.storage_path === storeAhumado) {
+    skip(`Imagen CAR-046 ya apunta a ${storeAhumado.split('/').pop()}`);
   } else if (DRY_RUN) {
-    dry(`Subiría imagen a product-images/${storeAhumado}`);
+    dry(`Subiría/actualizaría imagen a product-images/${storeAhumado}`);
   } else {
     const buf = readFileSync(imgAhumado);
     const { error: eu } = await svc.storage.from('product-images')
-      .upload(storeAhumado, buf, { contentType: 'image/jpeg', upsert: true });
+      .upload(storeAhumado, buf, { contentType: 'image/webp', upsert: true });
     if (eu) { warn(`upload ahumado: ${eu.message}`); }
-    else {
+    else if (existImg) {
+      const { error: eu2 } = await svc.from('product_images')
+        .update({ storage_path: storeAhumado, alt_text: 'Aliño Preparado Ahumado 90 g' })
+        .eq('id', existImg.id);
+      if (eu2) warn(`img_record update: ${eu2.message}`);
+      else ok(`Imagen actualizada → ${storeAhumado.split('/').pop()}`);
+    } else {
       const { error: ei } = await svc.from('product_images').insert({
         product_id: pid046, restaurant_id: RID,
         storage_path: storeAhumado, alt_text: 'Aliño Preparado Ahumado 90 g', position: 0,
@@ -194,8 +200,8 @@ step('3. CAR-045 · Pasta de ajo Carmela 50 g — verificar precio + foto');
 
 const PID_045       = 'e9bc39a1-434b-4e39-bf0d-c21d0e9899eb';
 const VID_045       = 'a3ec84f8-1bec-44e6-970e-be06f399795b';
-const imgPasta      = join(IMGS_DIR, 'CAR-045-02.jpeg');
-const storePasta    = `${RID}/car-045/pasta-de-ajo-carmela-foto2.jpeg`;
+const imgPasta      = join(IMGS_DIR, 'CAR-045-03.webp');         // WebP 1080×1080 (actualizado dic-26)
+const storePasta    = `${RID}/car-045/pasta-de-ajo-carmela-03.webp`;
 
 const { data: p045 } = await svc.from('products')
   .select('base_price_cents').eq('id', PID_045).single();
@@ -228,7 +234,7 @@ if (img045?.storage_path === storePasta) {
 } else {
   const buf = readFileSync(imgPasta);
   const { error: eu } = await svc.storage.from('product-images')
-    .upload(storePasta, buf, { contentType: 'image/jpeg', upsert: true });
+    .upload(storePasta, buf, { contentType: 'image/webp', upsert: true });
   if (eu) { warn(`upload pasta: ${eu.message}`); }
   else if (img045) {
     // Actualizar registro existente
