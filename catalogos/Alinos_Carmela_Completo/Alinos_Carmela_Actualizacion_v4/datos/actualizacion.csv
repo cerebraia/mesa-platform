@@ -1,0 +1,11 @@
+update_key,name,weight_g,price_cents,currency,action,existing_ref_hint,image
+CAM-ACT-01,Aliño Preparado Carmela 90 g,90,85,USD,upsert_exact_presentation,,imagenes/CAM-ACT-01.webp
+CAM-ACT-02,Aliño Ahumado Carmela 90 g,90,130,USD,update_existing,CAR-046,imagenes/CAM-ACT-02.webp
+CAM-ACT-03,Pasta de Ajo Carmela 100 g,100,129,USD,upsert_exact_presentation,,imagenes/CAM-ACT-03.webp
+CAM-ACT-04,Semillas de Linaza Carmela 35 g,35,38,USD,upsert_exact_presentation,,imagenes/CAM-ACT-04.webp
+CAM-ACT-05,Aliño Preparado Carmela 500 g,500,300,USD,upsert_exact_presentation,,imagenes/CAM-ACT-05.webp
+CAM-ACT-06,Adobo Completo Carmela 100 g,100,75,USD,replace_old_tub,,imagenes/CAM-ACT-06.webp
+CAM-ACT-07,Sabroseador Carmela 90 g,90,175,USD,replace_120g_tub,,imagenes/CAM-ACT-07.webp
+CAM-ACT-08,Polvo de Hornear Carmela 100 g,100,190,USD,replace_old_tub,,imagenes/CAM-ACT-08.webp
+CAM-ACT-09,Bicarbonato de Sodio (Soda) Carmela 100 g,100,180,USD,replace_old_tub,,imagenes/CAM-ACT-09.webp
+CAM-ACT-10,Aliño preparado 200 g,200,130,USD,update_price_only,CAR-036,

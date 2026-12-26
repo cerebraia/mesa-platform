@@ -1,0 +1,29 @@
+Actualiza únicamente la tienda alinos-carmela usando este paquete. Lee AGENTS.md y los scripts existentes de Carmela antes de editar. No son 10 productos que deban crearse a ciegas: son 10 ajustes que deben conciliarse contra el catálogo real.
+
+FUENTE VIGENTE
+Usa datos/actualizacion.json. Precios USD por unidad envasada, no por kg:
+1. Aliño Preparado Carmela 90 g — 85 centavos.
+2. Aliño Ahumado Carmela 90 g — 130 centavos; CAR-046 reportado existente.
+3. Pasta de Ajo Carmela 100 g — 129 centavos. Presentación distinta de 50 g; no reutilizar su código ni eliminar CAR-045 sin autorización adicional.
+4. Semillas de Linaza Carmela 35 g — 38 centavos. No sustituir chía.
+5. Aliño Preparado Carmela 500 g — 300 centavos.
+6. Adobo Completo Carmela 100 g — 75 centavos, frasco nuevo sustituye tina anterior.
+7. Sabroseador Carmela 90 g — 175 centavos, frasco nuevo sustituye tina 120 g.
+8. Polvo de Hornear Carmela 100 g — 190 centavos, frasco nuevo sustituye tina anterior.
+9. Bicarbonato de Sodio (Soda) Carmela 100 g — 180 centavos, frasco nuevo sustituye tina. El cliente confirmó 100 g; el dato inicial 120 g quedó corregido.
+10. Aliño preparado 200 g — 130 centavos; CAR-036 reportado existente. Esta instrucción reemplaza el precio previo de 85 centavos. Conservar su imagen existente.
+
+IMÁGENES
+Usa imagenes/CAM-ACT-01.webp a CAM-ACT-09.webp según manifest, todas 1080x1080. CAM-ACT es identificador de actualización, no referencia CAR. No regenerar ni alterar etiquetas. object-fit:contain, fondo blanco, no recortar producto. Maestros PNG y originales son respaldo interno, no carrusel. Las limpiezas son asistidas por IA: cotejar etiqueta, colores y peso contra originales; reportar discrepancias antes de publicar esa imagen. Nunca usar foto de 90 g como foto de 200 g. Nombres nuevos/versionados en Storage evitan reutilizar contenido de URL anterior; comprobar actualización del catálogo y caché de página.
+
+CONCILIACIÓN Y REEMPLAZOS
+Primero produce un dry-run con referencia real, ID, peso, empaque, precio e imagen anteriores y valores nuevos. Limita todas las consultas/escrituras al restaurant_id de alinos-carmela. Consulta datos/reemplazos.json. Busca cada presentación exacta antes de crear. Mantén referencias e IDs existentes cuando corresponda. No inventes códigos de barras ni referencias ocupadas.
+Elimina de la vista pública solo las cuatro tinas sustituidas (Sabroseador, Adobo, Polvo de hornear, Bicarbonato), con respaldo y sin borrar historial. Si el reemplazo no es inequívoco, deja ese ajuste pendiente y continúa los demás. No confundas Comino Completo con Sabroseador aunque una foto antigua fuera incorrecta. No desactives otras presentaciones de esas familias por coincidencia parcial.
+Conserva precios/publicación/variantes del resto. La Pasta 50 g no fue retirada explícitamente: conserva CAR-045 a 53 centavos y su imagen. Conserva Ajo mix y chía. La Pasta 100 g se añade o actualiza por presentación exacta.
+
+IMPLEMENTACIÓN
+Crea script idempotente versionable, siguiendo los patrones del repo, con --dry-run por defecto y aplicación explícita, sin secretos incrustados. Sincroniza precio base y variante; actualiza título y gramaje de las presentaciones reemplazadas. Detecta duplicados y referencias ambiguas. Evita que scripts anteriores restauren datos obsoletos: actualiza su configuración o documenta/sustituye claramente el punto de entrada. Mantén carrito por unidades, sells_by_weight=false, cantidades enteras de envases; no aplicar reglas de TPE.
+Tras validar correspondencias, fotos y precios, deja visibles los productos confirmados de este lote, incluido CAR-046 si sigue en borrador; el cliente informa que no lo ve en el catálogo. No publiques otros borradores ajenos a esta solicitud. No hagas push sin instrucción posterior. No declares que un cambio está en producción sin evidencia. Si cuentas con el entorno autorizado para aplicar cambios existentes, muestra primero el plan de conciliación y aplica únicamente ajustes inequívocos de esta solicitud.
+
+PRUEBAS
+Comprueba base y variantes, gramos en títulos, 9 imágenes nuevas 1080x1080, ninguna imagen nueva para 200 g, ausencia de tinas sustituidas en vista pública tras aplicar, preservación de Pasta 50 g/Ajo mix/chía y aislamiento. Segunda ejecución: cero duplicados ni nuevas subidas innecesarias. Una unidad de los diez ajustes suma 1432 centavos = USD 14,32 sin entrega. No confundir con el total de todo el catálogo. Prueba carrito nuevo y restaurado; verifica precios reales usados en WhatsApp y reporta si persisten antiguos; no supongas revalidación del servidor en whatsapp_simple. Revisión 390px/1280px si hay navegador disponible. Ejecuta typecheck y pruebas pertinentes. Entrega referencias reales, antes/después, acciones aplicadas/pendientes, evidencias, estado de Git y vista previa. No reportes verificaciones no ejecutadas.

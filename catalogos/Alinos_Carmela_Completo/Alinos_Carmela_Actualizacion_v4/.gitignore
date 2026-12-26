@@ -1,0 +1,8 @@
+# Maestros PNG — para uso interno, no para catálogo público
+maestros_png/
+
+# Fichas JPEG de referencia — solo para cotejo interno
+originales/
+
+# Vista previa HTML local
+index.html

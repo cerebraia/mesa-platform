@@ -1,0 +1,22 @@
+{
+  "retire_from_public_only": [
+    "Tina anterior de Sabroseador 120 g, reemplazada por frasco 90 g USD 1,75",
+    "Tina anterior de Adobo, reemplazada por frasco 100 g USD 0,75",
+    "Tina anterior de Polvo de hornear, reemplazada por frasco 100 g USD 1,90",
+    "Tina anterior de Bicarbonato, reemplazada por frasco 100 g USD 1,80"
+  ],
+  "preserve": [
+    "Resto del catálogo",
+    "Pasta de ajo 50 g CAR-045 a USD 0,53 salvo instrucción posterior",
+    "Ajo mix CAR-044",
+    "Semillas de chía",
+    "Aliño preparado 200 g CAR-036 con precio actualizado a USD 1,30"
+  ],
+  "rules": [
+    "Resolver referencias reales en la tienda antes de escribir; CAM-ACT es clave de este paquete, no referencia CAR nueva",
+    "No adivinar referencias ni borrar por coincidencia parcial de nombre",
+    "No eliminar historial de pedidos ni registros compartidos",
+    "Preferir actualizar registro existente cuando el reemplazo sea inequívoco; de lo contrario archivar solo la tina confirmada y crear presentación nueva sin duplicados",
+    "Conservar imágenes anteriores como respaldo interno; retirar solo su asociación pública cuando corresponda"
+  ]
+}

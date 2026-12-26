@@ -3,6 +3,13 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import {
+  buildProductPriceMap,
+  syncCartWithPriceMap,
+  fetchPriceMapFromApi,
+  extractWeightKg,
+} from "@/lib/cart-price-sync";
+import type { PriceChange, CartSyncResult } from "@/lib/cart-price-sync";
 import type {
   PublicCategory,
   PublicRestaurantConfig,
@@ -90,12 +97,7 @@ function generateIdempotencyKey(): string {
     .join("");
 }
 
-function extractWeightKg(variantName: string | null): number | null {
-  if (!variantName) return null;
-  const m = variantName.match(/^([\d,]+)\s*kg/i);
-  if (!m) return null;
-  return parseFloat(m[1].replace(",", "."));
-}
+// extractWeightKg imported from @/lib/cart-price-sync (see top of file)
 
 // Devuelve true solo cuando la variante es una presentación pura en gramos
 // ("X g") y ya aparece como sufijo exacto en el nombre del producto.
@@ -2783,6 +2785,7 @@ function SimpleCartModal({
   cart, config, restaurant, showPrices, catalogUrl,
   productImageMap, primaryColor, currency,
   deliveryZones, paymentMethods, pickupEnabled,
+  priceAlerts, priceCheckStatus, onDismissAlerts,
   onChangeQty, onRemove, onClearCart, onClose,
 }: {
   cart: CartEntry[];
@@ -2796,6 +2799,9 @@ function SimpleCartModal({
   deliveryZones: PublicDeliveryZone[];
   paymentMethods: PublicPaymentMethod[];
   pickupEnabled: boolean;
+  priceAlerts: { changed: PriceChange[]; unavailable: CartEntry[] } | null;
+  priceCheckStatus: "idle" | "checking" | "error";
+  onDismissAlerts: () => void;
   onChangeQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
   onClearCart: () => void;
@@ -3053,6 +3059,73 @@ function SimpleCartModal({
         </div>
       </div>
 
+      {/* Price alerts — shown when prices changed or items became unavailable */}
+      {priceCheckStatus === "error" && (
+        <div role="alert" style={{
+          margin: "0 16px 8px", padding: "10px 14px", borderRadius: 8,
+          background: "#fef2f2", border: "1px solid #fca5a5", fontSize: 13, color: "#b91c1c",
+          display: "flex", alignItems: "flex-start", gap: 8,
+        }}>
+          <span aria-hidden="true" style={{ flexShrink: 0 }}>⚠️</span>
+          <span>
+            No se pudieron verificar los precios con el servidor. Revisa tu conexión.{" "}
+            <button type="button" onClick={onDismissAlerts}
+              style={{ background: "none", border: "none", color: "#b91c1c", textDecoration: "underline", cursor: "pointer", padding: 0, fontSize: 13 }}>
+              Continuar de todos modos
+            </button>
+          </span>
+        </div>
+      )}
+      {priceCheckStatus === "checking" && (
+        <div aria-live="polite" style={{
+          margin: "0 16px 8px", padding: "8px 14px", borderRadius: 8,
+          background: "#f0f9ff", border: "1px solid #bae6fd", fontSize: 12, color: "#0369a1",
+          display: "flex", alignItems: "center", gap: 8,
+        }}>
+          <span aria-hidden="true" style={{ flexShrink: 0 }}>🔄</span>
+          Verificando precios con el catálogo…
+        </div>
+      )}
+      {priceAlerts && (priceAlerts.changed.length > 0 || priceAlerts.unavailable.length > 0) && (
+        <div role="alert" style={{
+          margin: "0 16px 8px", padding: "10px 14px", borderRadius: 8,
+          background: "#fffbeb", border: "1px solid #fcd34d", fontSize: 13,
+        }}>
+          {priceAlerts.changed.length > 0 && (
+            <div style={{ marginBottom: priceAlerts.unavailable.length > 0 ? 8 : 0 }}>
+              <p style={{ fontWeight: 600, marginBottom: 4, color: "#92400e" }}>
+                Precios actualizados desde que guardaste el carrito:
+              </p>
+              {priceAlerts.changed.map(c => (
+                <p key={c.productId + (c.variantName ?? "")} style={{ margin: "2px 0", color: "#78350f", fontSize: 12 }}>
+                  {c.productName}{c.variantName ? ` (${c.variantName})` : ""}: ${(c.oldPriceCents / 100).toFixed(2)} → ${(c.newPriceCents / 100).toFixed(2)}
+                </p>
+              ))}
+            </div>
+          )}
+          {priceAlerts.unavailable.length > 0 && (
+            <div>
+              <p style={{ fontWeight: 600, marginBottom: 4, color: "#991b1b" }}>
+                Estos productos ya no están disponibles. Elimínalos para continuar:
+              </p>
+              {priceAlerts.unavailable.map(item => (
+                <p key={item.key} style={{ margin: "2px 0", color: "#7f1d1d", fontSize: 12 }}>
+                  {item.productName}{item.variantName ? ` — ${item.variantName}` : ""}
+                </p>
+              ))}
+            </div>
+          )}
+          <button type="button" onClick={onDismissAlerts}
+            style={{
+              marginTop: 8, background: "none", border: "none",
+              color: "#78350f", textDecoration: "underline", cursor: "pointer",
+              padding: 0, fontSize: 12,
+            }}>
+            Entendido
+          </button>
+        </div>
+      )}
+
       {/* Items */}
       {cart.length === 0 ? (
         <div className="wsc-cart-empty">
@@ -3281,8 +3354,18 @@ function SimpleCartModal({
           const selectedZoneForSend = deliveryZones.find(z => z.id === zoneId);
           const isPartialZone = deliveryOk && modality === "delivery" &&
             (selectedZoneForSend?.name.toLowerCase().includes("algunos") ?? false);
+          // Block send if any unavailable item is still in the cart
+          const hasUnavailable = (priceAlerts?.unavailable ?? []).some(
+            u => cart.some(c => c.productId === u.productId),
+          );
+          const isChecking = priceCheckStatus === "checking";
           const canSend = cart.length > 0 && name.trim().length > 0 &&
-            phone.trim().length >= 7 && !isPartialZone;
+            phone.trim().length >= 7 && !isPartialZone && !hasUnavailable && !isChecking;
+          const sendLabel = isChecking
+            ? "Verificando precios…"
+            : hasUnavailable
+            ? "Elimina los productos no disponibles"
+            : "Enviar pedido por WhatsApp";
           return (
             <>
             <a
@@ -3291,12 +3374,15 @@ function SimpleCartModal({
               rel="noopener noreferrer"
               className="wsc-cart-wa-btn"
               aria-disabled={!canSend || !waUrl}
+              aria-busy={isChecking}
               style={(!canSend || !waUrl) ? { opacity: .5, pointerEvents: "none" } : {}}
             >
-              <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
-                <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
-              </svg>
-              Enviar pedido por WhatsApp
+              {!isChecking && (
+                <svg width="18" height="18" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+                  <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+                </svg>
+              )}
+              {sendLabel}
             </a>
             {isPartialZone && (
               <p style={{ fontSize: 11, color: "#c0392b", textAlign: "center", margin: "6px 0 0", lineHeight: 1.4 }}>
@@ -3339,19 +3425,34 @@ export function PublicMenuClient({
   const [addedToast, setAddedToast] = useState<{ productName: string; qty: number; priceCents: number } | null>(null);
   const addingRef = useRef(false);
 
+  // ── Price sync state ────────────────────────────────────────────────────────
+  // Tracks changes detected when validating cart prices against catalog data.
+  const [priceAlerts, setPriceAlerts] = useState<{ changed: PriceChange[]; unavailable: CartEntry[] } | null>(null);
+  const [priceCheckStatus, setPriceCheckStatus] = useState<"idle" | "checking" | "error">("idle");
+  const priceCheckInFlight = useRef(false);
+
   // localStorage key for cart persistence (simple mode only)
   const cartStorageKey = `wca_cart_${restaurant.slug}`;
 
-  // Load persisted cart on mount (simple mode only)
+  // Load persisted cart on mount (simple mode only).
+  // Immediately syncs prices against page-loaded catalog data to catch stale
+  // localStorage from previous visits where prices may have changed.
   useEffect(() => {
     if (!isWaSimple) return;
     try {
       const stored = localStorage.getItem(cartStorageKey);
       if (stored) {
         const parsed = JSON.parse(stored) as CartEntry[];
-        if (Array.isArray(parsed) && parsed.length > 0) setCart(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const pageMap = buildProductPriceMap(categories);
+          const result  = syncCartWithPriceMap(parsed, pageMap);
+          setCart(result.cart);
+          if (result.changed.length > 0 || result.unavailable.length > 0) {
+            setPriceAlerts({ changed: result.changed, unavailable: result.unavailable });
+          }
+        }
       }
-    } catch { /* ignore */ }
+    } catch { /* ignore parse errors */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // intentionally runs once on mount
 
@@ -3361,6 +3462,44 @@ export function PublicMenuClient({
     try { localStorage.setItem(cartStorageKey, JSON.stringify(cart)); }
     catch { /* ignore */ }
   }, [cart, isWaSimple, cartStorageKey]);
+
+  // Re-validate prices from the API each time the cart opens.
+  // Catches price changes that happened while the page was already open,
+  // in addition to the localStorage restore check above.
+  useEffect(() => {
+    if (!isWaSimple || !cartOpen || cart.length === 0) return;
+    if (priceCheckInFlight.current) return;
+
+    const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!publishableKey) {
+      // No key available — fall back to page-loaded data only (already synced on restore).
+      return;
+    }
+
+    const productIds = [...new Set(cart.map(it => it.productId))];
+    priceCheckInFlight.current = true;
+    setPriceCheckStatus("checking");
+
+    fetchPriceMapFromApi(supabaseUrl, publishableKey, restaurant.id, productIds)
+      .then(freshMap => {
+        const result = syncCartWithPriceMap(cart, freshMap);
+        if (result.changed.length > 0 || result.unavailable.length > 0) {
+          setCart(result.cart);
+          setPriceAlerts({ changed: result.changed, unavailable: result.unavailable });
+        } else {
+          setPriceAlerts(null);
+        }
+        setPriceCheckStatus("idle");
+      })
+      .catch(() => {
+        setPriceCheckStatus("error");
+      })
+      .finally(() => {
+        priceCheckInFlight.current = false;
+      });
+  // Re-runs each time cartOpen becomes true (not on every cart change).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartOpen]);
 
   // Build product image map for cart display
   const productImageMap = useMemo(() => {
@@ -3529,7 +3668,7 @@ export function PublicMenuClient({
     );
   }, []);
 
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearCart = useCallback(() => { setCart([]); setPriceAlerts(null); }, []);
 
 
   // ── Quick-add helpers for whatsapp_simple mode ─────────────────────────────
@@ -3875,6 +4014,9 @@ export function PublicMenuClient({
           deliveryZones={deliveryZones}
           paymentMethods={paymentMethods}
           pickupEnabled={config?.pickup_enabled ?? false}
+          priceAlerts={priceAlerts}
+          priceCheckStatus={priceCheckStatus}
+          onDismissAlerts={() => { setPriceAlerts(null); setPriceCheckStatus("idle"); }}
           onChangeQty={changeQty}
           onRemove={removeFromCart}
           onClearCart={clearCart}
