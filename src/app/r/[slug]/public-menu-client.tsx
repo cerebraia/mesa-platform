@@ -3347,7 +3347,7 @@ function SimpleCartModal({
         {/* Aviso de entrega cuando no hay zonas ni retiro configurados */}
         {!deliveryOk && !pickupEnabled && cart.length > 0 && (
           <p style={{ fontSize: 11, color: 'var(--muted,#717171)', textAlign: 'center', margin: '0 0 8px', lineHeight: 1.5 }}>
-            Entrega y costo por coordinar con el negocio. No incluida en el total.
+            Entrega y costo por coordinar con el negocio. No incluidos en el total.
           </p>
         )}
         {cart.length > 0 && (() => {

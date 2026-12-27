@@ -335,6 +335,32 @@ for (const [ref, knownPid, expected, expectedName] of CHECKS) {
 const sumMark = totalCents === EXPECTED_TOTAL ? '✅' : '⚠️ ';
 log(`\n  ${sumMark} Suma (1 unidad de cada uno): ${totalCents} c = $${(totalCents / 100).toFixed(2)} (esperado $${(EXPECTED_TOTAL / 100).toFixed(2)})`);
 
+// ── Carrito (whatsapp_simple) ────────────────────────────────────────────────
+step('Carrito — orders_enabled, checkout_mode, sells_by_weight');
+{
+  const { data: cfg } = await svc.from('restaurant_config')
+    .select('orders_enabled, checkout_mode, sells_by_weight, whatsapp')
+    .eq('restaurant_id', RID).single();
+
+  const needsUpdate = !cfg.orders_enabled || cfg.checkout_mode !== 'whatsapp_simple' || cfg.sells_by_weight;
+  log(`  orders_enabled=${cfg.orders_enabled}  checkout_mode=${cfg.checkout_mode}  sells_by_weight=${cfg.sells_by_weight}  whatsapp=${cfg.whatsapp}`);
+
+  if (needsUpdate) {
+    if (DRY_RUN) dry('Actualizaría: orders_enabled=true, checkout_mode=whatsapp_simple, sells_by_weight=false');
+    else {
+      const { error } = await svc.from('restaurant_config').update({
+        orders_enabled: true,
+        checkout_mode: 'whatsapp_simple',
+        sells_by_weight: false,
+      }).eq('restaurant_id', RID);
+      if (error) warn('config carrito: ' + error.message);
+      else ok('Carrito configurado: orders_enabled=true, whatsapp_simple, sells_by_weight=false');
+    }
+  } else {
+    skip('Carrito ya configurado correctamente');
+  }
+}
+
 // ── Conservados — verificación rápida ────────────────────────────────────────
 step('Conservados — bolsas y otros no afectados');
 for (const [ref, pid, expP, expName] of [

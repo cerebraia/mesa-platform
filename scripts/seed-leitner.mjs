@@ -150,27 +150,33 @@ if (DRY_RUN) {
 // ── 3. Logo ──────────────────────────────────────────────────────────────────
 step('3. Logo');
 
-// Usar identidad-original.webp; NO usar instagram-qr-original.webp
-const logoLocalPath = join(PKG_DIR, 'marca', 'identidad-original.webp');
+// Logo definitivo con fondo marfil (v3). No usar versiones anteriores ni el QR.
+// logo.webp y logo-v2.png en Storage se conservan como respaldo interno.
+const logoLocalPath = join(PKG_DIR, 'marca', 'logo-marfil-v3.png');
+const logoStorePath = `${restaurantId}/logo-v3.png`;
 if (!existsSync(logoLocalPath)) {
   warn(`Logo no encontrado: ${logoLocalPath}`);
 } else {
-  const storePath = `${restaurantId}/logo.webp`;
-  if (DRY_RUN) {
-    dry(`Subiría logo a restaurant-assets/${storePath}`);
+  // Check if logo_path already points to this version
+  const { data: currentCfg } = await svc.from('restaurant_config')
+    .select('logo_path').eq('restaurant_id', restaurantId).maybeSingle();
+  if (currentCfg?.logo_path === logoStorePath) {
+    skip(`Logo ya apunta a ${logoStorePath.split('/').pop()}`);
+  } else if (DRY_RUN) {
+    dry(`Subiría logo a restaurant-assets/${logoStorePath}`);
   } else {
     const buf = readFileSync(logoLocalPath);
     const { error: upErr } = await svc.storage
       .from('restaurant-assets')
-      .upload(storePath, buf, { contentType: 'image/webp', upsert: true });
+      .upload(logoStorePath, buf, { contentType: 'image/png', upsert: true });
     if (upErr) {
       warn(`Logo upload: ${upErr.message}`);
     } else {
       const { error: cfgErr } = await svc.from('restaurant_config')
-        .update({ logo_path: storePath })
+        .update({ logo_path: logoStorePath })
         .eq('restaurant_id', restaurantId);
       if (cfgErr) warn(`Logo path en config: ${cfgErr.message}`);
-      else ok(`Logo subido: ${storePath}`);
+      else ok(`Logo subido: ${logoStorePath}`);
     }
   }
 }
