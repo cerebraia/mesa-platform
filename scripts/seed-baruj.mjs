@@ -320,33 +320,37 @@ for (let i = 0; i < catList.length; i++) {
 }
 
 // ── 7. Productos e imágenes ──────────────────────────────────────────────────
-step('7. Productos e imágenes (285)');
+step('7. Productos e imágenes (285) — batch paralelo de 8');
 
 const imgStats = { uploaded: 0, skipped: 0, missing: 0 };
 let creados = 0, omitidos = 0, advertencias = 0;
 
-const imgBase = `${PKG_DIR}`;
+// Pre-cargar todos los import_refs existentes para evitar N+1 queries de idempotencia
+const { data: existingRefs } = await svc.from('catalog_import_refs')
+  .select('source_ref, product_id')
+  .eq('restaurant_id', restaurantId)
+  .eq('batch_key', BATCH);
+const refMap = new Map((existingRefs ?? []).map(r => [r.source_ref, r.product_id]));
+log(`  Refs ya importadas en esta batch: ${refMap.size}`);
 
-for (let pos = 0; pos < productos.length; pos++) {
-  const p = productos[pos];
+// Pre-cargar product_images existentes para skip eficiente en re-importación
+const { data: existingImgs } = await svc.from('product_images')
+  .select('product_id, storage_path')
+  .eq('restaurant_id', restaurantId);
+const imgSet = new Set((existingImgs ?? []).map(i => `${i.product_id}:${i.storage_path}`));
+log(`  Imágenes ya registradas: ${imgSet.size}`);
+
+async function importarProducto(pos, p) {
   const catId = categoryMap[p.categoria];
-  if (!catId) { warn(`Sin categoría para ${p.referencia_importacion}: "${p.categoria}"`); advertencias++; continue; }
+  if (!catId) { warn(`Sin categoría para ${p.referencia_importacion}: "${p.categoria}"`); return 'warn'; }
 
-  // ── Idempotencia via catalog_import_refs ─────────────────────────────────
-  const { data: refRow } = await svc.from('catalog_import_refs')
-    .select('product_id')
-    .eq('restaurant_id', restaurantId)
-    .eq('source_ref', p.referencia_importacion)
-    .maybeSingle();
-
-  let productId = refRow?.product_id ?? null;
+  let productId = refMap.get(p.referencia_importacion) ?? null;
 
   if (productId) {
-    skip(`${p.referencia_importacion} — ya importado (${productId})`);
-    omitidos++;
+    // ya importado — solo omitir conteo de producto, pero aún verificar imagen
   } else {
     const basePrice  = p.precios.especial.centavos;
-    const altPrice   = p.precios.euro.centavos;    // null si no informado
+    const altPrice   = p.precios.euro.centavos;
     const isPublished = PUBLISH;
 
     if (DRY_RUN) {
@@ -354,11 +358,12 @@ for (let pos = 0; pos < productos.length; pos++) {
       productId = `dry-pid-${p.referencia_importacion}`;
       creados++;
     } else {
+      const nombre = p.nombre.length > 148 ? p.nombre.substring(0, 148) + '…' : p.nombre;
       const { data: prod, error } = await svc.rpc('upsert_product_admin', {
         p_restaurant_id: restaurantId,
         p_product: {
           category_id:      catId,
-          name:             p.nombre,
+          name:             nombre,
           description:      null,
           base_price_cents: basePrice,
           is_available:     true,
@@ -369,10 +374,10 @@ for (let pos = 0; pos < productos.length; pos++) {
         p_variants:      [],
         p_option_groups: [],
       });
-      if (error) { warn(`${p.referencia_importacion}: ${error.message}`); advertencias++; continue; }
+      if (error) { warn(`${p.referencia_importacion}: ${error.message}`); return 'warn'; }
       productId = prod;
 
-      // Actualizar columnas alt_price (migration 063) directamente
+      // Actualizar columnas alt_price (migration 063)
       const updateData = {
         price_original:     p.precios.especial.valor_original,
         alt_price_original: p.precios.euro.valor_original,
@@ -381,81 +386,57 @@ for (let pos = 0; pos < productos.length; pos++) {
       if (altPrice !== null && altPrice !== undefined) {
         updateData.alt_price_cents = altPrice;
       }
-      const { error: altErr } = await svc.from('products')
-        .update(updateData)
-        .eq('id', productId)
-        .eq('restaurant_id', restaurantId);
-      if (altErr) warn(`${p.referencia_importacion} alt_price: ${altErr.message}`);
+      const [altRes, refRes] = await Promise.all([
+        svc.from('products').update(updateData).eq('id', productId).eq('restaurant_id', restaurantId),
+        svc.from('catalog_import_refs').insert({
+          restaurant_id: restaurantId,
+          product_id:    productId,
+          source_ref:    p.referencia_importacion,
+          batch_key:     BATCH,
+        }),
+      ]);
+      if (altRes.error) warn(`${p.referencia_importacion} alt_price: ${altRes.error.message}`);
+      if (refRes.error && !refRes.error.message.includes('duplicate')) {
+        warn(`import_ref ${p.referencia_importacion}: ${refRes.error.message}`);
+      }
 
-      // Registrar en catalog_import_refs
-      await svc.from('catalog_import_refs').insert({
-        restaurant_id: restaurantId,
-        product_id:    productId,
-        source_ref:    p.referencia_importacion,
-        batch_key:     BATCH,
-      }).then(({ error: refErr }) => {
-        if (refErr && !refErr.message.includes('duplicate')) {
-          warn(`import_ref ${p.referencia_importacion}: ${refErr.message}`);
-        }
-      });
-
-      ok(`Producto creado: ${p.referencia_importacion} "${p.nombre}" (${productId})`);
+      ok(`Producto: ${p.referencia_importacion} "${p.nombre.substring(0, 40)}" (${productId})`);
       creados++;
     }
   }
 
   // ── Imagen del producto ─────────────────────────────────────────────────
-  const imgLocalFile = p.imagen_principal; // relative to PKG_DIR
-  if (!imgLocalFile) {
-    warn(`${p.referencia_importacion}: sin imagen_principal`);
-    imgStats.missing++;
-    continue;
-  }
+  const imgLocalFile = p.imagen_principal;
+  if (!imgLocalFile) { imgStats.missing++; return 'ok'; }
 
   const imgLocalPath = join(PKG_DIR, imgLocalFile);
   const fileName     = imgLocalFile.split('/').pop();
   const storePath    = `${restaurantId}/${p.referencia_importacion.toLowerCase()}/${fileName}`;
 
   if (!existsSync(imgLocalPath)) {
-    warn(`  ${p.referencia_importacion}: imagen no encontrada: ${imgLocalFile}`);
+    warn(`${p.referencia_importacion}: imagen no encontrada: ${imgLocalFile}`);
     imgStats.missing++;
-    continue;
+    return 'ok';
   }
 
-  // Verificar si ya existe la imagen registrada
-  const { data: existingImg } = await svc.from('product_images')
-    .select('id')
-    .eq('product_id', productId)
-    .eq('storage_path', storePath)
-    .maybeSingle();
-
-  if (existingImg) {
-    imgStats.skipped++;
-    continue;
-  }
+  // Usar el set pre-cargado para skip rápido
+  const imgKey = `${productId}:${storePath}`;
+  if (imgSet.has(imgKey)) { imgStats.skipped++; return 'ok'; }
 
   if (DRY_RUN) {
-    dry(`  ${p.referencia_importacion}: subiría ${storePath}`);
     imgStats.uploaded++;
-    continue;
+    return 'ok';
   }
 
-  // Verificar si la imagen ya existe en Storage (re-importación sin duplicar Storage)
-  const { data: storageCheck } = await svc.storage
+  // Subir imagen con upsert=true para evitar errores en re-importación
+  const buf = readFileSync(imgLocalPath);
+  const { error: upErr } = await svc.storage
     .from('product-images')
-    .list(`${restaurantId}/${p.referencia_importacion.toLowerCase()}`);
-  const alreadyInStorage = storageCheck?.some(f => f.name === fileName);
-
-  if (!alreadyInStorage) {
-    const buf = readFileSync(imgLocalPath);
-    const { error: upErr } = await svc.storage
-      .from('product-images')
-      .upload(storePath, buf, { contentType: 'image/webp', upsert: false });
-    if (upErr && !upErr.message.includes('already exists')) {
-      warn(`  ${p.referencia_importacion} upload: ${upErr.message}`);
-      imgStats.missing++;
-      continue;
-    }
+    .upload(storePath, buf, { contentType: 'image/webp', upsert: true });
+  if (upErr) {
+    warn(`${p.referencia_importacion} upload: ${upErr.message}`);
+    imgStats.missing++;
+    return 'ok';
   }
 
   const { error: imgRecErr } = await svc.from('product_images').insert({
@@ -466,10 +447,24 @@ for (let pos = 0; pos < productos.length; pos++) {
     position:      0,
   });
   if (imgRecErr && !imgRecErr.message.includes('duplicate')) {
-    warn(`  ${p.referencia_importacion} img_record: ${imgRecErr.message}`);
-  } else if (!imgRecErr) {
+    warn(`${p.referencia_importacion} img_record: ${imgRecErr.message}`);
+  } else {
     imgStats.uploaded++;
   }
+  return 'ok';
+}
+
+// Procesar en batches de 8 en paralelo
+const BATCH_SIZE = 8;
+for (let i = 0; i < productos.length; i += BATCH_SIZE) {
+  const batch = productos.slice(i, i + BATCH_SIZE);
+  const results = await Promise.all(batch.map((p, j) => importarProducto(i + j, p)));
+  const warnings = results.filter(r => r === 'warn').length;
+  const skips = results.filter(r => r === 'skip').length;
+  advertencias += warnings;
+  omitidos += skips;
+  const pct = Math.round(((i + batch.length) / productos.length) * 100);
+  if (!DRY_RUN) log(`  Progreso: ${Math.min(i + BATCH_SIZE, productos.length)}/${productos.length} (${pct}%)`);
 }
 
 // ── 8. Vendedores (restaurant_sellers) ─────────────────────────────────────
