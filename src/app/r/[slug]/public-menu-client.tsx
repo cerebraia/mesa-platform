@@ -22,6 +22,7 @@ import type {
   PlaceOrderResponse,
   PriceChangedResponse,
   BusinessOpenStatus,
+  PublicSeller,
 } from "@/lib/catalog-types";
 
 // ── Types ─────────────────────────────────────────────────────
@@ -43,6 +44,11 @@ interface AnonProduct {
   base_price_cents: number; promo_price_cents: number | null; position: number;
   // null → cover (default). 'contain' → show full product without cropping.
   image_fit: string | null;
+  // Migration 063: dual price list (e.g. USD + EUR). null = "Consultar" in that list.
+  alt_price_cents?: number | null;
+  alt_price_currency?: string | null;
+  price_original?: string | null;
+  alt_price_original?: string | null;
   product_images: Array<{ id: string; storage_path: string; thumbnail_path?: string | null; alt_text: string | null; position: number }>;
   product_variants: Array<{ id: string; name: string; price_cents: number; position: number }>;
   option_groups: Array<{
@@ -50,6 +56,9 @@ interface AnonProduct {
     options: Array<{ id: string; name: string; price_delta_cents: number; position: number }>;
   }>;
 }
+
+// Active price list key — 'especial' = main (USD), 'euro' = secondary
+type PriceList = 'especial' | 'euro';
 
 interface Props {
   restaurant: Restaurant;
@@ -60,6 +69,7 @@ interface Props {
   deliveryZones: PublicDeliveryZone[];
   paymentMethods: PublicPaymentMethod[];
   businessHours: PublicBusinessHour[];
+  sellers: PublicSeller[];
   supabaseUrl: string;
   ordersEnabled: boolean;
   showPrices: boolean;
@@ -113,6 +123,43 @@ function isRedundantWeightVariant(productName: string, variantName: string | nul
   if (!/^\d+\s*g$/i.test(variantName)) return false;
   // Sufijo exacto — evita que "50 g" coincida dentro de "150 g"
   return productName.endsWith(` ${variantName}`);
+}
+
+// ── Dual price list helpers ───────────────────────────────────────
+
+// Devuelve los centavos del producto para la lista activa.
+// Si el producto no tiene precio en esa lista, devuelve null.
+function productPriceCentsForList(p: AnonProduct, list: PriceList): number | null {
+  if (list === 'euro') return p.alt_price_cents ?? null;
+  return p.base_price_cents;
+}
+
+// Recalcula un carrito completo para la lista de precios elegida.
+// Requiere acceso al mapa de categorías para buscar el precio alternativo por producto.
+function recalcCartForPriceList(
+  cart: CartEntry[],
+  list: PriceList,
+  categories: PublicCategory[],
+): CartEntry[] {
+  if (list === 'especial') {
+    // USD list: use base prices (strip any priceListMissing flags)
+    return cart.map(entry => ({ ...entry, priceListMissing: false }));
+  }
+  // EUR list: look up alt_price_cents per product
+  const priceMap = new Map<string, number | null>();
+  for (const cat of categories) {
+    for (const p of (cat.products as AnonProduct[])) {
+      priceMap.set(p.id, p.alt_price_cents ?? null);
+    }
+  }
+  return cart.map(entry => {
+    const altCents = priceMap.get(entry.productId);
+    if (altCents === undefined) return entry; // product not found — keep as is
+    if (altCents === null) {
+      return { ...entry, unitPriceCents: 0, priceListMissing: true };
+    }
+    return { ...entry, unitPriceCents: altCents, priceListMissing: false };
+  });
 }
 
 // ── Weight-rule helpers ───────────────────────────────────────────
@@ -1013,7 +1060,7 @@ function DeliveryRouteBlock({ text, primaryColor }: { text: string; primaryColor
 
 function ProductCard({
   product, imgBase, primaryColor, currency, ordersEnabled, showDesc, showPrices,
-  productUrl, sellsByWeight, onOpen,
+  productUrl, sellsByWeight, selectedPriceList, altCurrency, onOpen,
 }: {
   product: AnonProduct;
   imgBase: string;
@@ -1024,18 +1071,26 @@ function ProductCard({
   showPrices: boolean;
   productUrl: string;
   sellsByWeight: boolean;
+  selectedPriceList?: PriceList;
+  altCurrency?: string;
   onOpen: () => void;
 }) {
   const img = product.product_images?.[0];
   // Use thumbnail_path for the card (cropped 1:1); fall back to storage_path with CSS cover
   const cardImgPath = img?.thumbnail_path ?? img?.storage_path ?? null;
   const cardImgUrl  = cardImgPath ? `${imgBase}/${cardImgPath}` : null;
-  const displayPrice = product.product_variants?.[0]?.price_cents ?? product.base_price_cents;
-  const hasPromo = product.promo_price_cents != null;
+  // Dual price list: when active, show price from selected list
+  const isEuroMode = selectedPriceList === 'euro';
+  const activeDisplayCurrency = isEuroMode && altCurrency ? altCurrency : currency;
+  const displayPrice = isEuroMode
+    ? (product.alt_price_cents ?? null)  // null → "Consultar"
+    : (product.product_variants?.[0]?.price_cents ?? product.base_price_cents);
+  const hasPromo = !isEuroMode && product.promo_price_cents != null;
   // base_price_cents=0 with no variants means price not yet confirmed.
   const priceUnconfirmed = product.base_price_cents === 0
     && !product.promo_price_cents
     && (!product.product_variants || product.product_variants.length === 0);
+  const euroPriceUnavailable = isEuroMode && product.alt_price_cents == null;
   // Description starts with this sentinel → price is provisional (US$1 reference).
   const isRefPrice = !!product.description?.startsWith("Precio de referencia");
   // If thumbnail_path exists the image is already 1:1; otherwise cover crops inline.
@@ -1081,9 +1136,18 @@ function ProductCard({
           {showPrices && (
             priceUnconfirmed ? (
               <p className="mc-card-price-tbc">Precio por confirmar</p>
+            ) : euroPriceUnavailable ? (
+              <>
+                <p className="mc-card-price-tbc">Consultar</p>
+                {product.base_price_cents > 0 && (
+                  <p style={{ fontSize: 10, color: 'var(--muted,#596B7D)', margin: '1px 0 0' }}>
+                    {money(product.base_price_cents, currency)} en USD
+                  </p>
+                )}
+              </>
             ) : (() => {
               // Para productos con variantes de peso en tienda sells_by_weight, mostrar precio/kg
-              if (sellsByWeight && ordersEnabled && hasVariants) {
+              if (sellsByWeight && ordersEnabled && hasVariants && !isEuroMode) {
                 const pkgCents = pricePerKgCents(product.product_variants);
                 const sortedVars = [...product.product_variants]
                   .map(v => ({ ...v, kg: extractWeightKg(v.name) }))
@@ -1104,14 +1168,27 @@ function ProductCard({
                 }
               }
               return (
-                <p className="mc-card-price" style={{ color: primaryColor }}>
-                  {hasPromo ? (
-                    <>
-                      <span className="mc-card-price-orig">{money(displayPrice, currency)}</span>
-                      {money(product.promo_price_cents!, currency)}
-                    </>
-                  ) : money(displayPrice, currency)}
-                </p>
+                <>
+                  <p className="mc-card-price" style={{ color: primaryColor }}>
+                    {hasPromo ? (
+                      <>
+                        <span className="mc-card-price-orig">{money(displayPrice ?? 0, activeDisplayCurrency)}</span>
+                        {money(product.promo_price_cents!, activeDisplayCurrency)}
+                      </>
+                    ) : money(displayPrice ?? 0, activeDisplayCurrency)}
+                  </p>
+                  {/* Dual price: show secondary price below when in EUR mode or when both exist */}
+                  {selectedPriceList === 'euro' && product.base_price_cents > 0 && (
+                    <p style={{ fontSize: 10, color: 'var(--muted,#596B7D)', margin: '1px 0 0' }}>
+                      {money(product.base_price_cents, currency)} en USD
+                    </p>
+                  )}
+                  {selectedPriceList === 'especial' && product.alt_price_cents != null && (
+                    <p style={{ fontSize: 10, color: 'var(--muted,#596B7D)', margin: '1px 0 0' }}>
+                      {money(product.alt_price_cents, altCurrency ?? 'EUR')} en {altCurrency ?? 'EUR'}
+                    </p>
+                  )}
+                </>
               );
             })()
           )}
@@ -2331,12 +2408,14 @@ function svpIsColorGroup(name: string): boolean {
 // ── SimpleVariantPicker v2 ────────────────────────────────────────────────────
 
 function SimpleVariantPicker({
-  product, imgBase, primaryColor, currency, showPrices, whatsapp, restaurantName, sellsByWeight, onAdd, onClose,
+  product, imgBase, primaryColor, currency, showPrices, whatsapp, restaurantName, sellsByWeight,
+  selectedPriceList, onAdd, onClose,
 }: {
   product: AnonProduct; imgBase: string; primaryColor: string;
   currency: string; showPrices: boolean; sellsByWeight: boolean;
   whatsapp: string | null;
   restaurantName: string;
+  selectedPriceList?: PriceList;
   onAdd: (entry: CartEntry) => void; onClose: () => void;
 }) {
   const hasVariants     = product.product_variants.length > 0;
@@ -2476,14 +2555,21 @@ function SimpleVariantPicker({
         return { groupId: g.id, groupName: g.name, optionId: id, optionName: opt.name, priceDeltaCents: opt.price_delta_cents };
       }),
     );
-    const priceCents = variant?.price_cents ?? product.promo_price_cents ?? product.base_price_cents;
+    const basePriceCents = variant?.price_cents ?? product.promo_price_cents ?? product.base_price_cents;
+    // Dual price list: when EUR mode active and no variants, use alt_price_cents
+    const isEuroMode = selectedPriceList === 'euro' && !hasVariants;
+    const priceCents = isEuroMode
+      ? (product.alt_price_cents ?? 0)
+      : basePriceCents;
     const optsDelta  = opts.reduce((s, o) => s + o.priceDeltaCents, 0);
+    const priceListMissing = isEuroMode && product.alt_price_cents == null;
     onAdd({
       key: cartKey(product.id, variantId, opts),
       productId: product.id, productName: product.name,
       variantId, variantName: variant?.name ?? null,
       unitPriceCents: priceCents + optsDelta,
       quantity: qty, options: opts,
+      priceListMissing,
     });
     onClose();
   }
@@ -2785,6 +2871,7 @@ function SimpleCartModal({
   cart, config, restaurant, showPrices, catalogUrl,
   productImageMap, primaryColor, currency,
   deliveryZones, paymentMethods, pickupEnabled,
+  sellers, selectedPriceList, altCurrency,
   priceAlerts, priceCheckStatus, onDismissAlerts,
   onChangeQty, onRemove, onClearCart, onClose,
 }: {
@@ -2799,6 +2886,9 @@ function SimpleCartModal({
   deliveryZones: PublicDeliveryZone[];
   paymentMethods: PublicPaymentMethod[];
   pickupEnabled: boolean;
+  sellers: PublicSeller[];
+  selectedPriceList: PriceList;
+  altCurrency: string;
   priceAlerts: { changed: PriceChange[]; unavailable: CartEntry[] } | null;
   priceCheckStatus: "idle" | "checking" | "error";
   onDismissAlerts: () => void;
@@ -2810,6 +2900,12 @@ function SimpleCartModal({
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
+  // Multi-vendor: required when sellers.length > 0
+  const hasSellers = sellers.length > 0;
+  const [selectedSellerId, setSelectedSellerId] = useState<string>(sellers[0]?.id ?? "");
+  // Items that have no price in the selected list (EUR mode, alt_price_cents=null)
+  const missingPriceItems = cart.filter(e => e.priceListMissing);
+  const activeCurrency = selectedPriceList === 'euro' ? altCurrency : currency;
   // deliveryDate removed — cutoff info is computed fresh in render and in buildWaUrl
   // to avoid stale state when the user opens the cart before cutoff and sends after.
 
@@ -2875,8 +2971,21 @@ function SimpleCartModal({
   const itemCount = cart.reduce((s, it) => s + it.quantity, 0);
 
   function buildWaUrl(): string | null {
-    const digits = (config?.whatsapp ?? "").replace(/\D/g, "");
+    // Multi-vendor: use selected seller; fall back to config.whatsapp for single-WA stores
+    let digits: string;
+    if (hasSellers) {
+      const seller = sellers.find(s => s.id === selectedSellerId);
+      digits = seller ? seller.whatsapp.replace(/\D/g, "") : "";
+    } else {
+      digits = (config?.whatsapp ?? "").replace(/\D/g, "");
+    }
     if (digits.length < 7 || cart.length === 0) return null;
+    if (missingPriceItems.length > 0) return null; // block until missing-price items removed
+
+    const listLabel = selectedPriceList === 'euro'
+      ? `PRECIO € · ${altCurrency}`
+      : `PRECIO ESPECIAL · ${currency}`;
+    const selectedSeller = hasSellers ? sellers.find(s => s.id === selectedSellerId) : null;
 
     const lines: string[] = [`*Pedido — ${restaurant.name}*`, ""];
 
@@ -2911,16 +3020,16 @@ function SimpleCartModal({
         }
         if (showPrices && item.unitPriceCents > 0) {
           if (item.quantity > 1) {
-            lines.push(`  ×${item.quantity} · ${money(item.unitPriceCents, currency)}/und`);
-            lines.push(`  Subtotal: ${money(lineTotal, currency)}`);
+            lines.push(`  ×${item.quantity} · ${money(item.unitPriceCents, activeCurrency)}/und`);
+            lines.push(`  Subtotal: ${money(lineTotal, activeCurrency)}`);
           } else {
-            lines.push(`  ${money(lineTotal, currency)}`);
+            lines.push(`  ${money(lineTotal, activeCurrency)}`);
           }
         } else if (item.quantity > 1) {
           lines.push(`  ×${item.quantity}`);
         }
         for (const opt of item.options) {
-          const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, currency)})` : "";
+          const delta = showPrices && opt.priceDeltaCents > 0 ? ` (+${money(opt.priceDeltaCents, activeCurrency)})` : "";
           lines.push(`  – ${opt.optionName}${delta}`);
         }
       }
@@ -2935,15 +3044,20 @@ function SimpleCartModal({
       const selectedZone = deliveryZones.find(z => z.id === zoneId);
       const deliveryFee  = (deliveryOk && modality === "delivery" && selectedZone) ? selectedZone.fee_cents : 0;
       const grandTotal   = total + deliveryFee;
-      lines.push("", `Subtotal: ${money(total, currency)}`);
+      lines.push("", `Subtotal: ${money(total, activeCurrency)}`);
       if (deliveryOk && modality === "delivery") {
-        lines.push(`Delivery: ${money(deliveryFee, currency)}`);
+        lines.push(`Delivery: ${money(deliveryFee, activeCurrency)}`);
       }
-      lines.push(`*Total: ${money(grandTotal, currency)}*`);
+      lines.push(`*Total de productos: ${money(grandTotal, activeCurrency)}*`);
+      if (hasSellers) {
+        lines.push(`_Lista de precios: ${listLabel}_`);
+        lines.push(`_Los precios no incluyen IVA. Entrega y costo por coordinar con el vendedor. Disponibilidad sujeta a confirmación._`);
+      }
     }
 
     // ── Datos de entrega y contacto ────────────────────────────
     lines.push("", "─────────────────────");
+    if (selectedSeller) lines.push(`Vendedor: ${selectedSeller.name}`);
     if (name.trim())  lines.push(`Nombre: ${name.trim()}`);
     if (phone.trim()) lines.push(`Teléfono: ${phone.trim()}`);
 
@@ -2960,19 +3074,16 @@ function SimpleCartModal({
       } else if (modality === "pickup") {
         lines.push(`Modalidad: Retiro en local`);
       }
-    } else {
-      // No hay zonas de delivery ni retiro configuradas.
-      // El total mostrado es solo de productos; el costo de envío se coordina aparte.
+    } else if (!hasSellers) {
+      // No hay zonas de delivery ni retiro configuradas (y no es tienda Baruj-style).
       lines.push(`Entrega: por coordinar con el negocio (no incluida en el total)`);
     }
 
     const payment = paymentMethods.find(pm => pm.id === paymentId);
     if (payment) lines.push(`Método de pago: ${payment.name}`);
-    if (note.trim()) lines.push(`Nota: ${note.trim()}`);
+    if (note.trim()) lines.push(`Observaciones: ${note.trim()}`);
 
     // Fecha de entrega — solo cuando delivery_cutoff_hour está configurado.
-    // Se evalúa AHORA (no en mount) para evitar que un pedido enviado después del
-    // corte muestre "ruta de hoy" porque el carrito se abrió antes.
     if (cutoffHour !== null) {
       const freshCutoff = caracasCutoffInfo(cutoffHour); // fresh call at send-time
       lines.push('', `Fecha de entrega solicitada: ${freshCutoff.dateLabel}`);
@@ -2981,7 +3092,7 @@ function SimpleCartModal({
       }
       lines.push('', '─────────────────────');
       lines.push(`_El pedido y la fecha de entrega están sujetos a confirmación. El envío de este mensaje no confirma el pago. Delivery por rutas con salida aproximada desde las ${cutoffHour}:00 a. m._`);
-    } else {
+    } else if (!hasSellers) {
       lines.push("", "_El pedido no equivale a pago confirmado. Despachos a confirmar con el negocio._");
     }
 
@@ -3198,9 +3309,15 @@ function SimpleCartModal({
                     </button>
                   </div>
                   {showPrices && (
-                    <p className="wsc-cart-price" style={{ color: primaryColor }}>
-                      {money(item.unitPriceCents * item.quantity, currency)}
-                    </p>
+                    item.priceListMissing ? (
+                      <p className="wsc-cart-price" style={{ color: '#c0392b', fontSize: 11 }}>
+                        Precio no disponible en esta lista — quita o cambia de lista
+                      </p>
+                    ) : (
+                      <p className="wsc-cart-price" style={{ color: primaryColor }}>
+                        {money(item.unitPriceCents * item.quantity, activeCurrency)}
+                      </p>
+                    )
                   )}
                 </div>
               </div>
@@ -3223,6 +3340,39 @@ function SimpleCartModal({
             <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
               maxLength={30} placeholder="+58 412 000 0000" style={{ fontSize: 13 }} />
           </div>
+
+          {/* Selección de vendedor — requerida cuando la tienda tiene varios vendedores */}
+          {hasSellers && (
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label style={{ fontSize: 12 }}>Vendedor *</label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+                {sellers.map(seller => (
+                  <label key={seller.id} style={{
+                    display: 'flex', alignItems: 'center', gap: 8,
+                    padding: '8px 10px', border: `1.5px solid ${selectedSellerId === seller.id ? primaryColor : 'var(--border)'}`,
+                    borderRadius: 8, cursor: 'pointer', fontSize: 13,
+                    background: selectedSellerId === seller.id ? primaryColor + '12' : 'transparent',
+                  }}>
+                    <input type="radio" name="seller" value={seller.id}
+                      checked={selectedSellerId === seller.id}
+                      onChange={() => setSelectedSellerId(seller.id)}
+                      style={{ accentColor: primaryColor, width: 16, height: 16 }} />
+                    {seller.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Aviso de precios sin lista — solo cuando hay ítems sin precio en la lista activa */}
+          {missingPriceItems.length > 0 && (
+            <p style={{ fontSize: 11, color: '#c0392b', margin: '0 0 10px', lineHeight: 1.5, padding: '8px 10px', background: '#fdf0ee', borderRadius: 6 }}>
+              {missingPriceItems.length === 1
+                ? '1 producto no tiene precio en la lista €.'
+                : `${missingPriceItems.length} productos no tienen precio en la lista €.`}{' '}
+              Quítalos del carrito o cambia a la lista USD para continuar.
+            </p>
+          )}
 
           {/* Fecha de entrega — solo cuando delivery_cutoff_hour está configurado.
               Computed in render (not state) so it reflects current time, not mount time. */}
@@ -3331,9 +3481,9 @@ function SimpleCartModal({
               ) : null;
             })()}
             <div className="wsc-cart-total" style={{ fontWeight: 700 }}>
-              <span>Total</span>
+              <span>Total de productos</span>
               <span style={{ color: primaryColor }}>
-                {money(total + (deliveryOk && modality === "delivery" ? (deliveryZones.find(z => z.id === zoneId)?.fee_cents ?? 0) : 0), currency)}
+                {money(total + (deliveryOk && modality === "delivery" ? (deliveryZones.find(z => z.id === zoneId)?.fee_cents ?? 0) : 0), activeCurrency)}
               </span>
             </div>
           </>
@@ -3359,12 +3509,19 @@ function SimpleCartModal({
             u => cart.some(c => c.productId === u.productId),
           );
           const isChecking = priceCheckStatus === "checking";
+          const hasMissingPrices = missingPriceItems.length > 0;
+          const sellerSelected = !hasSellers || !!selectedSellerId;
           const canSend = cart.length > 0 && name.trim().length > 0 &&
-            phone.trim().length >= 7 && !isPartialZone && !hasUnavailable && !isChecking;
+            phone.trim().length >= 7 && !isPartialZone && !hasUnavailable && !isChecking &&
+            !hasMissingPrices && sellerSelected;
           const sendLabel = isChecking
             ? "Verificando precios…"
             : hasUnavailable
             ? "Elimina los productos no disponibles"
+            : hasMissingPrices
+            ? "Elimina o cambia de lista los productos sin precio en €"
+            : !sellerSelected
+            ? "Selecciona un vendedor para continuar"
             : "Enviar pedido por WhatsApp";
           return (
             <>
@@ -3406,12 +3563,22 @@ function SimpleCartModal({
 
 export function PublicMenuClient({
   restaurant, config, isOpen, openStatus, categories,
-  deliveryZones, paymentMethods, businessHours, supabaseUrl, ordersEnabled,
+  deliveryZones, paymentMethods, businessHours, sellers, supabaseUrl, ordersEnabled,
   showPrices, socialLinks, catalogUrl,
 }: Props) {
   // checkout_mode: 'whatsapp_simple' replaces full checkout for this business.
   const checkoutMode = config?.checkout_mode ?? "full";
   const isWaSimple   = checkoutMode === "whatsapp_simple";
+
+  // Dual price list (Baruj): active only when sellers are configured.
+  const hasSellers = sellers.length > 0;
+  const hasAltPrices = hasSellers && (categories as unknown as { products: AnonProduct[] }[]).some(
+    c => (c.products as AnonProduct[]).some(p => p.alt_price_cents != null),
+  );
+  const [selectedPriceList, setSelectedPriceList] = useState<PriceList>('especial');
+  const altCurrency = categories.length > 0
+    ? ((categories[0] as unknown as { products: AnonProduct[] }).products as AnonProduct[]).find(p => p.alt_price_currency)?.alt_price_currency ?? 'EUR'
+    : 'EUR';
 
   const [activeCategory, setActiveCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -3462,6 +3629,13 @@ export function PublicMenuClient({
     try { localStorage.setItem(cartStorageKey, JSON.stringify(cart)); }
     catch { /* ignore */ }
   }, [cart, isWaSimple, cartStorageKey]);
+
+  // Recalculate cart when price list changes (dual price list mode only)
+  useEffect(() => {
+    if (!hasAltPrices || cart.length === 0) return;
+    setCart(prev => recalcCartForPriceList(prev, selectedPriceList, categories));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPriceList]); // intentionally only on list change
 
   // Re-validate prices from the API each time the cart opens.
   // Catches price changes that happened while the page was already open,
@@ -3677,13 +3851,19 @@ export function PublicMenuClient({
     if (addingRef.current) return;
     addingRef.current = true;
     setTimeout(() => { addingRef.current = false; }, 400);
-    const priceCents = product.promo_price_cents ?? product.base_price_cents;
+    // Dual price list: use alt_price_cents when EUR mode active
+    const basePriceCents = product.promo_price_cents ?? product.base_price_cents;
+    const priceCents = hasAltPrices && selectedPriceList === 'euro'
+      ? (product.alt_price_cents ?? 0)
+      : basePriceCents;
+    const priceListMissing = hasAltPrices && selectedPriceList === 'euro' && product.alt_price_cents == null;
     const entry: CartEntry = {
       key: cartKey(product.id, null, []),
       productId: product.id,
       productName: product.name,
       variantId: null, variantName: null,
       unitPriceCents: priceCents, quantity: 1, options: [],
+      priceListMissing,
     };
     addToCart(entry);
     setAddedToast({ productName: product.name, qty: 1, priceCents });
@@ -3838,6 +4018,42 @@ export function PublicMenuClient({
         </CatBarScroller>
       </nav>
 
+      {/* Selector de lista de precios — solo cuando hay vendedores y precios alternativos */}
+      {hasAltPrices && showPrices && (
+        <div className="container" style={{ paddingTop: 10, paddingBottom: 0 }}>
+          <div style={{
+            display: 'flex', gap: 8, alignItems: 'center',
+            padding: '10px 12px', background: 'var(--bg-surface, #f8faff)',
+            border: '1px solid var(--border)', borderRadius: 10, flexWrap: 'wrap',
+          }}>
+            <span style={{ fontSize: 12, color: 'var(--muted,#596B7D)', fontWeight: 500, flexShrink: 0 }}>
+              Lista de precios:
+            </span>
+            {(['especial', 'euro'] as PriceList[]).map(list => {
+              const label = list === 'especial' ? `PRECIO ESPECIAL · ${restaurant.currency}` : `PRECIO € · ${altCurrency}`;
+              const active = selectedPriceList === list;
+              return (
+                <button
+                  key={list}
+                  type="button"
+                  onClick={() => setSelectedPriceList(list)}
+                  style={{
+                    padding: '5px 12px', borderRadius: 20, border: `1.5px solid ${active ? primaryColor : 'var(--border)'}`,
+                    background: active ? primaryColor : 'transparent',
+                    color: active ? '#fff' : 'var(--ink, #142C48)',
+                    fontSize: 12, fontWeight: active ? 600 : 400, cursor: 'pointer',
+                    minHeight: 32,
+                  }}
+                  aria-pressed={active}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Catálogo */}
       <main className="container mc-main">
         {filtered.length === 0 && (
@@ -3875,6 +4091,8 @@ export function PublicMenuClient({
                   showPrices={showPrices}
                   productUrl={buildProductUrl(catalogUrl, p.id)}
                   sellsByWeight={config?.sells_by_weight ?? false}
+                  selectedPriceList={hasAltPrices ? selectedPriceList : undefined}
+                  altCurrency={altCurrency}
                   onOpen={() => {
                     if (!catalogOnly && isWaSimple) {
                       // Simple cart mode: always open product picker (never skip modal)
@@ -3995,6 +4213,7 @@ export function PublicMenuClient({
           whatsapp={config?.whatsapp ?? null}
           restaurantName={restaurant.name}
           sellsByWeight={config?.sells_by_weight ?? false}
+          selectedPriceList={selectedPriceList}
           onAdd={handleFromPicker}
           onClose={() => setVariantPickerProduct(null)}
         />
@@ -4014,6 +4233,9 @@ export function PublicMenuClient({
           deliveryZones={deliveryZones}
           paymentMethods={paymentMethods}
           pickupEnabled={config?.pickup_enabled ?? false}
+          sellers={sellers}
+          selectedPriceList={selectedPriceList}
+          altCurrency={altCurrency}
           priceAlerts={priceAlerts}
           priceCheckStatus={priceCheckStatus}
           onDismissAlerts={() => { setPriceAlerts(null); setPriceCheckStatus("idle"); }}

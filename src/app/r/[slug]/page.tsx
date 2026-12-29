@@ -13,6 +13,7 @@ import type {
   PublicPaymentMethod,
   PublicBusinessHour,
   BusinessOpenStatus,
+  PublicSeller,
 } from "@/lib/catalog-types";
 import { getRestaurantCanonical, getPlatformBase } from "@/lib/canonical";
 import { PublicMenuClient } from "./public-menu-client";
@@ -34,7 +35,7 @@ type AnonProductImage = Pick<PublicProductImage, "id" | "product_id" | "restaura
 type AnonVariant = Pick<PublicProductVariant, "id" | "product_id" | "restaurant_id" | "name" | "price_cents" | "position">;
 type AnonOption = Pick<PublicOption, "id" | "option_group_id" | "restaurant_id" | "name" | "price_delta_cents" | "position">;
 type AnonOptionGroup = Pick<PublicOptionGroup, "id" | "product_id" | "restaurant_id" | "name" | "min_selections" | "max_selections" | "position"> & { options: AnonOption[] };
-type AnonProduct = Pick<PublicProduct, "id" | "restaurant_id" | "category_id" | "name" | "description" | "base_price_cents" | "promo_price_cents" | "position" | "image_fit"> & {
+type AnonProduct = Pick<PublicProduct, "id" | "restaurant_id" | "category_id" | "name" | "description" | "base_price_cents" | "promo_price_cents" | "position" | "image_fit" | "alt_price_cents" | "alt_price_currency" | "price_original" | "alt_price_original"> & {
   product_images: AnonProductImage[];
   product_variants: AnonVariant[];
   option_groups: AnonOptionGroup[];
@@ -224,6 +225,7 @@ export default async function PublicMenuPage({
     { data: deliveryZones },
     { data: paymentMethods },
     { data: businessHours },
+    { data: sellers },
   ] = await Promise.all([
     supabase
       .from("restaurant_config")
@@ -260,6 +262,12 @@ export default async function PublicMenuPage({
       .eq("is_active", true)
       .order("day_of_week")
       .returns<PublicBusinessHour[]>(),
+    supabase
+      .from("restaurant_sellers")
+      .select("id, restaurant_id, name, whatsapp, position")
+      .eq("restaurant_id", restaurant.id)
+      .order("position")
+      .returns<PublicSeller[]>(),
   ]);
 
   const openStatus = (openStatusRaw ?? null) as BusinessOpenStatus | null;
@@ -275,6 +283,7 @@ export default async function PublicMenuPage({
       products (
         id, restaurant_id, category_id, name, description,
         base_price_cents, promo_price_cents, position, image_fit,
+        alt_price_cents, alt_price_currency, price_original, alt_price_original,
         product_images ( id, product_id, restaurant_id, storage_path, thumbnail_path, alt_text, position ),
         product_variants ( id, product_id, restaurant_id, name, price_cents, position ),
         option_groups (
@@ -329,6 +338,9 @@ export default async function PublicMenuPage({
           ...p,
           base_price_cents:  0,
           promo_price_cents: null,
+          alt_price_cents:   null,
+          price_original:    null,
+          alt_price_original: null,
           product_variants: (p.product_variants ?? []).map((v) => ({
             ...v,
             price_cents: 0,
@@ -393,6 +405,7 @@ export default async function PublicMenuPage({
         deliveryZones={deliveryZones ?? []}
         paymentMethods={paymentMethods ?? []}
         businessHours={businessHours ?? []}
+        sellers={sellers ?? []}
         supabaseUrl={supabaseUrl2}
         ordersEnabled={ordersEnabled}
         showPrices={showPrices}

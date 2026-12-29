@@ -262,6 +262,7 @@ export default async function PreviewPage({
           deliveryZones={[]}
           paymentMethods={[]}
           businessHours={[]}
+          sellers={[]}
           supabaseUrl={supabaseUrl}
           ordersEnabled={false}
           showPrices={true}

@@ -165,6 +165,11 @@ export interface PublicProduct {
   position: number;
   // Added in migration 026. null → cover. 'contain' → show full product without cropping.
   image_fit?: string | null;
+  // Added in migration 063. Secondary price list (e.g. EUR). null = "Consultar" in that list.
+  alt_price_cents?: number | null;
+  alt_price_currency?: string | null;
+  price_original?: string | null;
+  alt_price_original?: string | null;
   product_images: PublicProductImage[];
   product_variants: PublicProductVariant[];
   option_groups: PublicOptionGroup[];
@@ -367,6 +372,18 @@ export interface CartEntry {
   options: CartOption[];
   quantity: number;
   unitPriceCents: number;      // display only — server recomputes
+  // Set to true when cart is in EUR mode and product has no EUR price (alt_price_cents=null).
+  // Shows "Consultar" in cart and blocks checkout.
+  priceListMissing?: boolean;
+}
+
+// A WhatsApp seller configured for a restaurant (migration 062).
+export interface PublicSeller {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  whatsapp: string;  // E.164 without '+', e.g. "584243268192"
+  position: number;
 }
 
 export interface CartOption {
