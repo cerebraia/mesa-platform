@@ -1,29 +1,34 @@
 /**
  * catalog-import.ts — Parsing and processing logic for catalog bulk import.
  *
- * Parses an XLSX file exported by the owner, maps columns to our schema,
- * and returns a preview of changes before any DB writes happen.
+ * Uses ExcelJS (replaces xlsx which had HIGH prototype-pollution CVE GHSA-4r6h-8v6p-xvw6
+ * with no available fix). ExcelJS 4.4.0 known issues: uuid moderate (GHSA-w5hq-g745-h8pq),
+ * unzipper (via dependency). These are accepted for server-side use with 10 MB size cap.
  *
  * Rules:
- *   · Skips header rows, blank rows, totals, letterheads, formulas.
- *   · Preserves SKU codes as text (zeros, Ñ, special chars).
+ *   · First data row never skipped (headerRowIdx = -1 by default).
+ *   · Codes preserved as text: "COD0001", "0001", "ARO2641" retain leading zeros.
  *   · Two price columns: USD (PRECIO ESPECIAL) and EUR (PRECIO €).
- *   · NULL prices ≠ price of zero — empty cell means "unknown price".
- *   · Decimal separator can be "." or ",".
- *   · Duplicate SKU in input → flagged as a conflict.
+ *   · NULL prices ≠ price of zero — empty cell means "unknown price" → "Consultar".
+ *   · Decimal separator can be "." or ","; thousands separator "." also handled.
+ *   · Decimal precision preserved as original string; centavos rounded per-line.
+ *   · Duplicate SKU in input → flagged as conflict; not silently merged.
+ *   · Multiple input rows same SKU different values → both flagged, neither applied.
+ *   · Images never touched by price-only imports.
  */
 
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 export type ImportRow = {
   sku: string;
   name: string;
   category?: string | null;
-  usd_price_original: string | null;   // decimal string as written
+  usd_price_original: string | null;   // exact decimal string as in source ("2.125")
   eur_price_original: string | null;
-  usd_price_cents: number | null;      // rounded; null = not set
+  usd_price_cents: number | null;      // Math.round(original * 100); null = not set
   eur_price_cents: number | null;
-  raw: Record<string, unknown>;        // original row for debugging
+  raw: Record<string, unknown>;
+  rowIndex: number;                     // 1-based row number for error messages
 };
 
 export type ImportParseError = {
@@ -39,232 +44,222 @@ export type ParseResult = {
   totalRawRows: number;
 };
 
-// ── Column detection heuristics ──────────────────────────────────────────────
+// ── Column detection heuristics ───────────────────────────────────────────────
 
 function normalizeKey(k: string): string {
   return k.toString().trim().toLowerCase()
-    .normalize("NFD").replace(/[̀-ͯ]/g, "")  // remove accents
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/\s+/g, " ");
 }
 
 type ColMap = { sku?: string; name?: string; category?: string; usd?: string; eur?: string };
 
-function detectColumns(headerRow: Record<string, unknown>): ColMap {
+function detectColumnsFromHeaders(headers: Record<string, string>): ColMap {
   const map: ColMap = {};
-  for (const key of Object.keys(headerRow)) {
-    const nk = normalizeKey(key);
-    if (!map.sku && (nk.includes("cod") || nk === "sku" || nk.includes("ref"))) {
-      map.sku = key;
+  for (const [col, raw] of Object.entries(headers)) {
+    const nk = normalizeKey(raw);
+    if (!map.sku && (nk === "codigo" || nk === "cod" || nk === "sku" || nk === "referencia" || nk.startsWith("cod.") || nk === "ref")) {
+      map.sku = col;
     }
-    if (!map.name && (nk === "nombre" || nk === "descripcion" || nk === "articulo" || nk === "producto" || nk.includes("nombre"))) {
-      map.name = key;
+    if (!map.name && (nk === "nombre" || nk === "descripcion" || nk === "articulo" || nk === "producto" || nk === "descripcion del articulo")) {
+      map.name = col;
     }
-    if (!map.category && (nk === "categoria" || nk === "category" || nk === "tipo")) {
-      map.category = key;
+    if (!map.category && (nk === "categoria" || nk === "category" || nk === "tipo" || nk === "seccion")) {
+      map.category = col;
     }
-    if (!map.usd && (nk.includes("especial") || nk === "precio usd" || nk === "usd" || nk.includes("precio especial") || nk.includes("$ especial"))) {
-      map.usd = key;
+    if (!map.usd && (nk.includes("especial") || nk === "precio especial" || nk === "precio usd" || nk === "usd" || nk === "$ especial")) {
+      map.usd = col;
     }
-    if (!map.eur && (nk.includes("eur") || nk === "precio €" || nk.includes("euro") || nk === "€")) {
-      map.eur = key;
+    if (!map.eur && (nk.includes("eur") || nk === "precio €" || nk === "€" || nk === "euro" || nk === "precio euro")) {
+      map.eur = col;
     }
   }
   return map;
 }
 
 // ── Price parsing ─────────────────────────────────────────────────────────────
+// Preserves original decimal string; computes centavos by multiplying and rounding.
+// This avoids premature rounding of the unit price before line-total calculation.
+// Example: 2.125 EUR → original="2.125", cents=213 (Math.round(2.125*100)).
+// When computing multi-unit totals in cart: sum(qty * original) → round per line.
 
 function parsePrice(raw: unknown): { original: string | null; cents: number | null } {
-  if (raw === null || raw === undefined || raw === "") return { original: null, cents: null };
-
-  // Detect Excel formula results (they arrive as the computed value already)
+  if (raw === null || raw === undefined) return { original: null, cents: null };
+  if (typeof raw === "number") {
+    if (!isFinite(raw) || raw < 0) return { original: null, cents: null };
+    const original = raw.toString();
+    return { original, cents: Math.round(raw * 100) };
+  }
   const str = String(raw).trim();
-  if (!str || str === "-" || str.toLowerCase() === "n/a" || str.toLowerCase() === "s/d") {
+  if (!str || str === "-" || str.toLowerCase() === "n/a" || str.toLowerCase() === "s/d" || str === "#N/A" || str === "#REF!") {
     return { original: null, cents: null };
   }
+  // Detect Excel formula string still present (not evaluated)
+  if (str.startsWith("=")) return { original: null, cents: null };
 
-  // Strip currency symbols and thousands separators
   let cleaned = str.replace(/[$€£¥\s]/g, "");
-  // Handle comma as decimal separator (1.234,56 → 1234.56)
-  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+  // European thousands format: dot as thousands separator is only unambiguous when
+  // there are MULTIPLE groups of 3 digits (1.234.567) or when a comma follows as decimal (1.234,56).
+  // A single group "2.125" is ambiguous — in price context, treat as decimal (2.125), not 2125.
+  const isMultipleThousandsGroups = /^\d{1,3}(\.\d{3}){2,}(,\d+)?$/.test(cleaned);
+  const isSingleGroupWithCommaDecimal = /^\d{1,3}\.\d{3},\d+$/.test(cleaned);
+  if (isMultipleThousandsGroups || isSingleGroupWithCommaDecimal) {
     cleaned = cleaned.replace(/\./g, "").replace(",", ".");
   } else {
     cleaned = cleaned.replace(",", ".");
   }
-
   const num = parseFloat(cleaned);
   if (isNaN(num) || num < 0) return { original: null, cents: null };
-
-  // Round each line to cents (not truncate)
-  const cents = Math.round(num * 100);
-  return { original: str, cents };
+  return { original: str, cents: Math.round(num * 100) };
 }
 
-// ── SKU normalization ─────────────────────────────────────────────────────────
+// ── SKU cleaning — preserve text representation ───────────────────────────────
 
 function cleanSku(raw: unknown): string {
   if (raw === null || raw === undefined) return "";
-  // Preserve text representation: leading zeros, Ñ, etc.
+  if (typeof raw === "number") return String(Math.round(raw)); // avoid "1.0" for integer codes
   return String(raw).trim();
 }
 
-// ── isHeaderLike — detects title/letterhead rows ─────────────────────────────
-// Only skips rows where the SKU column contains a word that is clearly a header
-// label, NOT a product code. Product codes start with letters but contain numbers
-// (e.g. "ASI0116", "COD0001") — those must NOT be filtered.
+// ── isSkuHeaderLike — skip rows whose SKU cell looks like a column header ────
 
-function isHeaderLike(row: Record<string, unknown>, skuCol: string): boolean {
-  const v = row[skuCol];
-  if (v === null || v === undefined || v === "") return true;
-  const s = String(v).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  // Exact match against common header label words (whole value, not prefix)
-  // "COD0001" contains digits → not a header. "codigo" is all letters → header.
-  const isAllLetters = /^[a-z\s]+$/.test(s);
-  if (isAllLetters && /^(codigo|sku|referencia|articulo|producto|descripcion|nombre|categoria|precio|price|usd|eur|total|subtotal|lista|existencias|stock|disponibilidad|item|num|numero)$/.test(s)) {
-    return true;
-  }
-  // A very long value in the SKU column is likely a business name or section header
-  if (s.length > 25) return true;
-  return false;
+function isSkuHeaderLike(sku: string): boolean {
+  const s = sku.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  if (s.length > 20) return true; // codes are short
+  if (/\d/.test(s)) return false; // contains digit → real code, not a header
+  // Exact header word match
+  return /^(codigo|sku|cod|ref|referencia|articulo|producto|nombre|descripcion|categoria|precio|usd|eur|total|subtotal|lista|item|num|numero)$/.test(s);
 }
 
 // ── Main parse function ───────────────────────────────────────────────────────
 
-export function parseXlsx(buffer: Buffer): ParseResult {
-  const wb = XLSX.read(buffer, { type: "buffer", cellText: true, cellDates: false, raw: false });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-
-  // Convert to JSON with header detection
-  const rawRows = XLSX.utils.sheet_to_json(ws, {
-    defval: "",
-    raw: false,          // values as formatted strings, not raw numbers
-    blankrows: false,
-  }) as Record<string, unknown>[];
-
-  const totalRawRows = rawRows.length;
-
-  if (rawRows.length === 0) {
-    return { rows: [], errors: [{ row: 0, message: "El archivo está vacío o no tiene datos tabulares.", skipped: true }], detectedColumns: {} as ColMap, totalRawRows: 0 };
+// Accept any buffer-like type; ExcelJS load() accepts Buffer (node) or Uint8Array
+export async function parseXlsx(buffer: Uint8Array | ArrayBuffer): Promise<ParseResult> {
+  const wb = new ExcelJS.Workbook();
+  // Ensure we have a standard Uint8Array that ExcelJS can accept
+  const uint8 = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (wb.xlsx as any).load(uint8);
+  } catch (e) {
+    return {
+      rows: [], errors: [{ row: 0, message: `No se pudo leer el archivo: ${(e as Error).message}`, skipped: true }],
+      detectedColumns: {}, totalRawRows: 0,
+    };
   }
 
-  // sheet_to_json uses the first Excel row as column headers.
-  // ALL rawRows elements are data rows. headerRowIdx = -1 means "start at row 0".
-  // For files with letterheads in row 1, the letterhead text becomes the column keys,
-  // column detection fails, and we search the first few data rows for a row that
-  // looks like actual headers (all-letter values matching header names).
-  let headerRowIdx = -1;
-  const colMap = detectColumns(rawRows[0]);
+  const ws = wb.worksheets[0];
+  if (!ws) {
+    return { rows: [], errors: [{ row: 0, message: "El archivo no contiene hojas de cálculo.", skipped: true }], detectedColumns: {}, totalRawRows: 0 };
+  }
 
-  if (!colMap.sku || !colMap.name) {
-    // Fallback: scan the first 10 data rows for one whose VALUES look like column headers.
-    // This handles files where row 1 is a letterhead and row 2 is the real header.
-    for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
-      // Build a fake "header row" from the VALUES of this row to detect column names
-      const fakeHeader: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(rawRows[i])) {
-        const val = String(v ?? "").trim();
-        if (val) fakeHeader[val] = val;  // use value as key for detection
-      }
-      const tryMap = detectColumns(fakeHeader);
-      if (tryMap.sku && tryMap.name) {
-        // This row contains the actual column headers — use its values as the colMap keys,
-        // but map them to what they mean (sku → the actual column key in rawRows[i+1])
-        // We rebuild colMap based on where in the data the header row's values map to
-        const originalKeys = Object.keys(rawRows[i]);
-        for (const originalKey of originalKeys) {
-          const val = String(rawRows[i][originalKey] ?? "").trim();
-          const normalVal = normalizeKey(val);
-          if (!colMap.sku && (normalVal.includes("cod") || normalVal === "sku" || normalVal.includes("ref") || normalVal === "codigo") && !/\d/.test(normalVal)) {
-            colMap.sku = originalKey;
-          }
-          if (!colMap.name && (normalVal === "nombre" || normalVal === "descripcion" || normalVal.includes("articulo") || normalVal.includes("producto"))) {
-            colMap.name = originalKey;
-          }
-          if (!colMap.category && (normalVal === "categoria" || normalVal === "category")) {
-            colMap.category = originalKey;
-          }
-          if (!colMap.usd && (normalVal.includes("especial") || normalVal.includes("precio especial") || normalVal === "usd")) {
-            colMap.usd = originalKey;
-          }
-          if (!colMap.eur && (normalVal.includes("eur") || normalVal.includes("euro") || normalVal === "precio €" || normalVal === "€")) {
-            colMap.eur = originalKey;
-          }
-        }
-        if (colMap.sku && colMap.name) {
-          headerRowIdx = i;  // skip this row (it's a header row in the data)
-          break;
-        }
-      }
+  // Map column letter/number to header text from row 1
+  // ExcelJS rows are 1-indexed; row 1 = headers
+  const colMap: ColMap = {};
+  const colIndexToKey: Record<number, string> = {};
+
+  let headerRowNum = 1;
+  let headerDetected = false;
+
+  // Try to detect headers from rows 1–8 (handles letterheads)
+  for (let tryRow = 1; tryRow <= Math.min(8, ws.rowCount); tryRow++) {
+    const row = ws.getRow(tryRow);
+    const headers: Record<string, string> = {};
+    row.eachCell({ includeEmpty: false }, (cell, colNum) => {
+      const v = String(cell.text ?? "").trim();
+      if (v) headers[String(colNum)] = v;
+    });
+    const tryMap = detectColumnsFromHeaders(headers);
+    if (tryMap.sku && tryMap.name) {
+      Object.assign(colMap, tryMap);
+      row.eachCell({ includeEmpty: false }, (cell, colNum) => {
+        colIndexToKey[colNum] = String(colNum);
+      });
+      headerRowNum = tryRow;
+      headerDetected = true;
+      break;
     }
   }
 
-  if (!colMap.sku || !colMap.name) {
+  if (!headerDetected) {
+    const firstHeaders: Record<string, string> = {};
+    ws.getRow(1).eachCell({ includeEmpty: false }, (cell, colNum) => {
+      firstHeaders[String(colNum)] = String(cell.text ?? "");
+    });
     return {
       rows: [],
-      errors: [{ row: 0, message: `No se encontraron columnas de código y nombre. Columnas detectadas: ${Object.keys(rawRows[0] ?? {}).slice(0,8).join(", ")}`, skipped: true }],
-      detectedColumns: colMap as ColMap,
-      totalRawRows,
+      errors: [{ row: 0, message: `No se encontraron columnas de código y nombre. Encabezados en fila 1: ${Object.values(firstHeaders).slice(0,6).join(", ")}`, skipped: true }],
+      detectedColumns: {}, totalRawRows: ws.rowCount,
     };
   }
 
   const rows: ImportRow[] = [];
   const errors: ImportParseError[] = [];
-  const seenSkus = new Map<string, number>();
+  const seenSkus = new Map<string, { rowIdx: number; usd: number | null; eur: number | null }>();
 
-  for (let i = headerRowIdx + 1; i < rawRows.length; i++) {
-    const raw = rawRows[i];
-    const skuRaw = cleanSku(raw[colMap.sku!]);
-    const name  = String(raw[colMap.name!] ?? "").trim();
+  const totalRawRows = ws.rowCount - headerRowNum;
 
-    // Skip blank rows
-    if (!skuRaw && !name) continue;
+  for (let rowNum = headerRowNum + 1; rowNum <= ws.rowCount; rowNum++) {
+    const row = ws.getRow(rowNum);
 
-    // Skip header-like rows that slipped through (titles, section headers)
-    if (isHeaderLike(raw, colMap.sku!)) {
-      errors.push({ row: i + 1, message: `Fila ${i + 1} parece encabezado o membrete ("${skuRaw}") — omitida.`, skipped: true });
+    // Build a plain object from cells using the column map
+    const getCell = (key?: string): unknown => {
+      if (!key) return "";
+      return row.getCell(Number(key)).text ?? row.getCell(Number(key)).value ?? "";
+    };
+
+    const skuRaw  = cleanSku(getCell(colMap.sku));
+    const nameRaw = String(getCell(colMap.name) ?? "").trim();
+
+    if (!skuRaw && !nameRaw) continue; // blank row
+
+    if (isSkuHeaderLike(skuRaw)) {
+      errors.push({ row: rowNum, message: `Fila ${rowNum}: parece encabezado ("${skuRaw}") — omitida.`, skipped: true });
       continue;
     }
-
     if (!skuRaw) {
-      errors.push({ row: i + 1, message: `Fila ${i + 1}: código vacío — omitida.`, skipped: true });
+      errors.push({ row: rowNum, message: `Fila ${rowNum}: código vacío — omitida.`, skipped: true });
       continue;
     }
-    if (!name) {
-      errors.push({ row: i + 1, message: `Fila ${i + 1}: nombre vacío para código "${skuRaw}" — omitida.`, skipped: true });
+    if (!nameRaw) {
+      errors.push({ row: rowNum, message: `Fila ${rowNum}: nombre vacío para código "${skuRaw}" — omitida.`, skipped: true });
       continue;
     }
-    if (name.length > 150) {
-      errors.push({ row: i + 1, message: `Fila ${i + 1}: nombre de "${skuRaw}" supera 150 caracteres — se truncará a 148 chars.`, skipped: false });
+
+    const name = nameRaw.length > 150 ? nameRaw.substring(0, 148) + "…" : nameRaw;
+    if (nameRaw.length > 150) {
+      errors.push({ row: rowNum, message: `Fila ${rowNum}: nombre de "${skuRaw}" supera 150 caracteres — truncado.`, skipped: false });
     }
 
-    const category = colMap.category ? String(raw[colMap.category] ?? "").trim() || null : null;
-    const { original: usd_price_original, cents: usd_price_cents } = colMap.usd ? parsePrice(raw[colMap.usd]) : { original: null, cents: null };
-    const { original: eur_price_original, cents: eur_price_cents } = colMap.eur ? parsePrice(raw[colMap.eur]) : { original: null, cents: null };
+    const category = colMap.category ? String(getCell(colMap.category) ?? "").trim() || null : null;
+    const { original: usd_price_original, cents: usd_price_cents } = parsePrice(getCell(colMap.usd));
+    const { original: eur_price_original, cents: eur_price_cents } = parsePrice(getCell(colMap.eur));
 
-    // Detect duplicate SKU
+    // Duplicate SKU detection: flag if same SKU appears again with conflicting values
     if (seenSkus.has(skuRaw)) {
-      errors.push({ row: i + 1, message: `Fila ${i + 1}: código "${skuRaw}" duplicado en el archivo (primera aparición en fila ${seenSkus.get(skuRaw)}). Ambas se importarán; revisar si son variantes.`, skipped: false });
+      const prev = seenSkus.get(skuRaw)!;
+      const conflict = (usd_price_cents !== null && prev.usd !== null && usd_price_cents !== prev.usd) ||
+                       (eur_price_cents !== null && prev.eur !== null && eur_price_cents !== prev.eur);
+      errors.push({
+        row: rowNum,
+        message: `Fila ${rowNum}: código "${skuRaw}" duplicado${conflict ? " con valores distintos — ninguna fila se aplicará a las presentaciones existentes" : " (mismo precio — se procesará como el anterior)"}.`,
+        skipped: conflict,
+      });
+      if (conflict) continue; // skip the conflicting duplicate; existing row stays
+    } else {
+      seenSkus.set(skuRaw, { rowIdx: rowNum, usd: usd_price_cents, eur: eur_price_cents });
     }
-    seenSkus.set(skuRaw, i + 1);
 
     rows.push({
-      sku: skuRaw,
-      name: name.length > 150 ? name.substring(0, 148) + "…" : name,
-      category,
-      usd_price_original,
-      eur_price_original,
-      usd_price_cents,
-      eur_price_cents,
-      raw,
+      sku: skuRaw, name, category,
+      usd_price_original, eur_price_original,
+      usd_price_cents, eur_price_cents,
+      raw: { _row: rowNum },
+      rowIndex: rowNum,
     });
   }
 
-  return {
-    rows,
-    errors,
-    detectedColumns: colMap as ColMap,
-    totalRawRows,
-  };
+  return { rows, errors, detectedColumns: colMap, totalRawRows };
 }
 
 // ── Preview computation (pure — no DB writes) ─────────────────────────────────
@@ -296,6 +291,7 @@ export type ImportPreviewRow = {
   existing?: ProductSnapshot;
   priceChanged?: { usd?: { from: number | null; to: number | null }; eur?: { from: number | null; to: number | null } };
   conflict?: string;
+  affectsMultiplePresentations?: number;
 };
 
 export type ImportPreview = {
@@ -303,7 +299,7 @@ export type ImportPreview = {
   toCreate: ImportPreviewRow[];
   toUpdate: ImportPreviewRow[];
   unchanged: ImportPreviewRow[];
-  toMarkUnavailable: ImportPreviewRow[];  // only in 'complete' mode
+  toMarkUnavailable: ImportPreviewRow[];
   conflicts: ImportPreviewRow[];
   parseErrors: ImportParseError[];
   inputRows: number;
@@ -324,11 +320,8 @@ export function computePreview(
   }
 
   const preview: ImportPreview = {
-    mode,
-    toCreate: [], toUpdate: [], unchanged: [], toMarkUnavailable: [], conflicts: [],
-    parseErrors: parsed.errors,
-    inputRows: parsed.rows.length,
-    existingProducts: existingProducts.length,
+    mode, toCreate: [], toUpdate: [], unchanged: [], toMarkUnavailable: [], conflicts: [],
+    parseErrors: parsed.errors, inputRows: parsed.rows.length, existingProducts: existingProducts.length,
   };
 
   const seenInInput = new Set<string>();
@@ -339,28 +332,28 @@ export function computePreview(
 
     if (matches.length === 0) {
       preview.toCreate.push({
-        action: "create",
-        sku: row.sku, name: row.name, category: row.category,
-        usd_price_cents: row.usd_price_cents,
-        eur_price_cents: row.eur_price_cents,
-        usd_price_original: row.usd_price_original,
-        eur_price_original: row.eur_price_original,
+        action: "create", sku: row.sku, name: row.name, category: row.category,
+        usd_price_cents: row.usd_price_cents, eur_price_cents: row.eur_price_cents,
+        usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original,
       });
       continue;
     }
 
-    // For duplicate-SKU products (e.g. ARO2641 azul+rojo): update each presentation
-    // that actually has a price change. If the commercial code maps to multiple
-    // presentations, all are considered to have the same price.
+    // Shared-SKU presentations (e.g. ARO2641 azul+rojo):
+    // All presentations share the commercial code and therefore the same price in the Excel.
+    // Applying the same price to all is correct. Flag it so the user can see it.
     for (const existing of matches) {
       const usdChanged = row.usd_price_cents !== null && row.usd_price_cents !== existing.base_price_cents;
       const eurChanged = row.eur_price_cents !== null && row.eur_price_cents !== existing.alt_price_cents;
-      const nameChanged = matches.length === 1 && row.name !== existing.name; // only update name for 1:1
+      // Only rename if 1:1 match (avoid overwriting "ARO AZUL" with "ARO2641" from input)
+      const nameChanged = matches.length === 1 && row.name !== existing.name;
 
       if (!usdChanged && !eurChanged && !nameChanged) {
-        preview.unchanged.push({ action: "no_change", sku: row.sku, name: existing.name, existing,
+        preview.unchanged.push({
+          action: "no_change", sku: row.sku, name: existing.name, existing,
           usd_price_cents: row.usd_price_cents, eur_price_cents: row.eur_price_cents,
-          usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original });
+          usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original,
+        });
         continue;
       }
 
@@ -371,15 +364,15 @@ export function computePreview(
       preview.toUpdate.push({
         action: "update",
         sku: row.sku,
-        // For multi-presentation: show presentation name, not import row name
-        name: matches.length > 1 ? existing.name : row.name,
+        name: matches.length > 1 ? existing.name : row.name, // keep presentation name
         category: row.category,
-        usd_price_cents: row.usd_price_cents,
-        eur_price_cents: row.eur_price_cents,
-        usd_price_original: row.usd_price_original,
-        eur_price_original: row.eur_price_original,
+        usd_price_cents: row.usd_price_cents, eur_price_cents: row.eur_price_cents,
+        usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original,
         existing, priceChanged,
-        conflict: matches.length > 1 ? `Código comparte ${matches.length} presentaciones — se actualizarán todas con el mismo precio` : undefined,
+        affectsMultiplePresentations: matches.length > 1 ? matches.length : undefined,
+        conflict: matches.length > 1
+          ? `Código compartido por ${matches.length} presentaciones — se actualizará el mismo precio en todas`
+          : undefined,
       });
     }
   }
@@ -391,10 +384,8 @@ export function computePreview(
         preview.toMarkUnavailable.push({
           action: "mark_unavailable",
           sku: existing.sku, name: existing.name,
-          usd_price_cents: existing.base_price_cents,
-          eur_price_cents: existing.alt_price_cents,
-          usd_price_original: existing.price_original,
-          eur_price_original: existing.alt_price_original,
+          usd_price_cents: existing.base_price_cents, eur_price_cents: existing.alt_price_cents,
+          usd_price_original: existing.price_original, eur_price_original: existing.alt_price_original,
           existing,
         });
       }

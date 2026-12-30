@@ -1,1 +1,1 @@
-export function GET(){return Response.json({status:"ok",project:"mesa-platform",stage:"prototype",database:"not-connected"});}
+export function GET(){return Response.json({status:"ok",project:"mesa-platform",stage:"prototype",database:"not-connected",sha:process.env.RAILWAY_GIT_COMMIT_SHA??process.env.NEXT_PUBLIC_DEPLOY_SHA??"unknown"});}

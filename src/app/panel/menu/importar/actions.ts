@@ -45,7 +45,7 @@ export async function parseAndPreview(
 
   let parsed: ParseResult;
   try {
-    parsed = parseXlsx(buffer);
+    parsed = await parseXlsx(buffer);
   } catch (e) {
     return { preview: null, error: `No se pudo leer el archivo: ${(e as Error).message}`, batchId: null };
   }

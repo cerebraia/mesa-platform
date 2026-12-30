@@ -23,7 +23,7 @@ import { createClient }              from '@supabase/supabase-js';
 import { readFileSync, existsSync }  from 'fs';
 import { join, dirname }             from 'path';
 import { fileURLToPath }             from 'url';
-import * as XLSX                     from 'xlsx';
+import ExcelJS                       from 'exceljs';
 import { parseXlsx, computePreview } from '../src/lib/catalog-import.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -41,12 +41,20 @@ const step = m => log(`\n── ${m}`);
 let failures = 0;
 let testRestaurantId = null;
 
-// ── Helper: build XLSX buffer ─────────────────────────────────────────────────
-function makeXlsx(rows) {
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Productos');
-  return Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+// ── Helper: build XLSX buffer (ExcelJS) ──────────────────────────────────────
+async function makeXlsx(rows) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Productos');
+  if (rows.length > 0) {
+    // Use union of all row keys to avoid missing columns from first (noise) row
+    const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
+    ws.addRow(headers);
+    for (const row of rows) {
+      ws.addRow(headers.map(h => row[h] ?? ''));
+    }
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  return Buffer.from(buf);
 }
 
 // ── Setup: create isolated test restaurant ────────────────────────────────────
@@ -100,8 +108,8 @@ const rowsWithNoise = [
   ...rows100,
 ];
 
-const buf = makeXlsx(rowsWithNoise);
-const parsed = parseXlsx(buf);
+const buf = await makeXlsx(rowsWithNoise);
+const parsed = await parseXlsx(buf);
 
 if (parsed.rows.length === 100) {
   ok(`100 filas válidas procesadas (${parsed.rows.length})`);
