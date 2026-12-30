@@ -49,6 +49,8 @@ interface AnonProduct {
   alt_price_currency?: string | null;
   price_original?: string | null;
   alt_price_original?: string | null;
+  // Migration 064: commercial code shown to customers (e.g. "ASI0116").
+  sku?: string | null;
   product_images: Array<{ id: string; storage_path: string; thumbnail_path?: string | null; alt_text: string | null; position: number }>;
   product_variants: Array<{ id: string; name: string; price_cents: number; position: number }>;
   option_groups: Array<{
@@ -1124,6 +1126,9 @@ function ProductCard({
         </div>
         <div className="mc-card-body">
           <p className="mc-card-name">{product.name}</p>
+          {product.sku && (
+            <p className="mc-card-sku">Cód. {product.sku}</p>
+          )}
           {showDesc && product.description && (
             <p className="mc-card-desc">{product.description}</p>
           )}
@@ -2531,6 +2536,7 @@ function SimpleVariantPicker({
       onAdd({
         key: cartKey(product.id, `w:${customWeightKg.toFixed(1)}`, []),
         productId: product.id, productName: product.name,
+        productSku: product.sku ?? null,
         variantId: null, variantName,
         unitPriceCents: priceCents,
         quantity: 1, options: [],
@@ -2566,6 +2572,7 @@ function SimpleVariantPicker({
     onAdd({
       key: cartKey(product.id, variantId, opts),
       productId: product.id, productName: product.name,
+      productSku: product.sku ?? null,
       variantId, variantName: variant?.name ?? null,
       unitPriceCents: priceCents + optsDelta,
       quantity: qty, options: opts,
@@ -2584,7 +2591,14 @@ function SimpleVariantPicker({
     >
       {/* ── Header ───────────────────────────────────────────────── */}
       <div className="wsc-vpick-header">
-        <h2 className="wsc-vpick-title">{product.name}</h2>
+        <div>
+          <h2 className="wsc-vpick-title">{product.name}</h2>
+          {product.sku && (
+            <p style={{ fontSize: 11, color: 'var(--muted,#596B7D)', margin: '2px 0 0', fontFamily: 'monospace' }}>
+              Cód. {product.sku}
+            </p>
+          )}
+        </div>
         <button className="wsc-vpick-close" onClick={onClose} aria-label="Cerrar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -2994,6 +3008,7 @@ function SimpleCartModal({
     for (const item of cart) {
       const weightKg = extractWeightKg(item.variantName);
       const lineTotal = item.unitPriceCents * item.quantity;
+      const skuLabel = item.productSku ? ` [${item.productSku}]` : "";
 
       if (weightKg !== null) {
         // Producto con variante de peso confirmada
@@ -3002,7 +3017,7 @@ function SimpleCartModal({
         const qtyLabel = item.quantity > 1
           ? ` ×${item.quantity} = ${totalWeightKg.toLocaleString("es-VE", { maximumFractionDigits: 1 })} kg total`
           : "";
-        lines.push(`• *${item.productName}*`);
+        lines.push(`• *${item.productName}*${skuLabel}`);
         lines.push(`  ${item.variantName}${qtyLabel}`);
         if (showPrices) {
           lines.push(`  Precio: ${money(pricePerKgCents, currency)}/kg`);
@@ -3013,7 +3028,7 @@ function SimpleCartModal({
         // hasVariableWeight solo se activa en tiendas con sells_by_weight donde
         // el producto no tiene presentación de peso configurada.
         if (config?.sells_by_weight) hasVariableWeight = true;
-        lines.push(`• *${item.productName}*`);
+        lines.push(`• *${item.productName}*${skuLabel}`);
         // Suprimir línea de variante solo si es peso puro ya en el título (sufijo exacto)
         if (item.variantName && !isRedundantWeightVariant(item.productName, item.variantName)) {
           lines.push(`  ${item.variantName}`);
@@ -3267,6 +3282,11 @@ function SimpleCartModal({
                 )}
                 <div className="wsc-cart-info">
                   <p className="wsc-cart-name">{item.productName}</p>
+                  {item.productSku && (
+                    <p style={{ fontSize: 10, color: 'var(--muted,#596B7D)', margin: '1px 0 2px', fontFamily: 'monospace' }}>
+                      Cód. {item.productSku}
+                    </p>
+                  )}
                   {item.variantName && (() => {
                     // Suprimir solo si la variante es peso puro ya en el título (sufijo exacto).
                     // "50 g" no suprime "150 g"; colores/otras variantes siempre se muestran.
@@ -3861,6 +3881,7 @@ export function PublicMenuClient({
       key: cartKey(product.id, null, []),
       productId: product.id,
       productName: product.name,
+      productSku: product.sku ?? null,
       variantId: null, variantName: null,
       unitPriceCents: priceCents, quantity: 1, options: [],
       priceListMissing,
@@ -3882,12 +3903,16 @@ export function PublicMenuClient({
   const filtered = categories
     .map((cat) => ({
       ...cat,
-      products: (cat.products as AnonProduct[]).filter((p) =>
-        search
-          ? p.name.toLowerCase().includes(search.toLowerCase()) ||
-            (p.description ?? "").toLowerCase().includes(search.toLowerCase())
-          : true,
-      ),
+      products: (cat.products as AnonProduct[]).filter((p) => {
+        if (!search) return true;
+        const q = search.toLowerCase();
+        return (
+          p.name.toLowerCase().includes(q) ||
+          (p.description ?? "").toLowerCase().includes(q) ||
+          // Search by commercial code (SKU), case-insensitive, preserving zeros
+          (p.sku ? p.sku.toLowerCase().includes(q) : false)
+        );
+      }),
     }))
     .filter((cat) => cat.products.length > 0);
 
@@ -3966,6 +3991,21 @@ export function PublicMenuClient({
         fontStyle={fontFamilyStyle}
         catalogOnly={catalogOnly}
       />
+
+      {/* Aviso de IVA — inmediatamente después del banner, antes de categorías y productos */}
+      {config?.iva_notice && (
+        <div
+          className="rm-iva-notice"
+          role="note"
+          aria-label="Aviso de impuestos"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {config.iva_notice}
+        </div>
+      )}
 
       {/* Aviso de cierre temporal */}
       {closedMessage && (

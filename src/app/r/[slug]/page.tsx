@@ -35,7 +35,7 @@ type AnonProductImage = Pick<PublicProductImage, "id" | "product_id" | "restaura
 type AnonVariant = Pick<PublicProductVariant, "id" | "product_id" | "restaurant_id" | "name" | "price_cents" | "position">;
 type AnonOption = Pick<PublicOption, "id" | "option_group_id" | "restaurant_id" | "name" | "price_delta_cents" | "position">;
 type AnonOptionGroup = Pick<PublicOptionGroup, "id" | "product_id" | "restaurant_id" | "name" | "min_selections" | "max_selections" | "position"> & { options: AnonOption[] };
-type AnonProduct = Pick<PublicProduct, "id" | "restaurant_id" | "category_id" | "name" | "description" | "base_price_cents" | "promo_price_cents" | "position" | "image_fit" | "alt_price_cents" | "alt_price_currency" | "price_original" | "alt_price_original"> & {
+type AnonProduct = Pick<PublicProduct, "id" | "restaurant_id" | "category_id" | "name" | "description" | "base_price_cents" | "promo_price_cents" | "position" | "image_fit" | "alt_price_cents" | "alt_price_currency" | "price_original" | "alt_price_original" | "sku"> & {
   product_images: AnonProductImage[];
   product_variants: AnonVariant[];
   option_groups: AnonOptionGroup[];
@@ -236,7 +236,7 @@ export default async function PublicMenuPage({
         "address, pickup_enabled, pickup_address, pickup_notes, " +
         "delivery_enabled, is_temporarily_closed, closed_message, orders_enabled, " +
         "header_gradient, show_prices, checkout_mode, catalog_columns, catalog_info_section, sells_by_weight, " +
-        "weight_rules_note, delivery_schedule_note, delivery_cutoff_hour",
+        "weight_rules_note, delivery_schedule_note, delivery_cutoff_hour, iva_notice",
       )
       .eq("restaurant_id", restaurant.id)
       .maybeSingle<PublicRestaurantConfig>(),
@@ -283,7 +283,7 @@ export default async function PublicMenuPage({
       products (
         id, restaurant_id, category_id, name, description,
         base_price_cents, promo_price_cents, position, image_fit,
-        alt_price_cents, alt_price_currency, price_original, alt_price_original,
+        alt_price_cents, alt_price_currency, price_original, alt_price_original, sku,
         product_images ( id, product_id, restaurant_id, storage_path, thumbnail_path, alt_text, position ),
         product_variants ( id, product_id, restaurant_id, name, price_cents, position ),
         option_groups (
@@ -338,9 +338,10 @@ export default async function PublicMenuPage({
           ...p,
           base_price_cents:  0,
           promo_price_cents: null,
-          alt_price_cents:   null,
-          price_original:    null,
+          alt_price_cents:    null,
+          price_original:     null,
           alt_price_original: null,
+          // sku is not a price — keep it visible even when show_prices=false
           product_variants: (p.product_variants ?? []).map((v) => ({
             ...v,
             price_cents: 0,

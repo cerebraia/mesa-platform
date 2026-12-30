@@ -170,6 +170,8 @@ export interface PublicProduct {
   alt_price_currency?: string | null;
   price_original?: string | null;
   alt_price_original?: string | null;
+  // Added in migration 064. Commercial code visible to customers (e.g. "ASI0116").
+  sku?: string | null;
   product_images: PublicProductImage[];
   product_variants: PublicProductVariant[];
   option_groups: PublicOptionGroup[];
@@ -300,6 +302,9 @@ export interface PublicRestaurantConfig {
   // Added in migration 059. When true, products without weight variants show "Consultar",
   // not "Agregar al carrito". Applies to per-kg stores (e.g. fish markets).
   sells_by_weight?: boolean;
+  // Added in migration 065. Short fiscal notice shown at catalog top (e.g. "Estos precios no incluyen IVA").
+  // NULL = no notice shown. Per-store, does not impose a calculated tax.
+  iva_notice?: string | null;
   // Added in migration 061. Per-business text for the "Compra por peso" info block.
   // NULL (default) = block hidden; prevents TPE-specific wording appearing in other stores.
   weight_rules_note?: string | null;
@@ -367,6 +372,7 @@ export interface CartEntry {
   key: string;                 // selectionKey — unique per configuration
   productId: string;
   productName: string;
+  productSku?: string | null;  // commercial code, shown in cart lines and WA message
   variantId: string | null;
   variantName: string | null;
   options: CartOption[];

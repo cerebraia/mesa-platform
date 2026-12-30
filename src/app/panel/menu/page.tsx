@@ -104,6 +104,9 @@ export default async function MenuPage() {
             <Link href="/panel/menu/categories/new" className="panel-quick-action">
               <Plus size={13} /> Categoría
             </Link>
+            <Link href="/panel/menu/importar" className="panel-quick-action">
+              ↑ Importar lista
+            </Link>
             <Link
               href={atLimit ? "/panel/configuracion?tab=plan" : "/panel/menu/products/new"}
               className={`panel-quick-action${atLimit ? "" : " panel-quick-action--primary"}`}
