@@ -109,14 +109,22 @@ function cleanSku(raw: unknown): string {
 }
 
 // ── isHeaderLike — detects title/letterhead rows ─────────────────────────────
+// Only skips rows where the SKU column contains a word that is clearly a header
+// label, NOT a product code. Product codes start with letters but contain numbers
+// (e.g. "ASI0116", "COD0001") — those must NOT be filtered.
 
 function isHeaderLike(row: Record<string, unknown>, skuCol: string): boolean {
   const v = row[skuCol];
   if (v === null || v === undefined || v === "") return true;
   const s = String(v).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  // Typical header words that shouldn't be imported as products
-  if (/^(cod|sku|ref|art|item|num|desc|nom|cat|precio|price|usd|eur|total|lista|existencia|stock|disponib)/.test(s)) return true;
-  if (s.length > 30) return true; // codes are short; long values are likely names in wrong column
+  // Exact match against common header label words (whole value, not prefix)
+  // "COD0001" contains digits → not a header. "codigo" is all letters → header.
+  const isAllLetters = /^[a-z\s]+$/.test(s);
+  if (isAllLetters && /^(codigo|sku|referencia|articulo|producto|descripcion|nombre|categoria|precio|price|usd|eur|total|subtotal|lista|existencias|stock|disponibilidad|item|num|numero)$/.test(s)) {
+    return true;
+  }
+  // A very long value in the SKU column is likely a business name or section header
+  if (s.length > 25) return true;
   return false;
 }
 
@@ -139,22 +147,53 @@ export function parseXlsx(buffer: Buffer): ParseResult {
     return { rows: [], errors: [{ row: 0, message: "El archivo está vacío o no tiene datos tabulares.", skipped: true }], detectedColumns: {} as ColMap, totalRawRows: 0 };
   }
 
-  // Try to detect columns from first row
+  // sheet_to_json uses the first Excel row as column headers.
+  // ALL rawRows elements are data rows. headerRowIdx = -1 means "start at row 0".
+  // For files with letterheads in row 1, the letterhead text becomes the column keys,
+  // column detection fails, and we search the first few data rows for a row that
+  // looks like actual headers (all-letter values matching header names).
+  let headerRowIdx = -1;
   const colMap = detectColumns(rawRows[0]);
 
-  // Find the actual header row (sometimes the Excel has a letterhead/logo in row 1)
-  let headerRowIdx = 0;
   if (!colMap.sku || !colMap.name) {
-    for (let i = 1; i < Math.min(rawRows.length, 10); i++) {
-      const tryMap = detectColumns(rawRows[i]);
+    // Fallback: scan the first 10 data rows for one whose VALUES look like column headers.
+    // This handles files where row 1 is a letterhead and row 2 is the real header.
+    for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
+      // Build a fake "header row" from the VALUES of this row to detect column names
+      const fakeHeader: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(rawRows[i])) {
+        const val = String(v ?? "").trim();
+        if (val) fakeHeader[val] = val;  // use value as key for detection
+      }
+      const tryMap = detectColumns(fakeHeader);
       if (tryMap.sku && tryMap.name) {
-        colMap.sku = tryMap.sku;
-        colMap.name = tryMap.name;
-        colMap.category = tryMap.category;
-        colMap.usd = tryMap.usd;
-        colMap.eur = tryMap.eur;
-        headerRowIdx = i;
-        break;
+        // This row contains the actual column headers — use its values as the colMap keys,
+        // but map them to what they mean (sku → the actual column key in rawRows[i+1])
+        // We rebuild colMap based on where in the data the header row's values map to
+        const originalKeys = Object.keys(rawRows[i]);
+        for (const originalKey of originalKeys) {
+          const val = String(rawRows[i][originalKey] ?? "").trim();
+          const normalVal = normalizeKey(val);
+          if (!colMap.sku && (normalVal.includes("cod") || normalVal === "sku" || normalVal.includes("ref") || normalVal === "codigo") && !/\d/.test(normalVal)) {
+            colMap.sku = originalKey;
+          }
+          if (!colMap.name && (normalVal === "nombre" || normalVal === "descripcion" || normalVal.includes("articulo") || normalVal.includes("producto"))) {
+            colMap.name = originalKey;
+          }
+          if (!colMap.category && (normalVal === "categoria" || normalVal === "category")) {
+            colMap.category = originalKey;
+          }
+          if (!colMap.usd && (normalVal.includes("especial") || normalVal.includes("precio especial") || normalVal === "usd")) {
+            colMap.usd = originalKey;
+          }
+          if (!colMap.eur && (normalVal.includes("eur") || normalVal.includes("euro") || normalVal === "precio €" || normalVal === "€")) {
+            colMap.eur = originalKey;
+          }
+        }
+        if (colMap.sku && colMap.name) {
+          headerRowIdx = i;  // skip this row (it's a header row in the data)
+          break;
+        }
       }
     }
   }
@@ -276,7 +315,14 @@ export function computePreview(
   existingProducts: ProductSnapshot[],
   mode: "partial" | "complete",
 ): ImportPreview {
-  const skuMap = new Map(existingProducts.filter(p => p.sku).map(p => [p.sku!, p]));
+  // Build SKU → product[] map (not 1:1 — ARO2641 has two presentations with same SKU)
+  const skuMap = new Map<string, ProductSnapshot[]>();
+  for (const p of existingProducts) {
+    if (!p.sku) continue;
+    if (!skuMap.has(p.sku)) skuMap.set(p.sku, []);
+    skuMap.get(p.sku)!.push(p);
+  }
+
   const preview: ImportPreview = {
     mode,
     toCreate: [], toUpdate: [], unchanged: [], toMarkUnavailable: [], conflicts: [],
@@ -289,9 +335,9 @@ export function computePreview(
 
   for (const row of parsed.rows) {
     seenInInput.add(row.sku);
-    const existing = skuMap.get(row.sku);
+    const matches = skuMap.get(row.sku) ?? [];
 
-    if (!existing) {
+    if (matches.length === 0) {
       preview.toCreate.push({
         action: "create",
         sku: row.sku, name: row.name, category: row.category,
@@ -303,29 +349,39 @@ export function computePreview(
       continue;
     }
 
-    // Compare prices
-    const usdChanged = row.usd_price_cents !== null && row.usd_price_cents !== existing.base_price_cents;
-    const eurChanged = row.eur_price_cents !== null && row.eur_price_cents !== existing.alt_price_cents;
-    const nameChanged = row.name !== existing.name;
+    // For duplicate-SKU products (e.g. ARO2641 azul+rojo): update each presentation
+    // that actually has a price change. If the commercial code maps to multiple
+    // presentations, all are considered to have the same price.
+    for (const existing of matches) {
+      const usdChanged = row.usd_price_cents !== null && row.usd_price_cents !== existing.base_price_cents;
+      const eurChanged = row.eur_price_cents !== null && row.eur_price_cents !== existing.alt_price_cents;
+      const nameChanged = matches.length === 1 && row.name !== existing.name; // only update name for 1:1
 
-    if (!usdChanged && !eurChanged && !nameChanged) {
-      preview.unchanged.push({ action: "no_change", sku: row.sku, name: row.name, existing, usd_price_cents: row.usd_price_cents, eur_price_cents: row.eur_price_cents, usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original });
-      continue;
+      if (!usdChanged && !eurChanged && !nameChanged) {
+        preview.unchanged.push({ action: "no_change", sku: row.sku, name: existing.name, existing,
+          usd_price_cents: row.usd_price_cents, eur_price_cents: row.eur_price_cents,
+          usd_price_original: row.usd_price_original, eur_price_original: row.eur_price_original });
+        continue;
+      }
+
+      const priceChanged: ImportPreviewRow["priceChanged"] = {};
+      if (usdChanged) priceChanged.usd = { from: existing.base_price_cents, to: row.usd_price_cents };
+      if (eurChanged) priceChanged.eur = { from: existing.alt_price_cents, to: row.eur_price_cents };
+
+      preview.toUpdate.push({
+        action: "update",
+        sku: row.sku,
+        // For multi-presentation: show presentation name, not import row name
+        name: matches.length > 1 ? existing.name : row.name,
+        category: row.category,
+        usd_price_cents: row.usd_price_cents,
+        eur_price_cents: row.eur_price_cents,
+        usd_price_original: row.usd_price_original,
+        eur_price_original: row.eur_price_original,
+        existing, priceChanged,
+        conflict: matches.length > 1 ? `Código comparte ${matches.length} presentaciones — se actualizarán todas con el mismo precio` : undefined,
+      });
     }
-
-    const priceChanged: ImportPreviewRow["priceChanged"] = {};
-    if (usdChanged) priceChanged.usd = { from: existing.base_price_cents, to: row.usd_price_cents };
-    if (eurChanged) priceChanged.eur = { from: existing.alt_price_cents, to: row.eur_price_cents };
-
-    preview.toUpdate.push({
-      action: "update",
-      sku: row.sku, name: row.name, category: row.category,
-      usd_price_cents: row.usd_price_cents,
-      eur_price_cents: row.eur_price_cents,
-      usd_price_original: row.usd_price_original,
-      eur_price_original: row.eur_price_original,
-      existing, priceChanged,
-    });
   }
 
   if (mode === "complete") {

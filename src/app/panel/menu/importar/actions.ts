@@ -159,8 +159,22 @@ export async function applyBatch(
     return { success: false, error: `Estado inválido del lote: ${batch.status}.`, applied: { created: 0, updated: 0, markedUnavailable: 0 } };
   }
 
-  // Mark as applying
-  await supabase.from("catalog_import_batches").update({ status: "applying" }).eq("id", batchId);
+  // Atomic state transition: only one apply per batch, even with concurrent requests.
+  // The UPDATE only matches if status is still 'preview_ready' — the second request
+  // will find no rows and detect the race condition.
+  // Atomic state transition: returns the updated row only if status was preview_ready/failed.
+  // A second concurrent request will find no matching row and return an error.
+  const { data: transitioned } = await supabase
+    .from("catalog_import_batches")
+    .update({ status: "applying", updated_at: new Date().toISOString() })
+    .eq("id", batchId)
+    .eq("restaurant_id", restaurantId)
+    .in("status", ["preview_ready", "failed"])
+    .select("id");
+
+  if (!transitioned || transitioned.length === 0) {
+    return { success: false, error: "El lote ya está siendo procesado o ya fue aplicado.", applied: { created: 0, updated: 0, markedUnavailable: 0 } };
+  }
 
   const mode = batch.mode as "partial" | "complete";
   const parsedRows = (batch.error_log as { parsedRows?: unknown[] } | null)?.parsedRows as Array<{
@@ -187,7 +201,14 @@ export async function applyBatch(
     .eq("restaurant_id", restaurantId)
     .is("deleted_at", null);
 
-  const skuToProduct = new Map((existing ?? []).filter(p => p.sku).map((p: ProductSnapshot) => [p.sku!, p]));
+  // Build SKU → product[] map to handle duplicate-SKU presentations (e.g. ARO2641 azul+rojo).
+  // Both share the same commercial code; both get the same price update.
+  const skuToProducts = new Map<string, ProductSnapshot[]>();
+  for (const p of (existing ?? []) as ProductSnapshot[]) {
+    if (!p.sku) continue;
+    if (!skuToProducts.has(p.sku)) skuToProducts.set(p.sku, []);
+    skuToProducts.get(p.sku)!.push(p);
+  }
   const seenInInput = new Set(parsedRows.map((r) => r.sku));
 
   let created = 0, updated = 0, markedUnavailable = 0;
@@ -218,9 +239,9 @@ export async function applyBatch(
 
   // Apply creates and updates
   for (const row of parsedRows) {
-    const existing = skuToProduct.get(row.sku);
+    const matches = skuToProducts.get(row.sku) ?? [];
 
-    if (!existing) {
+    if (matches.length === 0) {
       // Create new product
       const categoryId = await getOrCreateCategoryId(row.category);
 
@@ -272,32 +293,35 @@ export async function applyBatch(
 
       created++;
     } else {
-      // Update existing product if prices or name changed
-      const updates: Record<string, unknown> = {};
+      // Update existing product(s) — handle duplicate-SKU presentations (e.g. ARO2641 azul+rojo)
+      for (const existing of matches) {
+        const updates: Record<string, unknown> = {};
 
-      if (row.usd_price_cents !== null && row.usd_price_cents !== existing.base_price_cents) {
-        updates.base_price_cents = row.usd_price_cents;
-        updates.price_original = row.usd_price_original;
-      }
-      if (row.eur_price_cents !== null && row.eur_price_cents !== existing.alt_price_cents) {
-        updates.alt_price_cents = row.eur_price_cents;
-        updates.alt_price_original = row.eur_price_original;
-        updates.alt_price_currency = "EUR";
-      }
-      if (row.name !== existing.name) {
-        updates.name = row.name;
-      }
-
-      if (Object.keys(updates).length > 0) {
-        const { error: updErr } = await supabase.from("products")
-          .update(updates)
-          .eq("id", existing.id)
-          .eq("restaurant_id", restaurantId);
-        if (updErr) {
-          errors.push(`${row.sku}: error al actualizar — ${updErr.message}`);
-          continue;
+        if (row.usd_price_cents !== null && row.usd_price_cents !== existing.base_price_cents) {
+          updates.base_price_cents = row.usd_price_cents;
+          updates.price_original = row.usd_price_original;
         }
-        updated++;
+        if (row.eur_price_cents !== null && row.eur_price_cents !== existing.alt_price_cents) {
+          updates.alt_price_cents = row.eur_price_cents;
+          updates.alt_price_original = row.eur_price_original;
+          updates.alt_price_currency = "EUR";
+        }
+        // Only update name when there's a 1:1 match (not for multi-presentation SKUs like ARO2641)
+        if (matches.length === 1 && row.name !== existing.name) {
+          updates.name = row.name;
+        }
+
+        if (Object.keys(updates).length > 0) {
+          const { error: updErr } = await supabase.from("products")
+            .update(updates)
+            .eq("id", existing.id)
+            .eq("restaurant_id", restaurantId);
+          if (updErr) {
+            errors.push(`${row.sku} (${existing.id.slice(0,8)}): error al actualizar — ${updErr.message}`);
+            continue;
+          }
+          updated++;
+        }
       }
     }
   }
