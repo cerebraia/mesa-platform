@@ -203,7 +203,7 @@ export default async function RestaurantDetailPage({
           </div>
         )}
 
-        <div className="admin-detail-grid" style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 20, alignItems: "start" }}>
+        <div className="admin-detail-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) min(340px, 100%)", gap: 20, alignItems: "start" }}>
 
           {/* ── Left column ── */}
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

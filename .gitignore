@@ -41,3 +41,4 @@ scripts/run-migration-025.ts
 scripts/run-migration-026.ts
 scripts/run-migration-027.ts
 scripts/run-migration-035.ts
+.env.test.local

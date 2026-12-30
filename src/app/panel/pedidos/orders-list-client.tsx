@@ -188,7 +188,36 @@ export function OrdersListClient({
   const isKitchen = role === "kitchen";
 
   const refresh = useCallback(() => router.refresh(), [router]);
-  useEffect(() => { const id = setInterval(refresh, 30_000); return () => clearInterval(id); }, [refresh]);
+  // Pause polling when the tab is hidden; resume and refresh immediately on becoming visible.
+  // Avoids unnecessary server round-trips while the user is not watching the orders panel.
+  useEffect(() => {
+    let id: ReturnType<typeof setInterval> | null = null;
+
+    function start() {
+      if (id !== null) return;
+      id = setInterval(refresh, 30_000);
+    }
+    function stop() {
+      if (id === null) return;
+      clearInterval(id);
+      id = null;
+    }
+    function onVisibility() {
+      if (document.hidden) {
+        stop();
+      } else {
+        refresh(); // immediate refresh when tab becomes visible again
+        start();
+      }
+    }
+
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [refresh]);
   useEffect(() => { setLocalOrders(orders); }, [orders]);
 
   function buildUrl(overrides: Partial<Filters> & { pagina?: number }) {

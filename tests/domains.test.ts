@@ -327,11 +327,19 @@ test("DO09 admin activa y desconecta un dominio con manage_restaurant_domain", {
   await svc().from("restaurant_domains").delete().eq("id", d!.id);
 });
 
-// ── DO10: Restaurante suspendido no resuelve por host ────────────────────────
-// Usa un restaurante temporal para no interferir con Alfa.
-// La suspensión se hace con el cliente admin (el trigger guard_restaurant_status
-// requiere is_platform_admin(); service_role no tiene uid() válido).
-test("DO10 dominio activo de restaurante suspendido no resuelve slug", { skip: SKIP }, async () => {
+// ── DO10: Dominio de restaurante suspendido — comportamiento desde migración 066 ─
+// Migration 066 cambió get_restaurant_slug_by_host para devolver el slug incluso
+// cuando el restaurante está suspendido o archivado. El proxy hace un rewrite a
+// /r/[slug] y la página del catálogo muestra la página de no disponible en lugar
+// de un 404. Esto preserva la experiencia del visitante y el dominio queda funcional
+// para reactivación.
+//
+// Lo que sí se verifica aquí:
+//   - El slug se resuelve (el host sigue apuntando a la tienda).
+//   - get_catalog_status devuelve 'suspended' para el slug.
+//   - La RLS anon de restaurants NO devuelve la fila (status = 'active' solo).
+//   - Restaurante eliminado (soft-delete) NO resuelve (deleted_at IS NOT NULL).
+test("DO10 dominio activo de restaurante suspendido resuelve slug pero no expone catálogo", { skip: SKIP }, async () => {
   const tmpSlug = rand("d-susp-");
   const { data: tmpRest, error: createErr } = await svc().from("restaurants").insert({
     name: "Temp Suspend Test", slug: tmpSlug, currency: "USD",
@@ -345,17 +353,32 @@ test("DO10 dominio activo de restaurante suspendido no resuelve slug", { skip: S
   const anon   = anonClient();
   const adminC = await clientFor(process.env.TEST_ADMIN_EMAIL!, process.env.TEST_ADMIN_PASSWORD!);
 
-  // Verify it resolves before suspension
+  // Before suspension: host resolves and restaurant row visible to anon.
   const { data: before } = await anon.rpc("get_restaurant_slug_by_host", { p_host: host });
   assert.ok(typeof before === "string" && before.length > 0, "Debe resolver antes de suspender");
 
-  // Suspend via admin client (guard_restaurant_status requires platform_admin)
-  await adminC.from("restaurants").update({ status: "suspended" }).eq("id", tmpRest.id);
+  // Suspend via admin client (guard_restaurant_status requires platform_admin).
+  const { error: suspErr } = await adminC.from("restaurants").update({ status: "suspended" }).eq("id", tmpRest.id);
+  assert.ok(!suspErr, `No debe fallar al suspender: ${suspErr?.message}`);
 
+  // After suspension: host STILL resolves (migration 066 — proxy routes to unavailability page).
   const { data: afterSuspend } = await anon.rpc("get_restaurant_slug_by_host", { p_host: host });
-  assert.equal(afterSuspend, null, "Restaurante suspendido no debe resolver por host");
+  assert.equal(afterSuspend, tmpSlug, "Restaurante suspendido debe resolver por host (página de no disponible)");
 
-  // Cleanup (no need to reactivate — temp restaurant gets deleted)
+  // But anon SELECT on restaurants (status='active' policy) returns nothing.
+  const { data: anonRow } = await anon.from("restaurants").select("id").eq("slug", tmpSlug).maybeSingle();
+  assert.equal(anonRow, null, "Anon SELECT no debe devolver restaurante suspendido (política sin cambios)");
+
+  // And get_catalog_status returns 'suspended' (for the unavailability page).
+  const { data: catStatus } = await anon.rpc("get_catalog_status", { p_slug: tmpSlug });
+  assert.equal(catStatus, "suspended", "get_catalog_status debe devolver 'suspended'");
+
+  // Soft-deleted restaurant: host should NOT resolve.
+  await svc().from("restaurants").update({ deleted_at: new Date().toISOString(), deleted_by: null }).eq("id", tmpRest.id);
+  const { data: afterDelete } = await anon.rpc("get_restaurant_slug_by_host", { p_host: host });
+  assert.equal(afterDelete, null, "Restaurante eliminado (soft-delete) no debe resolver por host");
+
+  // Cleanup
   await svc().from("restaurant_domains").delete().eq("id", idDom);
   await svc().from("restaurants").delete().eq("id", tmpRest.id);
 });

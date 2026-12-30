@@ -18,6 +18,29 @@ if (!URL || !SRK || !ANON) {
   process.exit(1);
 }
 
+// ── GUARDA ANTI-PRODUCCIÓN ────────────────────────────────────────────────────
+// Este script crea/modifica datos en Supabase Auth y en la base de datos.
+// DEBE ejecutarse solo contra un entorno local o de test aislado.
+// NOTA: "URL" (mayúsculas) es aquí una variable string, no el constructor URL.
+//       Se usa globalThis.URL para parsear la URL sin shadowing.
+const _parsedSupabaseUrl = (() => {
+  try { return new globalThis.URL(URL); } catch { return null; }
+})();
+const isLocalEnv = _parsedSupabaseUrl !== null &&
+  (_parsedSupabaseUrl.hostname === "localhost" || _parsedSupabaseUrl.hostname === "127.0.0.1") &&
+  !URL.includes("supabase.co") &&
+  !URL.includes("supabase.com");
+if (!isLocalEnv) {
+  console.error(
+    "BLOQUEADO: setup-test-users solo puede ejecutarse contra Supabase local.\n" +
+    `  URL configurada: ${URL}\n` +
+    "  Usa npx supabase start y --env-file=.env.test.local"
+  );
+  process.exit(2);
+}
+console.log(`Entorno local verificado: ${URL}`);
+// ─────────────────────────────────────────────────────────────────────────────
+
 const admin = createClient(URL, SRK, { auth: { persistSession: false } });
 
 const ALFA = "aaaaaaaa-0000-0000-0000-000000000001";

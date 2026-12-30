@@ -5,21 +5,25 @@
 project_id = "mesa-platform"
 
 [api]
-port             = 54321
+port             = 54331
 schemas          = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows         = 1000
 
 [db]
-port         = 54322
-shadow_port  = 54320
+port         = 54332
+shadow_port  = 54330
 major_version = 15
 
 [studio]
-port = 54323
+port = 54333
 
 [inbucket]
-port = 54324
+port = 54334
+
+[analytics]
+port    = 54337
+enabled = false
 
 [storage]
 file_size_limit = "50MiB"
@@ -33,7 +37,7 @@ refresh_token_reuse_interval  = 10
 enable_signup                 = true
 
 [auth.email]
-enable_signup         = true
+enable_signup          = true
 double_confirm_changes = true
 # Desactivado para facilitar las pruebas locales; activar en producción.
-enable_confirmations  = false
+enable_confirmations   = false
