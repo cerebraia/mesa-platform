@@ -218,8 +218,13 @@
 | **Build: serverExternalPackages exceljs/unzipper — corrige @aws-sdk/client-s3** | ✅ **limpio** |
 | **npm run typecheck** | ✅ **limpio** |
 | **198/198 unit tests + 25/25 subdomain tests** | ✅ |
-| **SHA publicado: 9d94d2f · Railway deploy verificado** | ✅ **2026-12-30** |
-| **Verificaciones producción: Baruj, Luale, 404 no-existentes, /admin bloqueado en dominio restaurante** | ✅ |
+| **SHA publicado: 9d94d2f → fb441ad (docs) → 805f1cd** | ✅ **2026-12-30** |
+| **Supabase local (puertos 54331-54337): 66 migraciones aplicadas** | ✅ |
+| **80/80 integración (admin, catalog, config, db-isolation, domains, orders, panel, plans, improvements, businesses)** | ✅ |
+| **Polling panel: pausa con visibilitychange — 0 req/30 s pestaña oculta** | ✅ |
+| **Overflow admin 1280×900: corregido (minmax + min-clamp en grid)** | ✅ |
+| **DO10 actualizado: nuevo comportamiento migration 066 documentado y verificado** | ✅ |
+| **Verificaciones producción: Baruj, non-existent 404, pau18k 404, SHA 805f1cd** | ✅ |
 
 ---
 
