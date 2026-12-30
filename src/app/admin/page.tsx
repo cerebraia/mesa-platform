@@ -10,12 +10,14 @@ const STATUS_LABEL: Record<string, string> = {
   onboarding: "En configuración",
   active:     "Activo",
   suspended:  "Suspendido",
+  archived:   "Archivado",
 };
 
 const STATUS_BADGE: Record<string, string> = {
   onboarding: "badge-accepted",
   active:     "badge-ready",
   suspended:  "badge-rejected",
+  archived:   "badge-cancelled",
 };
 
 export default async function AdminPage({
@@ -41,7 +43,7 @@ export default async function AdminPage({
 
   let query = supabase
     .from("restaurants")
-    .select(`id, name, slug, status, currency, business_type, created_at, deleted_at,
+    .select(`id, name, slug, status, is_test, currency, business_type, created_at, deleted_at,
       subscriptions ( id, status, ends_at, plans ( id, name ) )
     `)
     .order("created_at", { ascending: false });
@@ -194,6 +196,7 @@ export default async function AdminPage({
               <option value="onboarding">En configuración</option>
               <option value="active">Activo</option>
               <option value="suspended">Suspendido</option>
+              <option value="archived">Archivado</option>
             </select>
             {plans.length > 0 && (
               <select name="plan" defaultValue={planFilter}>
@@ -261,7 +264,18 @@ export default async function AdminPage({
                     return (
                       <tr key={r.id} style={{ opacity: isDeleted ? 0.75 : 1 }}>
                         <td>
-                          <div style={{ fontWeight: 600, color: "#202337" }}>{r.name}</div>
+                          <div style={{ fontWeight: 600, color: "#202337", display: "flex", alignItems: "center", gap: 6 }}>
+                            {r.name}
+                            {(r as { is_test?: boolean }).is_test && (
+                              <span style={{
+                                fontSize: 10, fontWeight: 700, color: "#7c3aed",
+                                background: "#ede9fe", borderRadius: 4, padding: "1px 5px",
+                                letterSpacing: "0.03em",
+                              }}>
+                                PRUEBA
+                              </span>
+                            )}
+                          </div>
                           <div style={{ fontSize: 11, color: "#667085", marginTop: 2 }}>/{r.slug}</div>
                         </td>
                         <td>

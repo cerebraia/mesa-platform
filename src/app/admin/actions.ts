@@ -144,15 +144,19 @@ export async function updateRestaurant(
 }
 
 // ── Set restaurant status ─────────────────────────────────────
-// Only suspends or reactivates; never deletes.
+// Changes operational status. Never deletes.
 // suspension_reason: internal classification, never shown to visitors or owners.
-// suspended_at: set on suspension, cleared on reactivation.
+// suspended_at: set on suspension; cleared on reactivation or archive.
+// archived: distinct from suspended — the business has stopped operating.
+//   An archived restaurant cannot be re-suspended without first reactivating.
+//   Reactivating an archived restaurant restores it directly to 'active'.
 
 export type SuspensionReason = "payment" | "policy" | "admin_hold" | "other";
+export type RestaurantLifecycleStatus = "onboarding" | "active" | "suspended" | "archived";
 
 export async function setRestaurantStatus(
   restaurantId: string,
-  newStatus: "onboarding" | "active" | "suspended",
+  newStatus: RestaurantLifecycleStatus,
   note: string,
   suspensionReason?: SuspensionReason,
 ): Promise<AdminResult> {
@@ -183,7 +187,7 @@ export async function setRestaurantStatus(
     updatePayload.suspension_reason = suspensionReason;
     updatePayload.suspended_at = now;
   } else {
-    // Reactivating: clear suspension metadata
+    // Reactivating or archiving: clear suspension metadata
     updatePayload.suspension_reason = null;
     updatePayload.suspended_at = null;
   }
@@ -202,8 +206,50 @@ export async function setRestaurantStatus(
 
   revalidatePath("/admin");
   revalidatePath(`/admin/restaurants/${restaurantId}`);
-  // Revalidate public catalog so the suspended page appears immediately
+  // Revalidate public catalog so the status change appears immediately
   revalidatePath("/r/[slug]", "page");
+  return { error: null };
+}
+
+// ── Set test flag ─────────────────────────────────────────────
+// Marks or unmarks a restaurant as a test/demo account.
+// Classification only — does not change status or restrict functionality.
+// Only platform_admin can call this.
+
+export async function setRestaurantTestFlag(
+  restaurantId: string,
+  isTest: boolean,
+  note: string,
+): Promise<AdminResult> {
+  if (!note.trim() || note.trim().length < 3) {
+    return { error: "Se requiere un motivo de al menos 3 caracteres." };
+  }
+
+  let adminUser: { id: string } | null = null;
+  let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+  try {
+    const result = await requireAdmin();
+    adminUser = result.user;
+    supabase = result.supabase;
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+
+  // is_test does not trigger guard_restaurant_status (only fires on status change).
+  // Use the authenticated client for consistency and proper audit context.
+  const { error } = await supabase!.from("restaurants")
+    .update({ is_test: isTest, updated_at: new Date().toISOString() })
+    .eq("id", restaurantId);
+
+  if (error) return { error: error.message };
+
+  await logAudit(adminUser!.id, "set_test_flag", "restaurant", restaurantId, {
+    is_test: isTest,
+    note,
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/restaurants/${restaurantId}`);
   return { error: null };
 }
 

@@ -20,12 +20,14 @@ const STATUS_LABEL: Record<string, string> = {
   onboarding: "En configuración",
   active:     "Activo",
   suspended:  "Suspendido",
+  archived:   "Archivado",
 };
 
 const STATUS_BADGE: Record<string, string> = {
   onboarding: "badge-accepted",
   active:     "badge-ready",
   suspended:  "badge-rejected",
+  archived:   "badge-cancelled",
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -44,7 +46,7 @@ export default async function RestaurantDetailPage({
 
   const { data: restaurant } = await supabase
     .from("restaurants")
-    .select("id, name, slug, currency, timezone, status, business_type, deleted_at, created_at")
+    .select("id, name, slug, currency, timezone, status, business_type, deleted_at, created_at, is_test")
     .eq("id", id)
     .maybeSingle();
   if (!restaurant) notFound();
@@ -355,6 +357,7 @@ export default async function RestaurantDetailPage({
                 restaurantId={id}
                 restaurantName={restaurant.name}
                 currentStatus={restaurant.status}
+                currentIsTest={(restaurant as { is_test?: boolean }).is_test ?? false}
               />
             </section>
 

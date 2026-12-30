@@ -205,6 +205,18 @@
 | **Goxo Valencia — variantes tartas enteras (06/11/2026)**: 4 variantes estándar aplicadas en Tarta Vasca Tradicional (entera) y Vasca Fudgy (entera): «1 kg · Sin topping 35€», «2 kg · Sin topping 60€», «1 kg · Con frutos rojos 40€», «2 kg · Con frutos rojos 65€». base_price_cents → 3500 (mínimo). `buildWhatsAppUrl()` actualizado para incluir precio final en el mensaje. Variantes anteriores eliminadas antes de insertar las nuevas (idempotente). Porciones, Vas-Cream y otros negocios sin cambios. **4 tartas ambiguas sin modificar**: «Tarta con Topping de Frutos Rojos», «Mermelada de Parchita», «Chocolate Dubái», «Lotus» — el nombre de cada una incluye ya un topping o sabor específico que contradiría la variante «Sin topping»; pendientes de aclaración del propietario. Manifiesto actualizado en docs/goxo-import-manifest.json. Typecheck limpio. SSR verificado por curl. | ✅ **Implementado (06/11/2026) — sin push** |
 | **Admin ampliado — métricas, wizard y contraseñas (06/11/2026)**: Migración 039 (`admin_platform_metrics.sql`) aplicada en Supabase: RPC `get_admin_platform_metrics()` SECURITY DEFINER con guard `is_platform_admin()`, devuelve conteos de negocios/productos/suscripciones y tablas de pagos y pedidos por moneda. `/admin/resumen`: dashboard de plataforma con tarjetas MetricCard por sección (negocios, productos, suscripciones), tablas separadas por moneda sin sumar distintas, estado vacío explícito. Admin shell: nav añade "Resumen" como primera entrada. `/admin/restaurants/new`: wizard de 3 pasos (Identidad → Propietario → Plan) con slug auto-sugerido, preview URL wacatalogo.com, generador de contraseña 16 chars, "Saltar" en paso propietario, resumen antes de crear. `createRestaurantWithConfig`: crea negocio + config inicial + owner + suscripción en un paso, aislamiento garantizado. `assignOwner`: nuevo path con contraseña usa `createUser` (sin SMTP); devuelve `userId` para ambos casos. `setOwnerPassword`: establece contraseña vía Admin (valor no registrado). `generatePasswordResetLink`: enlace recovery con redirect `/auth/callback?next=/panel`. `/auth/callback/route.ts`: Route Handler para intercambio de código PKCE (recovery emails). `assign-owner-form`: toggle mostrar/ocultar + generador + sección post-asignación (cambiar contraseña + generar enlace). `restaurant-edit-form`: monedas EUR/GBP añadidas. CSS: `.admin-metric-*`, `.wizard-*`, `.pwd-field-*`, `.admin-biz-card-*` responsive a ≤760px y ≤390px. Verificaciones: typecheck limpio, build limpio, 22/22 subdomain tests, RPC guard verificado. Sin navegador: revisión visual pendiente. | ✅ **Implementado (06/11/2026) — sin push** |
 
+| **Migración 066 (business_lifecycle) — 2026-12-30** | ✅ **Creada — pendiente aplicar en BD** |
+| **status 'archived' + is_test flag en restaurants** | ✅ |
+| **Anon SELECT policy actualizada: expone suspended/archived (página de no disponible)** | ✅ |
+| **get_restaurant_slug_by_host: enruta dominios de suspended/archived** | ✅ |
+| **Catálogo /r/[slug]: página de no disponible funcional para suspended y archived** | ✅ |
+| **Admin setRestaurantStatus: soporta 'archived'** | ✅ |
+| **Admin setRestaurantTestFlag: nueva acción para clasificación is_test** | ✅ |
+| **Admin StatusForm: secciones Reactivar/Suspender/Archivar + toggle prueba** | ✅ |
+| **Admin listado: filtro 'archivado' + badge PRUEBA en lista** | ✅ |
+| **npm run typecheck** | ✅ **limpio** |
+| **Build** | ⚠️ **Error preexistente @aws-sdk/client-s3 en exceljs (no relacionado con esta entrega)** |
+
 ---
 
 ## Migraciones aplicadas en BD Supabase: 38/38

@@ -173,8 +173,9 @@ export default async function PublicMenuPage({
   const { slug } = await params;
   const supabase = createAnonClient();
 
-  // Fetch restaurant — anon SELECT policy (migration 005): status = 'active'.
+  // Step 1: anon SELECT — policy (migration 005) restricts to status = 'active'.
   // Column grant (migration 009): id, name, slug, status, currency.
+  // This query returns nothing for suspended, archived, onboarding or deleted slugs.
   const { data: restaurant, error: restaurantError } = await supabase
     .from("restaurants")
     .select("id, name, slug, status, currency")
@@ -186,33 +187,83 @@ export default async function PublicMenuPage({
   // Throw so Next.js renders the error boundary (500) instead.
   if (restaurantError) throw new Error("catalog_db_error");
 
-  // Only call notFound() when the query succeeded but returned no row.
-  if (!restaurant) notFound();
+  // Step 2: if no active restaurant found, check whether the slug belongs to a
+  // suspended or archived restaurant.  Uses get_catalog_status() (SECURITY DEFINER,
+  // migration 066) which performs a targeted slug lookup without mass enumeration.
+  // Returns 'suspended' | 'archived' | null (onboarding / deleted / not found → 404).
+  if (!restaurant) {
+    const { data: catalogStatus } = await supabase.rpc("get_catalog_status", {
+      p_slug: slug,
+    });
 
-  // Suspended catalog: show neutral page — no business reason, no debt mention.
-  // The anon query already filters status='active', so a suspended store returns
-  // no row and would hit notFound(). But if the status column is readable by anon
-  // in the future, this guard handles it explicitly.
-  if (restaurant.status === "suspended") {
+    if (catalogStatus === "suspended" || catalogStatus === "archived") {
+      const isArchived = catalogStatus === "archived";
+      return (
+        <>
+          {/* noindex: do not index unavailability pages */}
+          <meta name="robots" content="noindex, nofollow" />
+          <div style={{
+            minHeight: "100vh", display: "flex", flexDirection: "column",
+            alignItems: "center", justifyContent: "center",
+            background: "#f7f7fa", padding: "32px 20px", textAlign: "center",
+          }}>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+              stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ marginBottom: 20 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+            </svg>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: "#374151", marginBottom: 8 }}>
+              {isArchived
+                ? "Este catálogo ya no está disponible"
+                : "Este catálogo no está disponible temporalmente"}
+            </h1>
+            <p style={{ fontSize: 14, color: "#6B7280", maxWidth: 360 }}>
+              {isArchived
+                ? "Esta tienda ha cerrado operaciones."
+                : "Si eres el propietario, inicia sesión para más información."}
+            </p>
+          </div>
+        </>
+      );
+    }
+
+    // Truly not found (or onboarding): 404.
+    notFound();
+  }
+
+  // Active restaurant — keep legacy guard in case this code path is somehow
+  // reached with a non-active row; prevents loading the full catalog by mistake.
+  if (restaurant.status !== "active") {
+    const isArchived = restaurant.status === "archived";
     return (
-      <div style={{
-        minHeight: "100vh", display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
-        background: "#f7f7fa", padding: "32px 20px", textAlign: "center",
-      }}>
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
-          stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"
-          style={{ marginBottom: 20 }} aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-        </svg>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#374151", marginBottom: 8 }}>
-          Este catálogo no está disponible temporalmente
-        </h1>
-        <p style={{ fontSize: 14, color: "#6B7280", maxWidth: 360 }}>
-          Si eres el propietario, inicia sesión para más información.
-        </p>
-      </div>
+      <>
+        <meta name="robots" content="noindex, nofollow" />
+        <div style={{
+          minHeight: "100vh", display: "flex", flexDirection: "column",
+          alignItems: "center", justifyContent: "center",
+          background: "#f7f7fa", padding: "32px 20px", textAlign: "center",
+        }}>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ marginBottom: 20 }} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+          </svg>
+          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#374151", marginBottom: 8 }}>
+            {isArchived
+              ? "Este catálogo ya no está disponible"
+              : "Este catálogo no está disponible temporalmente"}
+          </h1>
+          <p style={{ fontSize: 14, color: "#6B7280", maxWidth: 360 }}>
+            {isArchived
+              ? "Esta tienda ha cerrado operaciones."
+              : "Si eres el propietario, inicia sesión para más información."}
+          </p>
+        </div>
+      </>
     );
   }
 
