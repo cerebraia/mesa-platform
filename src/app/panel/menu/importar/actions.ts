@@ -9,10 +9,21 @@ import { parseXlsx, computePreview, type ParseResult, type ImportPreview, type P
 // Receives a FormData with an XLSX file and mode, returns a preview of changes.
 // No DB writes — purely for display before the user confirms.
 
+export type PlanLimitInfo = {
+  maxProducts: number | null;   // null = sin límite (onboarding libre)
+  currentCount: number;
+  newCreates: number;           // altas reales del lote (sin contar actualizaciones)
+  projectedTotal: number;
+  slotsAvailable: number | null;
+  wouldExceed: boolean;
+  missingSlots: number;         // cuántos cupos faltan si excede
+};
+
 export type PreviewState = {
   preview: ImportPreview | null;
   error: string | null;
   batchId: string | null;
+  planLimit: PlanLimitInfo | null;
 };
 
 export async function parseAndPreview(
@@ -23,20 +34,20 @@ export async function parseAndPreview(
   try {
     ({ restaurantId } = await getActiveMembershipForAction({ requiredRole: "owner" }));
   } catch (e) {
-    return { preview: null, error: (e as Error).message, batchId: null };
+    return { preview: null, error: (e as Error).message, batchId: null, planLimit: null };
   }
 
   const file = formData.get("file") as File | null;
   const mode = (formData.get("mode") as string) === "complete" ? "complete" : "partial";
 
   if (!file || file.size === 0) {
-    return { preview: null, error: "Selecciona un archivo Excel (.xlsx).", batchId: null };
+    return { preview: null, error: "Selecciona un archivo Excel (.xlsx).", batchId: null, planLimit: null };
   }
   if (!file.name.match(/\.(xlsx|xls)$/i)) {
-    return { preview: null, error: "Solo se aceptan archivos Excel (.xlsx o .xls).", batchId: null };
+    return { preview: null, error: "Solo se aceptan archivos Excel (.xlsx o .xls).", batchId: null, planLimit: null };
   }
   if (file.size > 10 * 1024 * 1024) {
-    return { preview: null, error: "El archivo supera los 10 MB.", batchId: null };
+    return { preview: null, error: "El archivo supera los 10 MB.", batchId: null, planLimit: null };
   }
 
   // Parse the file
@@ -47,12 +58,12 @@ export async function parseAndPreview(
   try {
     parsed = await parseXlsx(buffer);
   } catch (e) {
-    return { preview: null, error: `No se pudo leer el archivo: ${(e as Error).message}`, batchId: null };
+    return { preview: null, error: `No se pudo leer el archivo: ${(e as Error).message}`, batchId: null, planLimit: null };
   }
 
   if (parsed.rows.length === 0) {
     const errMsg = parsed.errors[0]?.message ?? "El archivo no contiene filas procesables.";
-    return { preview: null, error: errMsg, batchId: null };
+    return { preview: null, error: errMsg, batchId: null, planLimit: null };
   }
 
   // Load existing products for this restaurant (sku + prices for comparison)
@@ -64,7 +75,7 @@ export async function parseAndPreview(
     .is("deleted_at", null);
 
   if (dbErr) {
-    return { preview: null, error: `Error al leer el catálogo: ${dbErr.message}`, batchId: null };
+    return { preview: null, error: `Error al leer el catálogo: ${dbErr.message}`, batchId: null, planLimit: null };
   }
 
   const existingSnaps = (existing ?? []) as ProductSnapshot[];
@@ -72,8 +83,26 @@ export async function parseAndPreview(
 
   // Guard: a complete import with an empty/invalid file must NOT proceed
   if (mode === "complete" && parsed.rows.length === 0) {
-    return { preview: null, error: "Un archivo vacío o ilegible no puede usarse en modo lista completa. No se aplicó ninguna baja.", batchId: null };
+    return { preview: null, error: "Un archivo vacío o ilegible no puede usarse en modo lista completa. No se aplicó ninguna baja.", batchId: null, planLimit: null };
   }
+
+  // Query plan limit for this restaurant
+  const { data: planRow } = await supabase
+    .from("subscriptions")
+    .select("plans(max_products)")
+    .eq("restaurant_id", restaurantId)
+    .eq("status", "active")
+    .order("starts_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const maxProducts = (planRow?.plans as { max_products?: number | null } | null)?.max_products ?? null;
+  const currentCount = existingSnaps.length;
+  const newCreates = preview.toCreate.length;
+  const projectedTotal = currentCount + newCreates;
+  const slotsAvailable = maxProducts !== null ? Math.max(0, maxProducts - currentCount) : null;
+  const wouldExceed = maxProducts !== null && projectedTotal > maxProducts;
+  const missingSlots = wouldExceed ? projectedTotal - maxProducts! : 0;
+  const planLimit: PlanLimitInfo = { maxProducts, currentCount, newCreates, projectedTotal, slotsAvailable, wouldExceed, missingSlots };
 
   // Create a batch record in 'previewing' state
   const { data: batch, error: batchErr } = await supabase.from("catalog_import_batches").insert({
@@ -95,7 +124,7 @@ export async function parseAndPreview(
   }).select("id").single();
 
   if (batchErr) {
-    return { preview: null, error: `Error al crear el lote: ${batchErr.message}`, batchId: null };
+    return { preview: null, error: `Error al crear el lote: ${batchErr.message}`, batchId: null, planLimit };
   }
 
   // Store the full parsed data in the batch for later apply step
@@ -108,7 +137,7 @@ export async function parseAndPreview(
     },
   }).eq("id", batch.id);
 
-  return { preview, error: null, batchId: batch.id };
+  return { preview, error: null, batchId: batch.id, planLimit };
 }
 
 // ── applyBatch ────────────────────────────────────────────────────────────────
@@ -210,6 +239,36 @@ export async function applyBatch(
     skuToProducts.get(p.sku)!.push(p);
   }
   const seenInInput = new Set(parsedRows.map((r) => r.sku));
+
+  // ── Pre-flight plan limit check ───────────────────────────────────────────
+  // Count how many NEW products (not updates) this batch would add.
+  // Reject the whole batch before writing if it would exceed the plan limit.
+  const newSkusInBatch = parsedRows.filter(r => !skuToProducts.has(r.sku));
+  const { data: planRow } = await supabase
+    .from("subscriptions")
+    .select("plans(max_products)")
+    .eq("restaurant_id", restaurantId)
+    .eq("status", "active")
+    .order("starts_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const maxProducts = (planRow?.plans as { max_products?: number | null } | null)?.max_products ?? null;
+  if (maxProducts !== null) {
+    const currentCount = (existing ?? []).length;
+    const newCreatesCount = newSkusInBatch.length;
+    const projectedTotal = currentCount + newCreatesCount;
+    if (projectedTotal > maxProducts) {
+      const missing = projectedTotal - maxProducts;
+      await supabase.from("catalog_import_batches")
+        .update({ status: "failed", error_log: { error: `Límite de plan superado`, currentCount, maxProducts, newCreatesCount, projectedTotal, missing } })
+        .eq("id", batchId);
+      return {
+        success: false,
+        error: `Este lote añadiría ${newCreatesCount} productos nuevos (total previsto: ${projectedTotal}), pero el plan permite un máximo de ${maxProducts}. Faltan ${missing} cupos. No se escribió ningún producto. Contacta al administrador para ampliar el límite.`,
+        applied: { created: 0, updated: 0, markedUnavailable: 0 },
+      };
+    }
+  }
 
   let created = 0, updated = 0, markedUnavailable = 0;
   const errors: string[] = [];

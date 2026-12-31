@@ -158,7 +158,7 @@ export function ImportClient({ batches: initialBatches }: ImportClientProps) {
   const [isPending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const initPreview: PreviewState = { preview: null, error: null, batchId: null };
+  const initPreview: PreviewState = { preview: null, error: null, batchId: null, planLimit: null };
   const [previewState, parseAction] = useActionState(parseAndPreview, initPreview);
 
   const initApply: ApplyState = { success: false, error: null, applied: { created: 0, updated: 0, markedUnavailable: 0 } };
@@ -282,6 +282,40 @@ export function ImportClient({ batches: initialBatches }: ImportClientProps) {
               </div>
             ))}
           </div>
+
+          {/* Plan limit info */}
+          {previewState.planLimit && (
+            <div
+              role="status"
+              style={{
+                padding: "12px 16px", borderRadius: 10, marginBottom: 16, fontSize: 13,
+                background: previewState.planLimit.wouldExceed ? "#fef2f2" : "#f0fdf4",
+                border: `1px solid ${previewState.planLimit.wouldExceed ? "#fca5a5" : "#bbf7d0"}`,
+                color: previewState.planLimit.wouldExceed ? "#7f1d1d" : "#14532d",
+              }}
+            >
+              {previewState.planLimit.wouldExceed ? (
+                <>
+                  <strong>⛔ Límite de plan superado:</strong>{" "}
+                  este lote añadiría {previewState.planLimit.newCreates} productos nuevos
+                  (total previsto: {previewState.planLimit.projectedTotal}),
+                  pero el plan permite máximo {previewState.planLimit.maxProducts}.
+                  Faltan <strong>{previewState.planLimit.missingSlots} cupos</strong>.
+                  El lote será rechazado si intentas aplicarlo.
+                </>
+              ) : (
+                <>
+                  <strong>Cupos del plan:</strong>{" "}
+                  {previewState.planLimit.currentCount} productos actuales
+                  {previewState.planLimit.maxProducts !== null
+                    ? ` · Límite: ${previewState.planLimit.maxProducts} · Disponibles: ${previewState.planLimit.slotsAvailable}`
+                    : " · Sin límite de plan"}.
+                  {previewState.planLimit.newCreates > 0 &&
+                    ` Altas nuevas: ${previewState.planLimit.newCreates} → Total previsto: ${previewState.planLimit.projectedTotal}.`}
+                </>
+              )}
+            </div>
+          )}
 
           {/* Warnings for complete mode */}
           {preview.mode === "complete" && preview.toMarkUnavailable.length > 0 && (
