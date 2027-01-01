@@ -1,20 +1,21 @@
 import { createServerClient } from "@/lib/supabase/server";
-import { getPlanByCode, PLAN_CATALOG } from "@/lib/plan-catalog";
+import { getPlanByCode, isPlanLegacy, PLAN_CATALOG } from "@/lib/plan-catalog";
 import Link from "next/link";
 import type { PlanCode } from "@/lib/plan-catalog";
 import { mesaWaHref } from "@/lib/contact";
 
 type PlanUsage = {
-  product_count:        number;
-  member_count:         number;
-  plan_code:            PlanCode | null;
-  plan_name:            string | null;
-  max_products:         number | null;
-  max_members:          number | null;
-  price_cents:          number | null;
-  currency:             string | null;
-  subscription_status:  string | null;
-  subscription_ends_at: string | null;
+  product_count:                  number;
+  member_count:                   number;
+  plan_code:                      PlanCode | null;
+  plan_name:                      string | null;
+  max_products:                   number | null;
+  max_members:                    number | null;
+  price_cents:                    number | null;
+  currency:                       string | null;
+  subscription_status:            string | null;
+  subscription_ends_at:           string | null;
+  subscription_next_billing_at:   string | null;
 };
 
 function UsageBar({
@@ -59,6 +60,17 @@ function UsageBar({
   );
 }
 
+// Plans that are the "ceiling" — no upgrade suggestion shown.
+const MAX_TIER_CODES = new Set([
+  "wac-distribuidor-2027",
+  "wac-personalizado-2027",
+  "wac-negocio",
+  "premium",
+  "acompanado",
+  "baruj-personalizado",
+  "baruj-full-50",
+]);
+
 export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
   const supabase = await createServerClient();
 
@@ -66,7 +78,6 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
     p_restaurant_id: restaurantId,
   });
 
-  // If RPC doesn't exist yet (migration 023 pending), show minimal info
   if (error) {
     return (
       <div className="dashboard-card">
@@ -80,14 +91,33 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
 
   const usage = raw as PlanUsage;
   const planDef = getPlanByCode(usage.plan_code);
+  const isLegacyPlan = isPlanLegacy(usage.plan_code);
+  // Custom plan: has a plan code in DB but no TypeScript definition (e.g. baruj-personalizado)
+  const isCustomPlan = !!usage.plan_code && !planDef;
   const primaryColor = "#703BE6";
 
-  // Ends-at formatting
-  let endsAtLabel: string | null = null;
-  if (usage.subscription_ends_at) {
+  // Price display: prefer TypeScript catalog, fall back to DB value for custom/unknown plans
+  const displayPriceCents = planDef?.price_cents ?? usage.price_cents;
+  const displayPriceLabel = planDef?.price_label;
+  const priceStr = displayPriceLabel
+    ? displayPriceLabel
+    : displayPriceCents != null
+      ? `US$${(displayPriceCents / 100).toFixed(0)}`
+      : null;
+
+  // Billing / expiry label — prefer next_billing_at over ends_at
+  let billingLabel: string | null = null;
+  let billingExpired = false;
+  if (usage.subscription_next_billing_at) {
+    const d = new Date(usage.subscription_next_billing_at);
+    billingExpired = d < new Date();
+    billingLabel = billingExpired
+      ? `Cobro vencido el ${d.toLocaleDateString("es-VE")}`
+      : `Próximo cobro: ${d.toLocaleDateString("es-VE")}`;
+  } else if (usage.subscription_ends_at) {
     const d = new Date(usage.subscription_ends_at);
-    const isExpired = d < new Date();
-    endsAtLabel = isExpired
+    billingExpired = d < new Date();
+    billingLabel = billingExpired
       ? `Venció el ${d.toLocaleDateString("es-VE")}`
       : `Vigente hasta ${d.toLocaleDateString("es-VE")}`;
   }
@@ -101,15 +131,13 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
           <h2 style={{ fontSize: 15, fontWeight: 600, color: "#202337", marginBottom: 2 }}>
             {usage.plan_name ?? "Sin plan activo"}
           </h2>
-          {planDef && (
+          {priceStr && (
             <p style={{ fontSize: 13, color: "#667085" }}>
-              {planDef.price_cents === 0
-                ? "Sin cargo"
-                : `US$${(planDef.price_cents / 100).toFixed(0)}`}
-              {planDef.periodicity_note ? ` · ${planDef.periodicity_note}` : ""}
+              {priceStr}
+              {planDef?.periodicity_note ? ` · ${planDef.periodicity_note}` : ""}
             </p>
           )}
-          {!planDef && (
+          {!usage.plan_code && (
             <p style={{ fontSize: 13, color: "#667085" }}>Modo onboarding — sin límites de cupo</p>
           )}
         </div>
@@ -119,13 +147,23 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
               {usage.subscription_status === "active" ? "Activo" : usage.subscription_status}
             </span>
           )}
-          {endsAtLabel && (
-            <span style={{ fontSize: 11, color: usage.subscription_ends_at && new Date(usage.subscription_ends_at) < new Date() ? "#c62828" : "#667085" }}>
-              {endsAtLabel}
+          {billingLabel && (
+            <span style={{ fontSize: 11, color: billingExpired ? "#c62828" : "#667085" }}>
+              {billingLabel}
             </span>
           )}
         </div>
       </div>
+
+      {/* Legacy / custom plan notice */}
+      {(isLegacyPlan || isCustomPlan) && (
+        <p style={{
+          fontSize: 12, color: "#667085", background: "#F9F7FE",
+          border: "1px solid #E8E1F8", borderRadius: 8, padding: "8px 12px", margin: 0,
+        }}>
+          Conservas las condiciones de tu plan actual.
+        </p>
+      )}
 
       {/* Usage bars — only when limits exist */}
       {usage.max_products != null && (
@@ -148,7 +186,7 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
       )}
 
       {/* No plan — just show raw counts */}
-      {usage.max_products == null && (
+      {usage.max_products == null && !usage.plan_code && (
         <div style={{ display: "flex", gap: 16 }}>
           <div>
             <div style={{ fontSize: 22, fontWeight: 700, color: "#202337" }}>{usage.product_count}</div>
@@ -161,10 +199,9 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
         </div>
       )}
 
-      {/* Plan features and limits */}
+      {/* Plan features and limits — only for known plans in catalog */}
       {planDef && (
         <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-          {/* Key limits */}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             {[
               { label: "Productos activos", value: planDef.max_products },
@@ -177,7 +214,6 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
               </div>
             ))}
           </div>
-          {/* Feature flags */}
           {planDef.features.length > 0 && (
             <>
               <p style={{ fontSize: 11, fontWeight: 600, color: "#667085", textTransform: "uppercase", letterSpacing: ".5px", margin: 0 }}>
@@ -200,16 +236,17 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
         </div>
       )}
 
-      {/* Change plan or expansion */}
+      {/* Change plan / expansion */}
       <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: 16 }}>
-        {(usage.plan_code === "wac-negocio" || usage.plan_code === "premium" || usage.plan_code === "acompanado") ? (
+        {(MAX_TIER_CODES.has(usage.plan_code ?? "") || usage.plan_code === null) ? (
           <>
             <p style={{ fontSize: 13, fontWeight: 600, color: "#202337", marginBottom: 4 }}>
-              ¿Necesitas ampliar tu catálogo?
+              {usage.plan_code ? "¿Necesitas ampliar tu catálogo?" : "¿Listo para publicar?"}
             </p>
             <p style={{ fontSize: 12, color: "#667085", marginBottom: 10 }}>
-              Estás en el plan más amplio disponible.
-              Si necesitas más capacidad, escríbenos para consultar una solución personalizada.
+              {usage.plan_code
+                ? "Si necesitas más capacidad, escríbenos para consultar una solución personalizada."
+                : "Escríbenos para contratar un plan."}
             </p>
             <a
               href={mesaWaHref("Hola, soy cliente de Wacatalog y necesito consultar una ampliación de capacidad para mi catálogo.")}
@@ -217,7 +254,7 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
               rel="noopener noreferrer"
               style={{ fontSize: 13, color: "#703BE6", fontWeight: 600, textDecoration: "none" }}
             >
-              Consultar ampliación →
+              Consultar →
             </a>
           </>
         ) : (
@@ -226,14 +263,23 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
               ¿Necesitas más capacidad?
             </p>
             {usage.plan_code && (() => {
+              // For legacy/custom plans: don't suggest specific new plans — just invite contact
+              if (isLegacyPlan || isCustomPlan) {
+                return (
+                  <p style={{ fontSize: 12, color: "#667085" }}>
+                    Escríbenos para consultar tus opciones.
+                  </p>
+                );
+              }
+              // For current active plans: show next plan in catalog
               const idx     = PLAN_CATALOG.findIndex((p) => p.code === usage.plan_code);
               const nextPlan = idx >= 0 && idx < PLAN_CATALOG.length - 1 ? PLAN_CATALOG[idx + 1] : null;
-              return nextPlan ? (
+              return nextPlan && !nextPlan.is_personalizado ? (
                 <>
                   <p style={{ fontSize: 12, color: "#667085", marginBottom: 10 }}>
                     El plan <strong>{nextPlan.name}</strong> te permite hasta{" "}
                     <strong>{nextPlan.max_products} productos</strong> por{" "}
-                    US${(nextPlan.price_cents / 100).toFixed(2)}/mes.
+                    US${(nextPlan.price_cents / 100).toFixed(0)}/mes.
                   </p>
                   <a
                     href={mesaWaHref(nextPlan.wa_message)}
@@ -250,11 +296,6 @@ export async function PlanWidget({ restaurantId }: { restaurantId: string }) {
                 </p>
               );
             })()}
-            {!usage.plan_code && (
-              <p style={{ fontSize: 12, color: "#667085" }}>
-                Escríbenos para contratar un plan.
-              </p>
-            )}
           </>
         )}
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 // Plan CTA link with analytics tracking.
-// Tracks plan_click and wa_click on each plan button.
 
 import type { PlanCode } from "@/lib/plan-catalog";
 
@@ -9,12 +8,12 @@ export function PlanCtaLink({
   href,
   planCode,
   featured,
-  isPro,
+  ctaLabel,
 }: {
-  href:     string;
-  planCode: PlanCode;
-  featured: boolean;
-  isPro:    boolean;
+  href:      string;
+  planCode:  PlanCode;
+  featured:  boolean;
+  ctaLabel?: string;
 }) {
   function handleClick() {
     import("@/lib/analytics-client")
@@ -33,7 +32,7 @@ export function PlanCtaLink({
       className={`lp-plan-cta${featured ? " lp-plan-cta--featured" : ""}`}
       onClick={handleClick}
     >
-      {isPro ? "Consultar plan Negocio" : "Consultar por WhatsApp"}
+      {ctaLabel ?? "Consultar por WhatsApp"}
     </a>
   );
 }

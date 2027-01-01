@@ -62,7 +62,7 @@ export default async function RestaurantDetailPage({
   ] = await Promise.all([
     supabase.from("restaurant_members").select("id, user_id, role, status").eq("restaurant_id", id),
     supabase.from("subscriptions")
-      .select(`id, status, starts_at, ends_at, notes, created_at, plans ( id, name, price_cents, currency )`)
+      .select(`id, status, starts_at, ends_at, next_billing_at, notes, created_at, plans ( id, name, price_cents, currency )`)
       .eq("restaurant_id", id).order("created_at", { ascending: false }),
     supabase.from("plans").select("id, name, price_cents, currency, is_test, plan_code").eq("is_active", true).order("price_cents"),
     supabase.from("restaurant_domains")
@@ -77,7 +77,7 @@ export default async function RestaurantDetailPage({
   type Plan    = { id: string; name: string; price_cents: number; currency: string; plan_code: string | null };
   type Sub     = {
     id: string; status: string; starts_at: string; ends_at: string | null;
-    notes: string | null; created_at: string;
+    next_billing_at: string | null; notes: string | null; created_at: string;
     plans: Plan | null;
   };
   type DomainRow = {
@@ -238,7 +238,7 @@ export default async function RestaurantDetailPage({
                         <th>Plan</th>
                         <th>Estado</th>
                         <th>Inicio</th>
-                        <th>Vencimiento</th>
+                        <th>Próx. cobro</th>
                         <th>Pagos</th>
                         <th />
                       </tr>

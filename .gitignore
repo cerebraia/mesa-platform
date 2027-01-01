@@ -29,6 +29,10 @@ tsconfig.tsbuildinfo
 # Archivos de referencia de diseño (imágenes/código de terceros usados como referencia visual)
 referencia/
 
+# Respaldos privados de datos de clientes (nunca publicar)
+catalogos/respaldo-*.json
+catalogos/Baruj_Hashen_Yeshua/respaldo-*.json
+
 # Assets locales de desarrollo (fuentes y imágenes fuera de /public)
 assets/
 

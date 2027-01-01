@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { setSubscriptionStatus, recordPayment } from "../../actions";
+import { setSubscriptionStatus, recordPayment, setNextBillingAt } from "../../actions";
 
 type Sub = {
   id: string;
   status: string;
   starts_at: string;
   ends_at: string | null;
+  next_billing_at: string | null;
   notes: string | null;
   plans: { name: string; price_cents: number; currency: string } | null;
 };
@@ -84,9 +85,15 @@ export function SubscriptionRow({
           {new Date(sub.starts_at).toLocaleDateString("es-VE")}
         </td>
         <td style={{ fontSize: 12 }}>
-          {sub.ends_at
-            ? new Date(sub.ends_at).toLocaleDateString("es-VE")
-            : <span className="muted">Indefinida</span>}
+          {sub.next_billing_at ? (
+            new Date(sub.next_billing_at).toLocaleDateString("es-VE")
+          ) : sub.ends_at ? (
+            <span style={{ color: "#667085" }}>
+              Vence {new Date(sub.ends_at).toLocaleDateString("es-VE")}
+            </span>
+          ) : (
+            <span className="muted">—</span>
+          )}
         </td>
         <td style={{ fontSize: 12 }}>
           {payments.length > 0 ? (
@@ -111,7 +118,7 @@ export function SubscriptionRow({
       {showDetails && (
         <tr>
           <td colSpan={6} style={{ background: "var(--bg)", padding: "16px 20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28, flexWrap: "wrap" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 28, flexWrap: "wrap" }}>
 
               {/* Change subscription status */}
               <SubStatusSection
@@ -119,6 +126,13 @@ export function SubscriptionRow({
                 currentStatus={sub.status}
                 restaurantId={restaurantId}
                 onSaved={() => setSaved(true)}
+              />
+
+              {/* Next billing date */}
+              <NextBillingSection
+                subId={sub.id}
+                restaurantId={restaurantId}
+                currentNextBillingAt={sub.next_billing_at}
               />
 
               {/* Record payment */}
@@ -235,6 +249,74 @@ function SubStatusSection({
         style={{ marginTop: 14 }}
       >
         {pending ? "Aplicando…" : "Aplicar"}
+      </button>
+    </form>
+  );
+}
+
+function NextBillingSection({
+  subId,
+  restaurantId,
+  currentNextBillingAt,
+}: {
+  subId: string;
+  restaurantId: string;
+  currentNextBillingAt: string | null;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  // Derive the YYYY-MM-DD string in local timezone for the input default
+  const defaultDate = currentNextBillingAt
+    ? new Date(currentNextBillingAt).toLocaleDateString("en-CA") // "YYYY-MM-DD"
+    : "";
+
+  // Derive the following cycle for display (same day, next month)
+  let nextCycleLabel: string | null = null;
+  if (currentNextBillingAt) {
+    const d = new Date(currentNextBillingAt);
+    const following = new Date(d);
+    following.setMonth(following.getMonth() + 1);
+    nextCycleLabel = following.toLocaleDateString("es-VE");
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const dateStr = String(fd.get("next_billing_at") ?? "").trim() || null;
+    setError(null);
+    setSaved(false);
+    startTransition(async () => {
+      const result = await setNextBillingAt(subId, restaurantId, dateStr);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setSaved(true);
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p style={{ fontWeight: 600, fontSize: 12, marginBottom: 10 }}>Próximo cobro</p>
+      <label className="field-label">
+        Fecha (renovación mensual)
+        <input
+          name="next_billing_at"
+          type="date"
+          defaultValue={defaultDate}
+        />
+      </label>
+      {nextCycleLabel && (
+        <p style={{ fontSize: 11, color: "#667085", marginTop: 6 }}>
+          Siguiente ciclo: {nextCycleLabel}
+        </p>
+      )}
+      {error && <p style={{ color: "#a72b38", fontSize: 12, marginTop: 8 }}>{error}</p>}
+      {saved && <p style={{ color: "#2e7d32", fontSize: 12, marginTop: 8 }}>Guardado.</p>}
+      <button type="submit" className="button small" disabled={pending} style={{ marginTop: 14 }}>
+        {pending ? "Guardando…" : "Guardar fecha"}
       </button>
     </form>
   );

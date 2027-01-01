@@ -467,10 +467,10 @@ test("PL10 sin suscripción activa no hay límite de productos", { skip: SKIP },
   await svc.from("categories").delete().eq("id", catId);
 });
 
-// ── PL11: plan Emprendimiento existe con atributos correctos ─────────────────
-// Test estático — no requiere credenciales de usuario.
+// ── PL11: plan Emprendimiento existe (archivado desde migración 068) ──────────
+// Archivado 2027-01-01. Suscripciones existentes conservan sus condiciones.
 
-test("PL11 plan wac-emprendimiento existe con USD 10 y máximo 30 productos", async () => {
+test("PL11 plan wac-emprendimiento existe archivado con USD 10 y máximo 30 productos", async () => {
   const svc = serviceClient();
   const { data: plan, error } = await svc
     .from("plans")
@@ -483,10 +483,10 @@ test("PL11 plan wac-emprendimiento existe con USD 10 y máximo 30 productos", as
     return;
   }
   assert.ifError(error);
-  assert.ok(plan != null, "El plan wac-emprendimiento debe existir en la BD");
+  assert.ok(plan != null, "El plan wac-emprendimiento debe existir en la BD (archivado)");
   assert.equal(plan!.price_cents,  1000, "El plan Emprendimiento debe costar USD 10 (1000 cents)");
   assert.equal(plan!.max_products, 30,   "El plan Emprendimiento debe permitir 30 productos");
-  assert.equal(plan!.is_active,    true,  "El plan Emprendimiento debe estar activo");
+  assert.equal(plan!.is_active,    false, "El plan Emprendimiento está archivado desde migración 068");
   assert.equal(plan!.orders_included,   true, "Emprendimiento incluye carrito/pedidos por WhatsApp");
   assert.equal(plan!.variants_included, true, "Emprendimiento incluye variantes");
 });

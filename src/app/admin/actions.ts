@@ -1577,6 +1577,72 @@ export async function deleteUser(
   return { error: null };
 }
 
+// ── Set next billing date ─────────────────────────────────────
+// Sets or clears next_billing_at on a subscription.
+// Accepts a date string "YYYY-MM-DD" and converts it to midnight UTC in the
+// restaurant's timezone so the display is correct regardless of viewer timezone.
+export async function setNextBillingAt(
+  subscriptionId: string,
+  restaurantId: string,
+  dateStr: string | null,
+): Promise<AdminResult> {
+  let adminUser: { id: string } | null = null;
+  try {
+    const { user } = await requireAdmin();
+    adminUser = user;
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+
+  let nextBillingAt: string | null = null;
+
+  if (dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return { error: "Formato de fecha inválido. Use YYYY-MM-DD." };
+    }
+
+    // Look up restaurant timezone to convert local midnight to UTC
+    const svc = adminServiceClient();
+    const { data: rest } = await svc
+      .from("restaurants")
+      .select("timezone")
+      .eq("id", restaurantId)
+      .maybeSingle();
+    const tz = rest?.timezone ?? "America/Caracas";
+
+    // Convert YYYY-MM-DD midnight in `tz` → UTC ISO string.
+    // Uses noon UTC as probe: safe from DST boundary issues for all timezones UTC-11..UTC+13.
+    const noonUTC = new Date(dateStr + "T12:00:00.000Z");
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(noonUTC);
+    const h = parseInt(parts.find((p) => p.type === "hour")!.value, 10) % 24;
+    const m = parseInt(parts.find((p) => p.type === "minute")!.value, 10);
+    const offsetMinutes = 12 * 60 - (h * 60 + m);
+    const utcMidnight = new Date(dateStr + "T00:00:00.000Z");
+    utcMidnight.setUTCMinutes(utcMidnight.getUTCMinutes() + offsetMinutes);
+    nextBillingAt = utcMidnight.toISOString();
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.from("subscriptions")
+    .update({ next_billing_at: nextBillingAt, updated_at: new Date().toISOString() })
+    .eq("id", subscriptionId)
+    .eq("restaurant_id", restaurantId);
+
+  if (error) return { error: error.message };
+
+  await logAudit(adminUser.id, "set_next_billing_at", "subscription", subscriptionId, {
+    next_billing_at: nextBillingAt,
+  });
+
+  revalidatePath(`/admin/restaurants/${restaurantId}`);
+  return { error: null };
+}
+
 // ── Archive plan ──────────────────────────────────────────────
 // Sets is_active = false. The plan stays in the DB for subscription history.
 export async function archivePlan(planId: string): Promise<AdminResult> {

@@ -226,7 +226,7 @@ export default function Home() {
               Nosotros configuramos tu catálogo y cargamos tus productos.
               Tú recibes acceso para actualizarlo, con mantenimiento y soporte incluidos.
             </p>
-            <span className="lp-hero-price-line">Planes desde US$20 al mes</span>
+            <span className="lp-hero-price-line">Planes desde US$29 al mes</span>
             <div className="lp-hero-ctas">
               <a className="lp-hero-cta-primary" href={defaultHref}>
                 Contratar mi catálogo
@@ -401,13 +401,24 @@ export default function Home() {
         <section id="planes" className="lp-section container">
           <h2 className="lp-section-h2" data-animate>Planes.</h2>
           <p className="lp-plans-sub" data-animate>
-            Tres planes por negocio, en USD. Sin comisiones por producto ni por pedido.
+            En USD, por negocio. Sin comisiones por producto ni por pedido.
+            La implementación inicial se cotiza aparte según volumen.
           </p>
 
           <div className="lp-plan-grid" data-stagger>
             {PLAN_CATALOG.map((plan) => {
-              const featured = !!plan.badge;
-              const isNegocio = plan.code === "wac-negocio";
+              const featured    = !!plan.badge;
+              const isCustom    = !!plan.is_personalizado;
+              const priceDisplay = plan.price_label
+                ? plan.price_label
+                : `${(plan.price_cents / 100).toFixed(0)}`;
+              const ctaLabel = isCustom
+                ? "Solicitar propuesta"
+                : plan.code === "wac-negocio-2027"
+                  ? "Consultar plan Negocio"
+                  : plan.code === "wac-distribuidor-2027"
+                    ? "Consultar plan Distribuidor"
+                    : "Consultar por WhatsApp";
               return (
                 <article
                   key={plan.code}
@@ -422,45 +433,54 @@ export default function Home() {
                     <p className="lp-plan-desc">{plan.description_short}</p>
                   </div>
                   <div className="lp-plan-price-row">
-                    <span className="lp-plan-price">
-                      {(plan.price_cents / 100).toFixed(0)}
-                    </span>
-                    <span className="lp-plan-currency">USD</span>
-                  </div>
-                  <div className="lp-plan-limits">
-                    <span><strong>{plan.max_products}</strong> productos</span>
-                    <span>·</span>
-                    <span><strong>{plan.max_images_per_product}</strong> fotos/prod</span>
-                    {plan.max_members > 1 && (
+                    {plan.price_label ? (
+                      <span className="lp-plan-price" style={{ fontSize: "1.5rem" }}>
+                        {plan.price_label}
+                      </span>
+                    ) : (
                       <>
-                        <span>·</span>
-                        <span><strong>{plan.max_members}</strong> accesos</span>
+                        <span className="lp-plan-price">{priceDisplay}</span>
+                        <span className="lp-plan-currency">USD</span>
                       </>
                     )}
                   </div>
+                  {!isCustom && (
+                    <div className="lp-plan-limits">
+                      <span><strong>{plan.max_products}</strong> productos</span>
+                      <span>·</span>
+                      <span><strong>{plan.max_images_per_product}</strong> fotos/prod</span>
+                      {plan.max_members > 1 && (
+                        <>
+                          <span>·</span>
+                          <span><strong>{plan.max_members}</strong> accesos</span>
+                        </>
+                      )}
+                    </div>
+                  )}
                   <ul className="lp-plan-feats">
                     {plan.features.map((f) => (
                       <li key={f}><CheckIcon /><span>{f}</span></li>
                     ))}
                   </ul>
-                  {isNegocio && (
-                    <p className="lp-plan-initial-note">
-                      El registro y la renovación del dominio se cobran aparte con tu proveedor de DNS.
-                    </p>
-                  )}
                   <PlanCtaLink
                     href={mesaWaHref(plan.wa_message)}
                     planCode={plan.code}
                     featured={featured}
-                    isPro={isNegocio}
+                    ctaLabel={ctaLabel}
                   />
                   <p className="lp-plan-cta-note">
-                    Consulta por WhatsApp · sin cargo inmediato
+                    {isCustom
+                      ? "Consulta sin cargo · definimos el alcance juntos"
+                      : "Consulta por WhatsApp · sin cargo inmediato"}
                   </p>
                 </article>
               );
             })}
           </div>
+
+          <p className="lp-plans-existing-note" data-animate>
+            ¿Ya eres cliente? Conservas las condiciones de tu plan actual.
+          </p>
         </section>
 
         {/* ── 8. FAQ ───────────────────────────────────────────────────────── */}
@@ -469,15 +489,15 @@ export default function Home() {
 
           {[
             ["¿Qué tipos de negocio pueden usar Wa Catálogo?",
-              "Cualquier negocio que venda productos: tiendas de ropa, tecnología, accesorios, restaurantes, panaderías y más. Wa Catálogo crea un catálogo digital; los pedidos en línea son una función adicional que cada negocio puede activar o no."],
-            ["¿Qué incluye la configuración y carga inicial?",
-              "Incluye la puesta en marcha de tu catálogo: logo, portada, colores, horario, contacto y la carga de los productos con las fotos y datos que tú nos envíes, hasta el límite del plan contratado. También incluye la preparación SEO básica para que el catálogo pueda ser rastreado e indexado por Google. No garantizamos posiciones ni resultados de búsqueda."],
+              "Cualquier negocio que venda productos: tiendas de ropa, tecnología, accesorios, restaurantes, panaderías y más. Wa Catálogo crea un catálogo digital; los pedidos por WhatsApp son una función incluida en todos los planes."],
+            ["¿Qué incluye la mensualidad?",
+              "El acceso a la plataforma, el mantenimiento del catálogo publicado y el soporte técnico sobre el funcionamiento del sistema. La configuración inicial y la carga de productos se cotizan aparte según la cantidad de artículos y el trabajo requerido."],
             ["¿Qué necesito enviarles para la carga inicial?",
               "Las fotos de los productos, sus nombres, precios, descripciones y cualquier variante (por ejemplo, tallas o colores). Mientras más completo sea el material, mejor queda el catálogo. La carga depende de lo que nos entregues."],
             ["¿Qué cuenta como un producto?",
-              'Cada artículo de tu catálogo cuenta una vez, esté publicado o en borrador. Sus variantes (por ejemplo "Talla S", "Talla M") y sus opciones o extras están incluidas sin consumir cupo adicional.'],
+              "Cada artículo publicado cuenta una vez hacia el límite del plan. Los borradores no consumen cupo hasta que se publican. Las variantes (por ejemplo, \"Talla S\", \"Talla M\") y las opciones o extras están incluidas sin consumir cupo adicional."],
             ["¿Puedo recibir pedidos a través del catálogo?",
-              "Sí. Los pedidos son una función opcional que puedes activar o desactivar. Cuando están activos, los clientes pueden añadir productos al carrito y enviarte un pedido con retiro o delivery. Cuando están desactivados, el catálogo funciona como vitrina y los clientes pueden consultar por WhatsApp."],
+              "Sí. Todos los planes incluyen carrito con pedido organizado por WhatsApp. Los clientes eligen productos, cantidades y variantes, y te envían el pedido listo. Puedes activar o desactivar esta función cuando quieras."],
             ["¿Necesita el cliente instalar una aplicación?",
               "No. El cliente abre el catálogo desde un enlace en su navegador. Sin instalación, sin registro."],
             ["¿Puedo ocultar los precios?",
@@ -485,7 +505,9 @@ export default function Home() {
             ["¿Quiénes son los usuarios incluidos en el plan?",
               "Los usuarios corresponden a las membresías activas del negocio: propietario, atención y cocina. El administrador de plataforma de Wa Catálogo no consume un cupo de tu negocio."],
             ["¿Cómo solicito un cambio de plan?",
-              "Escríbenos indicando el plan actual, el plan al que quieres cambiar y el nombre de tu negocio. Los cambios no son automáticos y aplican a partir de la nueva suscripción."],
+              "Escríbenos indicando el plan actual, el plan al que quieres cambiar y el nombre de tu negocio. Los cambios no son automáticos y requieren tu confirmación expresa antes de aplicarse."],
+            ["¿Ya soy cliente? ¿Cambian mis condiciones?",
+              "No. Si tienes un plan contratado activo, conservas el precio, el límite de productos, las funciones y las condiciones pactadas. Los nuevos precios aplican únicamente a nuevas contrataciones a partir de enero 2027."],
           ].map(([q, a]) => (
             <details key={q} className="lp-faq-item">
               <summary className="lp-faq-summary">{q}<span aria-hidden="true">+</span></summary>
