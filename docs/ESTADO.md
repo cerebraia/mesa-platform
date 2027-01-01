@@ -1,4 +1,4 @@
-# Estado Wacatalog (mesa-platform) — 31 de octubre de 2026 (actualizado)
+# Estado Wacatalog (mesa-platform) — 1 de enero de 2027 (actualizado)
 
 ## Resumen ejecutivo
 
@@ -2154,3 +2154,38 @@ El usuario autorizó crear los 13 productos pendientes sin precio.
 - 94 `product_images` en Luale (32 catálogo en productos existentes + 13 en borradores + 49 originales)
 - Spot-check imagen borrador: HTTP 200 ✓
 - Lanz Technology: 6 productos, sin cambios ✓
+
+---
+
+## Oferta comercial 2027 — SHA b54cf3f (01-01-2027)
+
+### Nuevos planes (migración 068)
+
+| Plan | Código | Precio | Límite | Características |
+|---|---|---|---|---|
+| Esencial | wac-esencial-2027 | US$29/mes | 100 prod | Carrito + pedidos WA |
+| Negocio | wac-negocio-2027 | US$49/mes | 300 prod | + Importador + vendedores |
+| Distribuidor | wac-distribuidor-2027 | US$79/mes | 600 prod | Negocio + soporte prioritario |
+| Personalizado | wac-personalizado-2027 | desde US$99 | por cotización | Alcance definido aparte |
+
+### Clientes existentes — condiciones conservadas (14 suscripciones activas)
+- **Baruj Hashen Yeshua**: baruj-personalizado · US$60 · 600 prod · Renovación día 28. ✅ Sin cambios.
+- Todos los demás clientes conservan precio, límite y funciones de su plan contratado.
+- Planes anteriores archivados (is_active=false) — suscripciones vigentes e intactas.
+- next_billing_at de Baruj: pendiente de asignar por admin (columna creada en mig. 067).
+
+### Migraciones aplicadas
+- 067 (`subscription_next_billing_at`): columna `next_billing_at` en subscriptions
+- 068 (`plans_2027`): 4 planes nuevos + archivado de planes anteriores + columnas `importer_included` / `multi_seller_included`
+
+### Verificaciones post-deploy
+- 14/14 suscripciones activas sin cambios en plan_id, price_cents, max_products
+- Baruj: baruj-personalizado / $60 / 600 prod ✅
+- 198/198 tests del suite principal ✅
+- typecheck: sin errores ✅
+- build: sin errores ✅
+- WebFetch pendiente de invalidar caché de CDN (Railway)
+
+### Textos comerciales preparados
+Entregados en la respuesta: publicación fan page, descripción breve, respuesta rápida WA, bienvenida.
+No publicados en Facebook ni enviados por WhatsApp (para revisión del propietario).
